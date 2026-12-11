@@ -59,10 +59,14 @@ model Member {
   phone       String
   email       String?
   qrCode      String?
-  status      String             @default("ACTIVE")
-  startDate   DateTime?
-  expiryDate  DateTime?
-  notes       String?
+  status        String             @default("ACTIVE")
+  totalFeeInr   Int                @default(0)
+  paidAmountInr Int                @default(0)
+  paymentStatus String             @default("UNPAID")
+  startDate     DateTime?
+  expiryDate    DateTime?
+  nextDueDate   DateTime?
+  notes         String?
   payments    Payment[]
   attendances Attendance[]
   createdAt   DateTime           @default(now()) @onCreate(now())

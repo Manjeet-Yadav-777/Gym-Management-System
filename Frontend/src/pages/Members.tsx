@@ -1,10 +1,16 @@
+import { PageHeader } from "@/components/shared/PageHeader"
+import { MemberFormDialog } from "@/features/members/components/MemberFormDialog"
+import { MembersTable } from "@/features/members/components/MembersTable"
+
 export default function Members() {
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-bold tracking-tight">Members</h1>
-      <p className="text-muted-foreground">
-        Manage gym members, subscriptions, and attendance here.
-      </p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Members"
+        description="Manage gym members, subscriptions, and QR passes."
+        action={<MemberFormDialog />}
+      />
+      <MembersTable />
     </div>
   )
 }

@@ -1,0 +1,162 @@
+import { randomBytes } from "node:crypto"
+import { db } from "../../prisma/db.js"
+import { AppError } from "../../utils/apiError.js"
+import { paginate } from "../../utils/pagination.js"
+import type { CreateMemberInput, UpdateMemberInput } from "./members.schema.js"
+
+function generateQrCode(): string {
+  return `GYM-${randomBytes(4).toString("hex").toUpperCase()}`
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + days)
+  return next
+}
+
+export function computePaymentStatus(totalFeeInr: number, paidAmountInr: number) {
+  if (totalFeeInr <= 0 || paidAmountInr >= totalFeeInr) return "PAID"
+  if (paidAmountInr > 0) return "PARTIAL"
+  return "UNPAID"
+}
+
+export async function syncMonthlyInstallments(tenantId: string) {
+  const now = new Date()
+  const [members, plans] = await Promise.all([
+    db.orm.public.Member.where({ tenantId }).all(),
+    db.orm.public.Plan.where({ tenantId }).all(),
+  ])
+
+  const planMap = new Map(plans.map((p) => [p.id, p]))
+
+  for (const member of members) {
+    if (
+      member.status !== "ACTIVE" ||
+      !member.planId ||
+      !member.nextDueDate ||
+      new Date(member.nextDueDate) > now
+    ) {
+      continue
+    }
+
+    const plan = planMap.get(member.planId)
+    if (!plan || plan.priceInr <= 0) continue
+
+    let nextDue = new Date(member.nextDueDate)
+    let newTotal = member.totalFeeInr
+
+    while (nextDue <= now) {
+      newTotal += plan.priceInr
+      nextDue = addDays(nextDue, plan.durationDays)
+    }
+
+    const paymentStatus = computePaymentStatus(newTotal, member.paidAmountInr)
+
+    await db.orm.public.Member.where({ id: member.id, tenantId }).update({
+      totalFeeInr: newTotal,
+      paymentStatus,
+      nextDueDate: nextDue,
+    })
+  }
+}
+
+export async function listMembers(
+  tenantId: string,
+  filters?: { search?: string; status?: string; page?: number; limit?: number }
+) {
+  await syncMonthlyInstallments(tenantId)
+  const members = await db.orm.public.Member.where({ tenantId }).all()
+
+  const filtered = members.filter((m) => {
+    if (filters?.status && m.status !== filters.status) return false
+    if (filters?.search) {
+      const q = filters.search.toLowerCase()
+      const matchesName = m.fullName.toLowerCase().includes(q)
+      const matchesPhone = m.phone.includes(q)
+      if (!matchesName && !matchesPhone) return false
+    }
+    return true
+  })
+
+  return paginate(filtered, filters?.page ?? 1, filters?.limit ?? 10)
+}
+
+export async function getMemberById(tenantId: string, memberId: string) {
+  const member = await db.orm.public.Member.where({
+    id: memberId,
+    tenantId,
+  }).first()
+
+  if (!member) {
+    throw new AppError("Member not found", 404)
+  }
+
+  return member
+}
+
+export async function createMember(tenantId: string, input: CreateMemberInput) {
+  const now = new Date()
+  let startDate: Date | null = now
+  let expiryDate: Date | null = null
+  let nextDueDate: Date | null = null
+  let totalFeeInr = input.totalFeeInr ?? 0
+
+  if (input.planId) {
+    const plan = await db.orm.public.Plan.where({
+      id: input.planId,
+      tenantId,
+    }).first()
+
+    if (!plan) {
+      throw new AppError("Selected plan not found", 404)
+    }
+
+    expiryDate = addDays(now, plan.durationDays)
+    nextDueDate = addDays(now, plan.durationDays)
+    if (input.totalFeeInr === undefined) {
+      totalFeeInr = plan.priceInr
+    }
+  } else {
+    startDate = null
+  }
+
+  return db.orm.public.Member.create({
+    tenantId,
+    planId: input.planId || null,
+    fullName: input.fullName.trim(),
+    phone: input.phone.trim(),
+    email: input.email?.trim() || null,
+    qrCode: generateQrCode(),
+    status: "ACTIVE",
+    totalFeeInr,
+    paidAmountInr: 0,
+    paymentStatus: totalFeeInr > 0 ? "UNPAID" : "PAID",
+    startDate,
+    expiryDate,
+    nextDueDate,
+    notes: input.notes?.trim() || null,
+  })
+}
+
+export async function updateMember(
+  tenantId: string,
+  memberId: string,
+  input: UpdateMemberInput
+) {
+  await getMemberById(tenantId, memberId)
+
+  return db.orm.public.Member.where({ id: memberId, tenantId }).update({
+    ...(input.fullName !== undefined ? { fullName: input.fullName.trim() } : {}),
+    ...(input.phone !== undefined ? { phone: input.phone.trim() } : {}),
+    ...(input.email !== undefined ? { email: input.email.trim() || null } : {}),
+    ...(input.planId !== undefined ? { planId: input.planId || null } : {}),
+    ...(input.status !== undefined ? { status: input.status } : {}),
+    ...(input.notes !== undefined ? { notes: input.notes.trim() || null } : {}),
+  })
+}
+
+export async function deleteMember(tenantId: string, memberId: string) {
+  await getMemberById(tenantId, memberId)
+  await db.orm.public.Member.where({ id: memberId, tenantId }).delete()
+  return { deleted: true }
+}

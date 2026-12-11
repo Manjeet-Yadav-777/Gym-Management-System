@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'74044b8ecebcf5d7cf8bc353bd67da02885ecb4049e9f9ad01a0488d037efea0'>;
+  StorageHashBase<'664100836c6eb5cf53d1b885f91eda5ff2b2dcdbf96bbb5e917ffbd64c021da2'>;
 export type ExecutionHash =
   ExecutionHashBase<'5f2bd35aba83a18910a6647abfee0826554f22fd148e2d227e54d0cc97066015'>;
 export type ProfileHash =
@@ -319,13 +319,17 @@ export namespace Models {
     expiryDate: FieldOutputTypes['public']['Member']['expiryDate'];
     fullName: FieldOutputTypes['public']['Member']['fullName'];
     id: FieldOutputTypes['public']['Member']['id'];
+    nextDueDate: FieldOutputTypes['public']['Member']['nextDueDate'];
     notes: FieldOutputTypes['public']['Member']['notes'];
+    paidAmountInr: FieldOutputTypes['public']['Member']['paidAmountInr'];
+    paymentStatus: FieldOutputTypes['public']['Member']['paymentStatus'];
     phone: FieldOutputTypes['public']['Member']['phone'];
     planId: FieldOutputTypes['public']['Member']['planId'];
     qrCode: FieldOutputTypes['public']['Member']['qrCode'];
     startDate: FieldOutputTypes['public']['Member']['startDate'];
     status: FieldOutputTypes['public']['Member']['status'];
     tenantId: FieldOutputTypes['public']['Member']['tenantId'];
+    totalFeeInr: FieldOutputTypes['public']['Member']['totalFeeInr'];
     updatedAt: FieldOutputTypes['public']['Member']['updatedAt'];
     attendances: public_Attendance[];
     payments: public_Payment[];
@@ -537,10 +541,37 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextDueDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly notes: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paidAmountInr: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly paymentStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'UNPAID'>;
+                  };
                   readonly many: false;
                 };
                 readonly phone: {
@@ -582,6 +613,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly totalFeeInr: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -1149,8 +1190,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly nextDueDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly notes: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paidAmountInr: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly paymentStatus: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly phone: {
@@ -1180,6 +1237,10 @@ type ContractBase = Omit<
               readonly tenantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly totalFeeInr: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -1244,13 +1305,17 @@ type ContractBase = Omit<
                 readonly expiryDate: { readonly column: 'expiryDate' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
+                readonly nextDueDate: { readonly column: 'nextDueDate' };
                 readonly notes: { readonly column: 'notes' };
+                readonly paidAmountInr: { readonly column: 'paidAmountInr' };
+                readonly paymentStatus: { readonly column: 'paymentStatus' };
                 readonly phone: { readonly column: 'phone' };
                 readonly planId: { readonly column: 'planId' };
                 readonly qrCode: { readonly column: 'qrCode' };
                 readonly startDate: { readonly column: 'startDate' };
                 readonly status: { readonly column: 'status' };
                 readonly tenantId: { readonly column: 'tenantId' };
+                readonly totalFeeInr: { readonly column: 'totalFeeInr' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };

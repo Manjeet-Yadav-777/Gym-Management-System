@@ -1,22 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-
-type Theme = "dark" | "light" | "system"
+import { useEffect, useState, type ReactNode } from "react"
+import { ThemeProviderContext, type Theme } from "@/hooks/useTheme"
 
 type ThemeProviderProps = {
   children: ReactNode
   defaultTheme?: Theme
   storageKey?: string
 }
-
-type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-}
-
-const ThemeProviderContext = createContext<ThemeProviderState>({
-  theme: "system",
-  setTheme: () => null,
-})
 
 export function ThemeProvider({
   children,
@@ -56,8 +45,4 @@ export function ThemeProvider({
       {children}
     </ThemeProviderContext.Provider>
   )
-}
-
-export function useTheme() {
-  return useContext(ThemeProviderContext)
 }

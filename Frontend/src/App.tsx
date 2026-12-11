@@ -1,23 +1,24 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { RouterProvider } from "react-router-dom"
-import { ThemeProvider } from "@/components/theme-provider"
-import { router } from "@/router"
+import { RouterProvider } from "react-router-dom";
+import { SWRConfig } from "swr";
+import { ThemeProvider } from "@/components/theme-provider";
+import { apiClient } from "@/lib/apiClient";
+import { router } from "@/router";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60,
-      retry: 1,
-    },
-  },
-})
+const swrFetcher = (url: string) =>
+  apiClient.get(url).then((res) => res.data.data);
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="system">
+    <SWRConfig
+      value={{
+        fetcher: swrFetcher,
+        revalidateOnFocus: false,
+        shouldRetryOnError: false,
+      }}
+    >
+      <ThemeProvider defaultTheme="dark">
         <RouterProvider router={router} />
       </ThemeProvider>
-    </QueryClientProvider>
-  )
+    </SWRConfig>
+  );
 }
