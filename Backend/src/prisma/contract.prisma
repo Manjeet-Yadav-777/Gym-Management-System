@@ -1,0 +1,104 @@
+// use prisma-8
+
+model Tenant {
+  id          String             @id @onCreate(cuid(2))
+  name        String
+  slug        String             @unique
+  city        String?
+  phone       String?
+  planTier    String             @default("TRIAL")
+  isActive    Boolean            @default(true)
+  users       User[]
+  plans       Plan[]
+  members     Member[]
+  payments    Payment[]
+  attendances Attendance[]
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model User {
+  id           String             @id @onCreate(cuid(2))
+  tenant       Tenant             @relation(fields: [tenantId], references: [id])
+  tenantId     String
+  name         String
+  email        String             @unique
+  passwordHash String
+  role         String             @default("OWNER")
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  @@index([tenantId])
+}
+
+model Plan {
+  id           String             @id @onCreate(cuid(2))
+  tenant       Tenant             @relation(fields: [tenantId], references: [id])
+  tenantId     String
+  name         String
+  durationDays Int
+  priceInr     Int
+  description  String?
+  isActive     Boolean            @default(true)
+  members      Member[]
+  payments     Payment[]
+  createdAt    DateTime           @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  @@index([tenantId])
+}
+
+model Member {
+  id          String             @id @onCreate(cuid(2))
+  tenant      Tenant             @relation(fields: [tenantId], references: [id])
+  tenantId    String
+  plan        Plan?              @relation(fields: [planId], references: [id])
+  planId      String?
+  fullName    String
+  phone       String
+  email       String?
+  qrCode      String?
+  status      String             @default("ACTIVE")
+  startDate   DateTime?
+  expiryDate  DateTime?
+  notes       String?
+  payments    Payment[]
+  attendances Attendance[]
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, phone])
+  @@index([tenantId, status])
+}
+
+model Payment {
+  id        String   @id @onCreate(cuid(2))
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId  String
+  member    Member   @relation(fields: [memberId], references: [id])
+  memberId  String
+  plan      Plan?    @relation(fields: [planId], references: [id])
+  planId    String?
+  amountInr Int
+  mode      String   @default("UPI")
+  notes     String?
+  paidAt    DateTime @default(now()) @onCreate(now())
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([tenantId])
+  @@index([tenantId, paidAt])
+}
+
+model Attendance {
+  id          String   @id @onCreate(cuid(2))
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId    String
+  member      Member   @relation(fields: [memberId], references: [id])
+  memberId    String
+  checkedInAt DateTime @default(now()) @onCreate(now())
+
+  @@index([tenantId])
+  @@index([tenantId, checkedInAt])
+}
