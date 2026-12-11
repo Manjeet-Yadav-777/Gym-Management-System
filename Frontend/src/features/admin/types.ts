@@ -45,6 +45,24 @@ export interface AdminTenantRow {
   createdAt: string
 }
 
+export interface PlatformExpense {
+  id: string
+  title: string
+  category: string
+  amountInr: number
+  mode: "CASH" | "UPI" | "CARD"
+  notes: string | null
+  paidAt: string
+}
+
+export interface CreatePlatformExpenseInput {
+  title: string
+  category: "RENT" | "UTILITIES" | "MAINTENANCE" | "OTHER"
+  amountInr: number
+  paymentMode: "CASH" | "UPI" | "CARD"
+  notes?: string
+}
+
 export interface AdminOverviewResponse {
   stats: {
     totalGyms: number
@@ -53,8 +71,11 @@ export interface AdminOverviewResponse {
     mrrInr: number
     totalSaasCollectedInr: number
     pendingSaasDuesInr: number
+    platformExpensesInr: number
+    netProfitInr: number
     totalMembers: number
   }
+  platformExpenses: PlatformExpense[]
   tenants: AdminTenantRow[]
 }
 

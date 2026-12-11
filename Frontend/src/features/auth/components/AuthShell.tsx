@@ -11,12 +11,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="flex size-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 text-zinc-950 shadow-sm">
             <Dumbbell className="size-4" />
           </div>
-          <span className="text-lg font-bold tracking-tight">GymMS</span>
+          <span className="text-lg font-bold tracking-tight">DumbleBee</span>
         </div>
 
         <div className="rounded-xl border bg-card p-6 shadow-sm sm:p-8">
           {children}
         </div>
+
+        <p className="text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} DumbleBee. All rights reserved.
+        </p>
       </div>
     </div>
   )

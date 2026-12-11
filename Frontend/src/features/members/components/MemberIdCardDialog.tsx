@@ -26,7 +26,7 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
   const [open, setOpen] = useState(false)
   const qrRef = useRef<HTMLDivElement>(null)
   const { data: me } = useCurrentUser()
-  const gymName = me?.tenant?.name ?? "GymMS"
+  const gymName = me?.tenant?.name ?? "DumbleBee"
   const qrCode = member.qrCode ?? member.id.slice(0, 10).toUpperCase()
 
   const validTill = member.expiryDate

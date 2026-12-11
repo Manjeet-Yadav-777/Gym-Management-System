@@ -1,18 +1,18 @@
-import { Trash2 } from "lucide-react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { CreateSaasPlanDialog } from "@/features/admin/components/CreateSaasPlanDialog"
+import { Trash2 } from "lucide-react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CreateSaasPlanDialog } from "@/features/admin/components/CreateSaasPlanDialog";
 import {
   useDeleteSaasPlan,
   useSaasPlans,
-} from "@/features/admin/hooks/useAdmin"
-import type { SaasPlan } from "@/features/admin/types"
+} from "@/features/admin/hooks/useAdmin";
+import type { SaasPlan } from "@/features/admin/types";
 
 export default function AdminPlans() {
-  const { data: saasPlans = [], isLoading } = useSaasPlans()
-  const { trigger: deletePlan, isMutating: isDeleting } = useDeleteSaasPlan()
+  const { data: saasPlans = [], isLoading } = useSaasPlans();
+  const { trigger: deletePlan, isMutating: isDeleting } = useDeleteSaasPlan();
 
   const columns: Column<SaasPlan>[] = [
     {
@@ -78,12 +78,12 @@ export default function AdminPlans() {
         </Button>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="SaaS Plans"
+        title="Plans"
         description="Create custom subscription plans and pricing tiers for gym clients."
         action={<CreateSaasPlanDialog />}
       />
@@ -95,5 +95,5 @@ export default function AdminPlans() {
         emptyMessage="No custom SaaS plans yet. Click 'Create SaaS Plan' to add your first tier."
       />
     </div>
-  )
+  );
 }

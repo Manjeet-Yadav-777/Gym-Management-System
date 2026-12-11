@@ -162,6 +162,75 @@ export function MembersTable() {
         getRowKey={(m) => m.id}
         isLoading={isLoading}
         emptyMessage="No members found. Click 'Add Member' to onboard your first member."
+        renderMobileCard={(m) => {
+          const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+          return (
+            <div>
+              <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {getInitials(m.fullName)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{m.fullName}</p>
+                    <p className="text-xs text-muted-foreground">{m.phone}</p>
+                  </div>
+                </div>
+                <div className="shrink-0 pt-0.5">
+                  <StatusBadge status={m.status} />
+                </div>
+              </div>
+
+              <div className="divide-y divide-border/50 px-4 text-xs">
+                <div className="flex items-center justify-between gap-4 py-2.5">
+                  <span className="text-muted-foreground">Fee Paid</span>
+                  <span className="font-medium">
+                    ₹{m.paidAmountInr.toLocaleString("en-IN")} / ₹
+                    {m.totalFeeInr.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-2.5">
+                  <span className="text-muted-foreground">Payment</span>
+                  <div className="flex items-center gap-2">
+                    {due > 0 && (
+                      <span className="font-medium text-amber-500">
+                        Due ₹{due.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                    <StatusBadge status={m.paymentStatus} />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-2.5">
+                  <span className="text-muted-foreground">Expiry</span>
+                  <span className="font-medium">{formatDate(m.expiryDate)}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5">
+                <MemberIdCardDialog member={m} />
+                <div className="flex items-center gap-1">
+                  <MemberFormDialog
+                    member={m}
+                    trigger={
+                      <Button variant="ghost" size="icon-sm" aria-label="Edit member">
+                        <Pencil className="size-4 text-muted-foreground" />
+                      </Button>
+                    }
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={isDeleting}
+                    onClick={() => deleteMember(m.id)}
+                    aria-label="Delete member"
+                  >
+                    <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )
+        }}
         pagination={
           meta
             ? {

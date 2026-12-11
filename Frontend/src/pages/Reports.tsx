@@ -15,7 +15,7 @@ export default function Reports() {
   const { data: me } = useCurrentUser()
   const { data: report, isLoading } = useProfitLossReport()
 
-  const gymName = me?.tenant?.name ?? "GymMS"
+  const gymName = me?.tenant?.name ?? "DumbleBee"
   const summary = period === "month" ? report?.month : report?.overall
   const netProfit = summary?.netProfit ?? 0
 

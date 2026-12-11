@@ -63,13 +63,7 @@ export async function syncTenantBilling() {
     }
 
     for (const t of tenants) {
-      if (
-        t.slug === "gymms-platform" ||
-        !t.isActive ||
-        !t.saasPlanId ||
-        !t.nextBillingDate ||
-        new Date(t.nextBillingDate) > now
-      ) {
+      if (t.slug === "gymms-platform" || !t.isActive || !t.saasPlanId) {
         continue
       }
 
@@ -83,12 +77,28 @@ export async function syncTenantBilling() {
           ? Math.max(1, totalUsers) * plan.priceInr
           : plan.priceInr
 
-      let nextDue = new Date(t.nextBillingDate)
+      const needsInitialBill = t.totalBilledInr === 0 && t.paidAmountInr === 0
+      const isDueNow =
+        Boolean(t.nextBillingDate) && new Date(t.nextBillingDate!) <= now
+
+      if (!needsInitialBill && !isDueNow) {
+        continue
+      }
+
+      let nextDue = t.nextBillingDate
+        ? new Date(t.nextBillingDate)
+        : addDays(now, plan.durationDays)
       let newTotal = t.totalBilledInr
 
-      while (nextDue <= now) {
+      if (needsInitialBill) {
         newTotal += cycleBill
-        nextDue = addDays(nextDue, plan.durationDays)
+      }
+
+      if (isDueNow) {
+        while (nextDue <= now) {
+          newTotal += cycleBill
+          nextDue = addDays(nextDue, plan.durationDays)
+        }
       }
 
       const paymentStatus = computePaymentStatus(newTotal, t.paidAmountInr)
@@ -248,6 +258,16 @@ export async function getAdminOverview() {
       }
     })
 
+  const platformTenant = tenants.find((t) => t.slug === "gymms-platform")
+  const platformExpenses = platformTenant
+    ? await db.orm.public.Expense.where({ tenantId: platformTenant.id }).all()
+    : []
+  const platformExpensesInr = platformExpenses.reduce(
+    (sum, e) => sum + e.amountInr,
+    0
+  )
+  const netProfitInr = totalSaasCollectedInr - platformExpensesInr
+
   return {
     stats: {
       totalGyms: gymTenants.length,
@@ -256,8 +276,13 @@ export async function getAdminOverview() {
       mrrInr,
       totalSaasCollectedInr,
       pendingSaasDuesInr,
+      platformExpensesInr,
+      netProfitInr,
       totalMembers: members.length,
     },
+    platformExpenses: platformExpenses.sort(
+      (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
+    ),
     tenants: tenantList,
   }
 }
@@ -512,11 +537,23 @@ export async function updateTenantByAdmin(
       if (!plan) {
         throw new AppError("SaaS plan not found", 404)
       }
-      const nextDue = existing.nextBillingDate ?? addDays(new Date(), plan.durationDays)
-      const addedBill =
-        existing.saasPlanId === null && existing.totalBilledInr === 0
-          ? plan.priceInr
-          : 0
+      const [tenantMembers, tenantUsers] = await Promise.all([
+        db.orm.public.Member.where({ tenantId }).all(),
+        db.orm.public.User.where({ tenantId }).all(),
+      ])
+      const totalUsers = tenantMembers.length + tenantUsers.length
+      const cycleBill =
+        plan.billingType === "PER_MEMBER"
+          ? Math.max(1, totalUsers) * plan.priceInr
+          : plan.priceInr
+
+      const shouldBillNow =
+        existing.totalBilledInr <= existing.paidAmountInr &&
+        (existing.saasPlanId !== plan.id || existing.totalBilledInr === 0)
+      const nextDue = shouldBillNow
+        ? addDays(new Date(), plan.durationDays)
+        : existing.nextBillingDate ?? addDays(new Date(), plan.durationDays)
+      const addedBill = shouldBillNow ? cycleBill : 0
       const newTotal = existing.totalBilledInr + addedBill
       planUpdate = {
         saasPlanId: plan.id,
@@ -552,5 +589,49 @@ export async function deleteTenantByAdmin(tenantId: string) {
   await db.orm.public.User.where({ tenantId }).deleteAll()
   await db.orm.public.Tenant.where({ id: tenantId }).delete()
 
+  return { deleted: true }
+}
+
+export async function createPlatformExpense(input: {
+  title: string
+  category: string
+  amountInr: number
+  paymentMode: string
+  notes?: string
+}) {
+  const platformTenant = await db.orm.public.Tenant.where({
+    slug: "gymms-platform",
+  }).first()
+  if (!platformTenant) {
+    throw new AppError("Platform tenant not found", 404)
+  }
+
+  return db.orm.public.Expense.create({
+    tenantId: platformTenant.id,
+    title: input.title.trim(),
+    category: input.category,
+    amountInr: input.amountInr,
+    mode: input.paymentMode,
+    notes: input.notes?.trim() || null,
+  })
+}
+
+export async function deletePlatformExpense(expenseId: string) {
+  const platformTenant = await db.orm.public.Tenant.where({
+    slug: "gymms-platform",
+  }).first()
+  if (!platformTenant) {
+    throw new AppError("Platform tenant not found", 404)
+  }
+
+  const existing = await db.orm.public.Expense.where({
+    id: expenseId,
+    tenantId: platformTenant.id,
+  }).first()
+  if (!existing) {
+    throw new AppError("Platform expense not found", 404)
+  }
+
+  await db.orm.public.Expense.where({ id: expenseId }).delete()
   return { deleted: true }
 }

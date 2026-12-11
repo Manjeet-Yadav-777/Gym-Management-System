@@ -83,6 +83,9 @@ export function printMemberIdCard(params: {
         <span>ID: <span class="mono">${qr}</span></span>
         <span>Valid Till: <span class="mono">${valid}</span></span>
       </div>
+      <div style="margin-top:10px;font-size:10px;color:#64748b;text-align:left">
+        Powered by <strong style="color:#94a3b8">DumbleBee</strong>
+      </div>
     </div>
   </div>
 </body>

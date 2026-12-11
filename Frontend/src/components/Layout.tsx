@@ -18,8 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
-import { useTheme } from "@/hooks/useTheme"
-import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
+import { useTheme } from "@/hooks/useTheme";
+import { TOKEN_STORAGE_KEY } from "@/lib/apiClient";
 import { ADMIN_BACKUP_TOKEN_KEY } from "@/features/admin/hooks/useAdmin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,24 +53,26 @@ export default function Layout() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  const hasAdminBackup = Boolean(localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY))
+  const hasAdminBackup = Boolean(localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY));
 
   const returnToSuperAdmin = () => {
-    const backup = localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY)
-    if (!backup) return
-    localStorage.setItem(TOKEN_STORAGE_KEY, backup)
-    localStorage.removeItem(ADMIN_BACKUP_TOKEN_KEY)
-    window.location.href = "/admin"
-  }
+    const backup = localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY);
+    if (!backup) return;
+    localStorage.setItem(TOKEN_STORAGE_KEY, backup);
+    localStorage.removeItem(ADMIN_BACKUP_TOKEN_KEY);
+    window.location.href = "/admin";
+  };
 
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark")
-  const isOwner = me?.user?.role === "OWNER"
-  const isSuperAdmin = me?.user?.role === "SUPER_ADMIN"
+  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const isOwner = me?.user?.role === "OWNER";
+  const isSuperAdmin = me?.user?.role === "SUPER_ADMIN";
   const visibleNavItems = isSuperAdmin
     ? [
-        { to: "/admin", label: "Gyms", icon: Building2 },
-        { to: "/admin/plans", label: "SaaS Plans", icon: CreditCard },
-        { to: "/admin/payments", label: "SaaS Payments", icon: IndianRupee },
+        { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+        { to: "/admin/gyms", label: "Gyms", icon: Building2 },
+        { to: "/admin/plans", label: "Plans", icon: CreditCard },
+        { to: "/admin/payments", label: "Payments", icon: IndianRupee },
+        { to: "/admin/expenses", label: "Other Expenses", icon: Receipt },
       ]
     : isOwner
       ? [
@@ -93,7 +95,7 @@ export default function Layout() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold tracking-tight">
-                {me?.tenant?.name ?? "GymMS"}
+                {me?.tenant?.name ?? "DumbleBee"}
               </p>
               <Badge
                 variant="outline"
@@ -225,7 +227,7 @@ export default function Layout() {
               <Menu className="size-5" />
             </Button>
             <span className="text-sm font-semibold">
-              {me?.tenant?.name ?? "GymMS"}
+              {me?.tenant?.name ?? "DumbleBee"}
             </span>
           </div>
           <Button
@@ -241,6 +243,13 @@ export default function Layout() {
         <main className="flex-1 px-4 py-5 sm:px-6 md:px-10 md:py-8">
           <Outlet />
         </main>
+
+        <footer className="border-t border-border/50 px-4 py-4 text-xs text-muted-foreground sm:px-6 md:px-10">
+          <div className="flex flex-col items-center justify-between gap-1 sm:flex-row">
+            <span>© {new Date().getFullYear()} DumbleBee. All rights reserved.</span>
+            <span>Powered by DumbleBee</span>
+          </div>
+        </footer>
       </div>
     </div>
   );

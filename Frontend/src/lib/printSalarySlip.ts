@@ -121,8 +121,8 @@ export function printSalarySlip(params: {
     </div>
 
     <div class="footer">
-      <span>${gym} • Payroll Record</span>
-      <span>Generated electronically • No signature required</span>
+      <span>Powered by <strong style="color:#0f172a">DumbleBee</strong></span>
+      <span>${gym} • Payroll Record • No signature required</span>
     </div>
   </div>
 </body>

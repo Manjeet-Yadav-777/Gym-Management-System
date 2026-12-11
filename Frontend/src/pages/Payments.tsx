@@ -271,6 +271,78 @@ export default function Payments() {
             getRowKey={(m) => m.id}
             isLoading={membersLoading}
             emptyMessage="All member installments are fully paid!"
+            renderMobileCard={(m) => {
+              const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+              return (
+                <div>
+                  <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{m.fullName}</p>
+                      <p className="text-xs text-muted-foreground">{m.phone}</p>
+                    </div>
+                    <div className="shrink-0 pt-0.5">
+                      <StatusBadge status={m.paymentStatus} />
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-border/50 px-4 text-xs">
+                    <div className="flex items-center justify-between gap-4 py-2.5">
+                      <span className="text-muted-foreground">Paid / Total</span>
+                      <span className="font-medium">
+                        ₹{m.paidAmountInr.toLocaleString("en-IN")} / ₹
+                        {m.totalFeeInr.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-2.5">
+                      <span className="text-muted-foreground">Balance Due</span>
+                      <span className="font-semibold text-amber-500">
+                        ₹{due.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-2.5">
+                      <span className="text-muted-foreground">
+                        Next Installment
+                      </span>
+                      <span className="font-medium">
+                        {m.nextDueDate
+                          ? new Date(m.nextDueDate).toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5">
+                    <a
+                      href={getRenewalWhatsAppUrl(
+                        m.phone,
+                        m.fullName,
+                        m.nextDueDate ?? m.expiryDate,
+                        due
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Send WhatsApp fee reminder"
+                    >
+                      <Button variant="ghost" size="icon-sm" type="button">
+                        <WhatsAppIcon className="size-4 text-[#25D366]" />
+                      </Button>
+                    </a>
+                    <RecordPaymentDialog
+                      member={m}
+                      trigger={
+                        <Button size="xs" variant="outline">
+                          Log Payment
+                        </Button>
+                      }
+                    />
+                  </div>
+                </div>
+              )
+            }}
           />
         ) : (
           <DataTable
@@ -279,6 +351,46 @@ export default function Payments() {
             getRowKey={(p) => p.id}
             isLoading={paymentsLoading}
             emptyMessage="No payments recorded yet."
+            renderMobileCard={(p) => (
+              <div>
+                <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{p.memberName}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">
+                      {p.invoiceNo}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-emerald-500">
+                    ₹{p.amountInr.toLocaleString("en-IN")}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-border/50 px-4 text-xs">
+                  <div className="flex items-center justify-between gap-4 py-2.5">
+                    <span className="text-muted-foreground">Plan</span>
+                    <span className="font-medium">{p.planName}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-2.5">
+                    <span className="text-muted-foreground">Mode</span>
+                    <Badge variant="outline">{p.mode}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-2.5">
+                    <span className="text-muted-foreground">Date</span>
+                    <span className="font-medium">
+                      {new Date(p.paidAt).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end border-t border-border/60 bg-muted/20 px-4 py-2.5">
+                  <InvoiceDialog payment={p} />
+                </div>
+              </div>
+            )}
             pagination={
               paymentsMeta
                 ? {

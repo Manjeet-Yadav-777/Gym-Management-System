@@ -3,6 +3,8 @@ import Layout from "@/components/Layout"
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute"
 import { RoleRoute } from "@/components/shared/RoleRoute"
 import Admin from "@/pages/Admin"
+import AdminDashboard from "@/pages/AdminDashboard"
+import AdminExpenses from "@/pages/AdminExpenses"
 import AdminPayments from "@/pages/AdminPayments"
 import AdminPlans from "@/pages/AdminPlans"
 import Dashboard from "@/pages/Dashboard"
@@ -49,9 +51,11 @@ export const router = createBrowserRouter([
           {
             element: <RoleRoute allowedRoles={["SUPER_ADMIN"]} />,
             children: [
-              { path: "admin", element: <Admin /> },
+              { path: "admin", element: <AdminDashboard /> },
+              { path: "admin/gyms", element: <Admin /> },
               { path: "admin/plans", element: <AdminPlans /> },
               { path: "admin/payments", element: <AdminPayments /> },
+              { path: "admin/expenses", element: <AdminExpenses /> },
             ],
           },
         ],

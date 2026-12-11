@@ -1,6 +1,7 @@
 import type { AuthResponse } from "@/features/auth/types"
 import { apiClient } from "@/lib/apiClient"
 import type {
+  CreatePlatformExpenseInput,
   CreateSaasPlanInput,
   CreateTenantAdminInput,
   RecordSaasPaymentInput,
@@ -48,4 +49,15 @@ export async function updateTenantAdminApi(
 
 export async function deleteTenantAdminApi(id: string) {
   await apiClient.delete(`/admin/tenants/${id}`)
+}
+
+export async function createPlatformExpenseApi(
+  payload: CreatePlatformExpenseInput
+) {
+  const { data } = await apiClient.post("/admin/expenses", payload)
+  return data.data
+}
+
+export async function deletePlatformExpenseApi(id: string) {
+  await apiClient.delete(`/admin/expenses/${id}`)
 }

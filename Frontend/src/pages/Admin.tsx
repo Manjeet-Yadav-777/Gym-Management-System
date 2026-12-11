@@ -1,16 +1,11 @@
 import { useState } from "react"
 import {
-  Building2,
-  Crown,
-  IndianRupee,
   LogIn,
   Search,
   Trash2,
-  Users,
 } from "lucide-react"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -39,7 +34,6 @@ export default function Admin() {
   const { trigger: deleteTenant, isMutating: isDeleting } =
     useDeleteTenantAdmin()
 
-  const stats = data?.stats
   const tenants = (data?.tenants ?? []).filter((t) => {
     if (!debouncedSearch.trim()) return true
     const q = debouncedSearch.toLowerCase()
@@ -156,39 +150,10 @@ export default function Admin() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Gyms & Overview"
-        description="Onboard gyms, track MRR, inspect workspaces, and manage subscriptions."
+        title="Gyms"
+        description="Onboard gym workspaces, assign SaaS plans, impersonate owners, or manage status."
         action={<CreateTenantDialog />}
       />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Monthly Recurring Revenue"
-          value={`₹${(stats?.mrrInr ?? 0).toLocaleString("en-IN")}`}
-          subtitle={`${stats?.paidGyms ?? 0} paid gyms`}
-          icon={IndianRupee}
-          tone="success"
-        />
-        <StatCard
-          title="Total Gyms"
-          value={stats?.totalGyms ?? 0}
-          subtitle={`${stats?.activeGyms ?? 0} active`}
-          icon={Building2}
-          tone="default"
-        />
-        <StatCard
-          title="Paid Subscriptions"
-          value={stats?.paidGyms ?? 0}
-          icon={Crown}
-          tone="warning"
-        />
-        <StatCard
-          title="Platform Members"
-          value={stats?.totalMembers ?? 0}
-          icon={Users}
-          tone="default"
-        />
-      </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />

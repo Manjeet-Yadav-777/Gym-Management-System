@@ -3,8 +3,10 @@ import { sendSuccess } from "../../utils/apiResponse.js"
 import { asyncHandler } from "../../utils/asyncHandler.js"
 import { parsePagination } from "../../utils/pagination.js"
 import {
+  createPlatformExpense,
   createSaasPlan,
   createTenantByAdmin,
+  deletePlatformExpense,
   deleteSaasPlan,
   deleteTenantByAdmin,
   getAdminOverview,
@@ -89,5 +91,19 @@ export const removeTenantAdmin = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await deleteTenantByAdmin(String(req.params.id))
     return sendSuccess(res, result, "Gym tenant deleted")
+  }
+)
+
+export const postPlatformExpense = asyncHandler(
+  async (req: Request, res: Response) => {
+    const expense = await createPlatformExpense(req.body)
+    return sendSuccess(res, expense, "Platform expense recorded", 201)
+  }
+)
+
+export const removePlatformExpense = asyncHandler(
+  async (req: Request, res: Response) => {
+    const result = await deletePlatformExpense(String(req.params.id))
+    return sendSuccess(res, result, "Platform expense deleted")
   }
 )

@@ -5,8 +5,10 @@ import { AUTH_ME_KEY } from "@/features/auth/hooks/useAuth"
 import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
 import type { PaginatedResponse } from "@/lib/apiClient"
 import {
+  createPlatformExpenseApi,
   createSaasPlanApi,
   createTenantAdminApi,
+  deletePlatformExpenseApi,
   deleteSaasPlanApi,
   deleteTenantAdminApi,
   impersonateTenantApi,
@@ -16,6 +18,7 @@ import {
 import type {
   AdminOverviewResponse,
   AdminTenantDetails,
+  CreatePlatformExpenseInput,
   CreateSaasPlanInput,
   CreateTenantAdminInput,
   RecordSaasPaymentInput,
@@ -147,6 +150,29 @@ export function useDeleteTenantAdmin() {
   return useSWRMutation(
     `${ADMIN_OVERVIEW_KEY}/delete`,
     async (_key, { arg }: { arg: string }) => deleteTenantAdminApi(arg),
+    {
+      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+    }
+  )
+}
+
+export function useCreatePlatformExpense() {
+  const { mutate } = useSWRConfig()
+  return useSWRMutation(
+    `${ADMIN_OVERVIEW_KEY}/expenses/create`,
+    async (_key, { arg }: { arg: CreatePlatformExpenseInput }) =>
+      createPlatformExpenseApi(arg),
+    {
+      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+    }
+  )
+}
+
+export function useDeletePlatformExpense() {
+  const { mutate } = useSWRConfig()
+  return useSWRMutation(
+    `${ADMIN_OVERVIEW_KEY}/expenses/delete`,
+    async (_key, { arg }: { arg: string }) => deletePlatformExpenseApi(arg),
     {
       onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
     }

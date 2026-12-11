@@ -18,7 +18,7 @@ import type { PaymentRecord } from "../types"
 export function InvoiceDialog({ payment }: { payment: PaymentRecord }) {
   const [open, setOpen] = useState(false)
   const { data: me } = useCurrentUser()
-  const gymName = me?.tenant?.name ?? "GymMS"
+  const gymName = me?.tenant?.name ?? "DumbleBee"
 
   const paidDate = new Date(payment.paidAt).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -114,6 +114,9 @@ export function InvoiceDialog({ payment }: { payment: PaymentRecord }) {
                 ₹{payment.amountInr.toLocaleString("en-IN")}
               </span>
             </div>
+            <p className="pt-2 text-left text-[11px] text-muted-foreground">
+              Powered by <span className="font-semibold text-foreground">DumbleBee</span>
+            </p>
           </div>
         </div>
 

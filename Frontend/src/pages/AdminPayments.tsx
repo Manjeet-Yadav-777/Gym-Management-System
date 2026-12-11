@@ -1,39 +1,39 @@
-import { useState } from "react"
-import { Download, IndianRupee, Wallet } from "lucide-react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { LogSaasPaymentDialog } from "@/features/admin/components/LogSaasPaymentDialog"
-import { SaasInvoiceDialog } from "@/features/admin/components/SaasInvoiceDialog"
+import { useState } from "react";
+import { Download, IndianRupee, Wallet } from "lucide-react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { LogSaasPaymentDialog } from "@/features/admin/components/LogSaasPaymentDialog";
+import { SaasInvoiceDialog } from "@/features/admin/components/SaasInvoiceDialog";
 import {
   useAdminOverview,
   useSaasPayments,
-} from "@/features/admin/hooks/useAdmin"
-import type { AdminTenantRow, SaasPaymentRecord } from "@/features/admin/types"
-import { downloadCsv } from "@/lib/exportUtils"
-import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
+} from "@/features/admin/hooks/useAdmin";
+import type { AdminTenantRow, SaasPaymentRecord } from "@/features/admin/types";
+import { downloadCsv } from "@/lib/exportUtils";
+import { getRenewalWhatsAppUrl } from "@/lib/whatsapp";
 
-type SaasPaymentsTab = "pending" | "history"
+type SaasPaymentsTab = "pending" | "history";
 
 export default function AdminPayments() {
-  const [activeTab, setActiveTab] = useState<SaasPaymentsTab>("pending")
-  const [historyPage, setHistoryPage] = useState(1)
-  const { data: overview, isLoading: overviewLoading } = useAdminOverview()
+  const [activeTab, setActiveTab] = useState<SaasPaymentsTab>("pending");
+  const [historyPage, setHistoryPage] = useState(1);
+  const { data: overview, isLoading: overviewLoading } = useAdminOverview();
   const { data: paymentsData, isLoading: paymentsLoading } = useSaasPayments(
     historyPage,
-    10
-  )
+    10,
+  );
 
   const pendingTenants = (overview?.tenants ?? []).filter(
-    (t) => t.totalBilledInr - t.paidAmountInr > 0
-  )
-  const payments = paymentsData?.items ?? []
-  const meta = paymentsData?.meta
+    (t) => t.totalBilledInr - t.paidAmountInr > 0,
+  );
+  const payments = paymentsData?.items ?? [];
+  const meta = paymentsData?.meta;
 
   const handleExport = () => {
     downloadCsv(
@@ -47,9 +47,9 @@ export default function AdminPayments() {
         p.mode,
         p.amountInr,
         new Date(p.paidAt).toLocaleDateString("en-IN"),
-      ])
-    )
-  }
+      ]),
+    );
+  };
 
   const pendingColumns: Column<AdminTenantRow>[] = [
     {
@@ -98,7 +98,7 @@ export default function AdminPayments() {
       header: "",
       className: "text-right",
       render: (t) => {
-        const due = Math.max(0, t.totalBilledInr - t.paidAmountInr)
+        const due = Math.max(0, t.totalBilledInr - t.paidAmountInr);
         return (
           <div className="flex items-center justify-end gap-1.5">
             <LogSaasPaymentDialog tenant={t} />
@@ -108,7 +108,7 @@ export default function AdminPayments() {
                   t.phone,
                   t.name,
                   t.nextBillingDate,
-                  due
+                  due,
                 )}
                 target="_blank"
                 rel="noreferrer"
@@ -120,10 +120,10 @@ export default function AdminPayments() {
               </a>
             )}
           </div>
-        )
+        );
       },
     },
-  ]
+  ];
 
   const historyColumns: Column<SaasPaymentRecord>[] = [
     {
@@ -183,12 +183,12 @@ export default function AdminPayments() {
       className: "text-right",
       render: (p) => <SaasInvoiceDialog payment={p} />,
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="SaaS Payments"
+        title="Payments"
         description="Track gym subscription bills, log partial/full payments, and issue SaaS invoices."
         action={
           payments.length > 0 ? (
@@ -215,7 +215,7 @@ export default function AdminPayments() {
         />
       </div>
 
-      <UnderlineTabs
+      <UnderlineTabs<SaasPaymentsTab>
         activeTab={activeTab}
         onChange={setActiveTab}
         tabs={[
@@ -253,5 +253,5 @@ export default function AdminPayments() {
         />
       )}
     </div>
-  )
+  );
 }

@@ -9,12 +9,15 @@ import {
   getTenantDetails,
   patchTenantAdmin,
   postImpersonate,
+  postPlatformExpense,
   postSaasPayment,
   postSaasPlan,
   postTenantAdmin,
+  removePlatformExpense,
   removeSaasPlan,
   removeTenantAdmin,
 } from "./admin.controller.js"
+import { createExpenseSchema } from "../expenses/expenses.schema.js"
 import {
   createSaasPlanSchema,
   createTenantAdminSchema,
@@ -33,6 +36,8 @@ router.delete("/plans/:id", removeSaasPlan)
 
 router.get("/payments", getSaasPayments)
 router.post("/payments", validate(recordSaasPaymentSchema), postSaasPayment)
+router.post("/expenses", validate(createExpenseSchema), postPlatformExpense)
+router.delete("/expenses/:id", removePlatformExpense)
 
 router.post("/tenants", validate(createTenantAdminSchema), postTenantAdmin)
 router.get("/tenants/:id", getTenantDetails)

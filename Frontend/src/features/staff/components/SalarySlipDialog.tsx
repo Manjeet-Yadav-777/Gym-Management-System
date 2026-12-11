@@ -16,7 +16,7 @@ import { printSalarySlip } from "@/lib/printSalarySlip"
 export function SalarySlipDialog({ payout }: { payout: Expense }) {
   const [open, setOpen] = useState(false)
   const { data: me } = useCurrentUser()
-  const gymName = me?.tenant?.name ?? "GymMS"
+  const gymName = me?.tenant?.name ?? "DumbleBee"
   const slipNo = `SAL-${payout.id.slice(-6).toUpperCase()}`
 
   const paidDateObj = new Date(payout.paidAt)
@@ -100,6 +100,9 @@ export function SalarySlipDialog({ payout }: { payout: Expense }) {
               ₹{payout.amountInr.toLocaleString("en-IN")}
             </span>
           </div>
+          <p className="text-left text-[11px] text-muted-foreground">
+            Powered by <span className="font-semibold text-foreground">DumbleBee</span>
+          </p>
         </div>
 
         <div className="flex justify-end">

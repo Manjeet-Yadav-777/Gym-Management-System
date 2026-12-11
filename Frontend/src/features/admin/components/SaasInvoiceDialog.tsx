@@ -16,7 +16,7 @@ import type { SaasPaymentRecord } from "../types"
 
 export function SaasInvoiceDialog({ payment }: { payment: SaasPaymentRecord }) {
   const [open, setOpen] = useState(false)
-  const platformName = "GymMS Platform"
+  const platformName = "DumbleBee"
 
   const paidDate = new Date(payment.paidAt).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -113,6 +113,9 @@ export function SaasInvoiceDialog({ payment }: { payment: SaasPaymentRecord }) {
                 ₹{payment.amountInr.toLocaleString("en-IN")}
               </span>
             </div>
+            <p className="pt-2 text-left text-[11px] text-muted-foreground">
+              Powered by <span className="font-semibold text-foreground">DumbleBee</span>
+            </p>
           </div>
         </div>
 

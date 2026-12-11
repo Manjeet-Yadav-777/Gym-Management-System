@@ -144,8 +144,8 @@ export function printInvoiceReceipt(params: {
     </div>
 
     <div class="footer">
-      <span>Thank you for training with ${gym}</span>
-      <span>Generated electronically • No signature required</span>
+      <span>Powered by <strong style="color:#0f172a">DumbleBee</strong></span>
+      <span>Thank you for training with ${gym} • No signature required</span>
     </div>
   </div>
 </body>
