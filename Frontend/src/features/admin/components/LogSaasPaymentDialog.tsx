@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { RefreshCw } from "lucide-react"
+import { useState, type ReactElement } from "react"
+import { IndianRupee } from "lucide-react"
 import { Form } from "react-final-form"
 import * as yup from "yup"
 import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
@@ -14,53 +14,51 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import type { Member } from "@/features/members/types"
-import { usePlans } from "@/features/plans/hooks/usePlans"
 import { yupValidate } from "@/lib/yupAdapter"
-import { useRenewMember } from "../hooks/usePayments"
-import type { RenewMemberInput } from "../types"
+import { useRecordSaasPayment } from "../hooks/useAdmin"
+import type { AdminTenantRow, RecordSaasPaymentInput } from "../types"
 
 const schema = yup.object({
-  planId: yup.string().required("Select a plan"),
+  amountInr: yup
+    .number()
+    .typeError("Enter valid amount")
+    .positive("Amount must be > 0")
+    .integer("Must be whole number")
+    .required("Amount is required"),
   paymentMode: yup
     .string()
     .oneOf(["UPI", "CASH", "CARD"])
     .required("Payment mode is required"),
-  amountPaid: yup
-    .number()
-    .transform((v, orig) => (orig === "" || orig === undefined ? undefined : v))
-    .min(0, "Cannot be negative")
-    .optional(),
   notes: yup.string().optional(),
 })
 
-const validate = yupValidate<Omit<RenewMemberInput, "memberId">>(schema)
+const validate = yupValidate<Omit<RecordSaasPaymentInput, "tenantId">>(schema)
 
-const paymentModeOptions = [
+const modeOptions = [
   { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
   { value: "CARD", label: "Card" },
 ]
 
-export function RenewMemberDialog({ member }: { member: Member }) {
+export function LogSaasPaymentDialog({
+  tenant,
+  trigger,
+}: {
+  tenant: AdminTenantRow
+  trigger?: ReactElement
+}) {
   const [open, setOpen] = useState(false)
-  const { data: plans = [] } = usePlans()
-  const { trigger, isMutating, error } = useRenewMember()
+  const { trigger: submitPayment, isMutating, error } = useRecordSaasPayment()
+  const due = Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr)
 
-  const planOptions = plans.map((p) => ({
-    value: p.id,
-    label: `${p.name} (₹${p.priceInr} / ${p.durationDays}d)`,
-  }))
-
-  const onSubmit = async (values: Omit<RenewMemberInput, "memberId">) => {
+  const onSubmit = async (
+    values: Omit<RecordSaasPaymentInput, "tenantId">
+  ) => {
     try {
-      await trigger({
+      await submitPayment({
         ...values,
-        memberId: member.id,
-        amountPaid:
-          values.amountPaid !== undefined && String(values.amountPaid) !== ""
-            ? Number(values.amountPaid)
-            : undefined,
+        tenantId: tenant.id,
+        amountInr: Number(values.amountInr),
       })
       setOpen(false)
     } catch {
@@ -72,54 +70,48 @@ export function RenewMemberDialog({ member }: { member: Member }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" size="xs" className="gap-1">
-            <RefreshCw className="size-3" />
-            Renew
-          </Button>
+          trigger ?? (
+            <Button size="xs" variant="outline">
+              Log Payment
+            </Button>
+          )
         }
       />
       <DialogContent>
         <DialogHeader className="border-b pb-4">
-          <DialogTitle>Renew Membership</DialogTitle>
+          <DialogTitle>Log SaaS Payment — {tenant.name}</DialogTitle>
           <DialogDescription>
-            Extend membership for {member.fullName} ({member.phone}).
+            Pending SaaS due: ₹{due.toLocaleString("en-IN")}. Enter full or
+            partial amount.
           </DialogDescription>
         </DialogHeader>
 
         <FormErrorAlert error={error} />
 
-        <Form<Omit<RenewMemberInput, "memberId">>
-          initialValues={{
-            planId: member.planId ?? "",
-            paymentMode: "UPI",
-          }}
+        <Form<Omit<RecordSaasPaymentInput, "tenantId">>
+          key={`${open}-${tenant.id}-${due}`}
+          initialValues={{ amountInr: due, paymentMode: "UPI" }}
           onSubmit={onSubmit}
           validate={validate}
           render={({ handleSubmit }) => (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <FormSelect
-                name="planId"
-                label="Membership Plan"
-                options={planOptions}
-                placeholder="Select a plan"
-              />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormInput
+                  name="amountInr"
+                  label="Amount (INR)"
+                  type="number"
+                  placeholder="1999"
+                />
                 <FormSelect
                   name="paymentMode"
                   label="Payment Mode"
-                  options={paymentModeOptions}
-                />
-                <FormInput
-                  name="amountPaid"
-                  label="Amount Paid (INR)"
-                  type="number"
-                  placeholder="Auto from plan"
+                  options={modeOptions}
                 />
               </div>
               <FormInput
                 name="notes"
                 label="Notes (Optional)"
-                placeholder="Renewal payment"
+                placeholder="Monthly SaaS subscription"
               />
               <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
                 <Button
@@ -130,7 +122,8 @@ export function RenewMemberDialog({ member }: { member: Member }) {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isMutating}>
-                  {isMutating ? "Renewing..." : "Confirm Renewal"}
+                  <IndianRupee className="size-3.5" />
+                  {isMutating ? "Saving..." : "Save Payment"}
                 </Button>
               </div>
             </form>

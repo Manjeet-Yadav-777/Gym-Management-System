@@ -126,10 +126,11 @@ export async function listPayments(
   page = 1,
   limit = 10
 ) {
-  const [payments, members, plans] = await Promise.all([
+  const [payments, members, plans, expenses] = await Promise.all([
     db.orm.public.Payment.where({ tenantId }).all(),
     db.orm.public.Member.where({ tenantId }).all(),
     db.orm.public.Plan.where({ tenantId }).all(),
+    db.orm.public.Expense.where({ tenantId }).all(),
   ])
 
   const memberMap = new Map(members.map((m) => [m.id, m]))
@@ -137,12 +138,22 @@ export async function listPayments(
 
   const formatted = payments
     .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())
-    .map((p) => ({
-      ...p,
-      memberName: memberMap.get(p.memberId)?.fullName ?? "Unknown",
-      memberPhone: memberMap.get(p.memberId)?.phone ?? "",
-      planName: p.planId ? planMap.get(p.planId)?.name ?? "Custom" : "Custom",
-    }))
+    .map((p) => {
+      const member = memberMap.get(p.memberId)
+      const balanceDue = member
+        ? Math.max(0, member.totalFeeInr - member.paidAmountInr)
+        : 0
+      return {
+        ...p,
+        invoiceNo: `INV-${p.id.slice(-6).toUpperCase()}`,
+        memberName: member?.fullName ?? "Unknown",
+        memberPhone: member?.phone ?? "",
+        totalFeeInr: member?.totalFeeInr ?? p.amountInr,
+        totalPaidInr: member?.paidAmountInr ?? p.amountInr,
+        balanceDue,
+        planName: p.planId ? planMap.get(p.planId)?.name ?? "Custom" : "Custom",
+      }
+    })
 
   return paginate(formatted, page, limit)
 }
@@ -150,10 +161,11 @@ export async function listPayments(
 export async function getDashboardStats(tenantId: string) {
   await syncMonthlyInstallments(tenantId)
 
-  const [payments, members, plans] = await Promise.all([
+  const [payments, members, plans, expenses] = await Promise.all([
     db.orm.public.Payment.where({ tenantId }).all(),
     db.orm.public.Member.where({ tenantId }).all(),
     db.orm.public.Plan.where({ tenantId }).all(),
+    db.orm.public.Expense.where({ tenantId }).all(),
   ])
 
   const now = new Date()
@@ -178,6 +190,13 @@ export async function getDashboardStats(tenantId: string) {
     }
   }
 
+  let monthExpenses = 0
+  for (const e of expenses) {
+    if (new Date(e.paidAt) >= monthStart) {
+      monthExpenses += e.amountInr
+    }
+  }
+
   const activeMembers = members.filter((m) => m.status === "ACTIVE").length
   const expiredMembers = members.filter((m) => m.status === "EXPIRED").length
   const pendingDues = members.reduce(
@@ -193,6 +212,8 @@ export async function getDashboardStats(tenantId: string) {
   return {
     todayCollection,
     monthCollection,
+    monthExpenses,
+    netProfit: monthCollection - monthExpenses,
     pendingDues,
     paymentSplit,
     totalMembers: members.length,
@@ -200,5 +221,79 @@ export async function getDashboardStats(tenantId: string) {
     expiredMembers,
     expiringSoonCount: expiringSoon.length,
     activePlans: plans.filter((p) => p.isActive).length,
+  }
+}
+
+export async function getProfitLossReport(tenantId: string) {
+  const [payments, expenses] = await Promise.all([
+    db.orm.public.Payment.where({ tenantId }).all(),
+    db.orm.public.Expense.where({ tenantId }).all(),
+  ])
+
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+
+  const revenueByMode = { UPI: 0, CASH: 0, CARD: 0 }
+  const expenseByCategory = {
+    SALARY: 0,
+    RENT: 0,
+    UTILITIES: 0,
+    MAINTENANCE: 0,
+    OTHER: 0,
+  }
+
+  let monthRevenue = 0
+  let totalRevenue = 0
+  for (const p of payments) {
+    totalRevenue += p.amountInr
+    if (new Date(p.paidAt) >= monthStart) {
+      monthRevenue += p.amountInr
+      if (p.mode === "UPI" || p.mode === "CASH" || p.mode === "CARD") {
+        revenueByMode[p.mode] += p.amountInr
+      }
+    }
+  }
+
+  let monthSalaries = 0
+  let monthOtherExpenses = 0
+  let totalSalaries = 0
+  let totalOtherExpenses = 0
+
+  for (const e of expenses) {
+    const isSalary = e.category === "SALARY"
+    if (isSalary) totalSalaries += e.amountInr
+    else totalOtherExpenses += e.amountInr
+
+    if (new Date(e.paidAt) >= monthStart) {
+      if (isSalary) monthSalaries += e.amountInr
+      else monthOtherExpenses += e.amountInr
+
+      if (e.category in expenseByCategory) {
+        expenseByCategory[e.category as keyof typeof expenseByCategory] +=
+          e.amountInr
+      }
+    }
+  }
+
+  const monthTotalExpenses = monthSalaries + monthOtherExpenses
+  const totalExpenses = totalSalaries + totalOtherExpenses
+
+  return {
+    month: {
+      revenue: monthRevenue,
+      salaries: monthSalaries,
+      otherExpenses: monthOtherExpenses,
+      totalExpenses: monthTotalExpenses,
+      netProfit: monthRevenue - monthTotalExpenses,
+    },
+    overall: {
+      revenue: totalRevenue,
+      salaries: totalSalaries,
+      otherExpenses: totalOtherExpenses,
+      totalExpenses,
+      netProfit: totalRevenue - totalExpenses,
+    },
+    revenueByMode,
+    expenseByCategory,
   }
 }

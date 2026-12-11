@@ -53,6 +53,12 @@ export async function deletePlan(tenantId: string, planId: string) {
     throw new AppError("Plan not found", 404)
   }
 
+  await db.orm.public.Member.where({ planId, tenantId }).updateAll({
+    planId: null,
+  })
+  await db.orm.public.Payment.where({ planId, tenantId }).updateAll({
+    planId: null,
+  })
   await db.orm.public.Plan.where({ id: planId, tenantId }).delete()
   return { deleted: true }
 }

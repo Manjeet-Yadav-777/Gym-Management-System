@@ -29,3 +29,11 @@ export interface CreateMemberInput {
   totalFeeInr?: number
   notes?: string
 }
+
+export interface UpdateMemberInput {
+  fullName: string
+  phone: string
+  email?: string
+  status: MemberStatus
+  notes?: string
+}

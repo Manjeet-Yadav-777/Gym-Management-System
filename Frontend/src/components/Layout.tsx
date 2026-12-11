@@ -1,5 +1,7 @@
 import { useState } from "react";
 import {
+  BarChart3,
+  Building2,
   CreditCard,
   Dumbbell,
   IndianRupee,
@@ -7,12 +9,18 @@ import {
   LogOut,
   Menu,
   Moon,
+  Receipt,
+  Settings,
+  ShieldCheck,
   Sun,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useTheme"
+import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
+import { ADMIN_BACKUP_TOKEN_KEY } from "@/features/admin/hooks/useAdmin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser, useLogout } from "@/features/auth/hooks/useAuth";
@@ -45,7 +53,35 @@ export default function Layout() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const hasAdminBackup = Boolean(localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY))
+
+  const returnToSuperAdmin = () => {
+    const backup = localStorage.getItem(ADMIN_BACKUP_TOKEN_KEY)
+    if (!backup) return
+    localStorage.setItem(TOKEN_STORAGE_KEY, backup)
+    localStorage.removeItem(ADMIN_BACKUP_TOKEN_KEY)
+    window.location.href = "/admin"
+  }
+
+  const toggleTheme = () => setTheme(isDark ? "light" : "dark")
+  const isOwner = me?.user?.role === "OWNER"
+  const isSuperAdmin = me?.user?.role === "SUPER_ADMIN"
+  const visibleNavItems = isSuperAdmin
+    ? [
+        { to: "/admin", label: "Gyms", icon: Building2 },
+        { to: "/admin/plans", label: "SaaS Plans", icon: CreditCard },
+        { to: "/admin/payments", label: "SaaS Payments", icon: IndianRupee },
+      ]
+    : isOwner
+      ? [
+          ...navItems,
+          { to: "/staff", label: "Staff", icon: ShieldCheck },
+          { to: "/salaries", label: "Salaries", icon: Wallet },
+          { to: "/expenses", label: "Other Expenses", icon: Receipt },
+          { to: "/reports", label: "Profit & Loss", icon: BarChart3 },
+          { to: "/settings", label: "Settings", icon: Settings },
+        ]
+      : navItems;
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
@@ -83,11 +119,11 @@ export default function Layout() {
             Workspace
           </p>
           <nav className="space-y-1">
-            {navItems.map(({ to, label, icon: Icon }) => (
+            {visibleNavItems.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
-                end={to === "/"}
+                end
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
@@ -106,6 +142,17 @@ export default function Layout() {
       </div>
 
       <div className="space-y-3 border-t border-sidebar-border pt-4">
+        {hasAdminBackup && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-start gap-2 border-primary/40 text-primary"
+            onClick={returnToSuperAdmin}
+          >
+            <Building2 className="size-3.5" />
+            Return to Super Admin
+          </Button>
+        )}
         {me?.user && (
           <div className="flex items-center gap-2.5 rounded-lg bg-muted/50 px-2.5 py-2">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">

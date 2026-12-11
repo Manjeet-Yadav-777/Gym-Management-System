@@ -20,43 +20,59 @@ export function computePaymentStatus(totalFeeInr: number, paidAmountInr: number)
   return "UNPAID"
 }
 
+const syncingTenants = new Map<string, Promise<void>>()
+
 export async function syncMonthlyInstallments(tenantId: string) {
-  const now = new Date()
-  const [members, plans] = await Promise.all([
-    db.orm.public.Member.where({ tenantId }).all(),
-    db.orm.public.Plan.where({ tenantId }).all(),
-  ])
+  const inFlight = syncingTenants.get(tenantId)
+  if (inFlight) {
+    return inFlight
+  }
 
-  const planMap = new Map(plans.map((p) => [p.id, p]))
+  const run = (async () => {
+    const now = new Date()
+    const [members, plans] = await Promise.all([
+      db.orm.public.Member.where({ tenantId }).all(),
+      db.orm.public.Plan.where({ tenantId }).all(),
+    ])
 
-  for (const member of members) {
-    if (
-      member.status !== "ACTIVE" ||
-      !member.planId ||
-      !member.nextDueDate ||
-      new Date(member.nextDueDate) > now
-    ) {
-      continue
+    const planMap = new Map(plans.map((p) => [p.id, p]))
+
+    for (const member of members) {
+      if (
+        member.status !== "ACTIVE" ||
+        !member.planId ||
+        !member.nextDueDate ||
+        new Date(member.nextDueDate) > now
+      ) {
+        continue
+      }
+
+      const plan = planMap.get(member.planId)
+      if (!plan || plan.priceInr <= 0) continue
+
+      let nextDue = new Date(member.nextDueDate)
+      let newTotal = member.totalFeeInr
+
+      while (nextDue <= now) {
+        newTotal += plan.priceInr
+        nextDue = addDays(nextDue, plan.durationDays)
+      }
+
+      const paymentStatus = computePaymentStatus(newTotal, member.paidAmountInr)
+
+      await db.orm.public.Member.where({ id: member.id, tenantId }).update({
+        totalFeeInr: newTotal,
+        paymentStatus,
+        nextDueDate: nextDue,
+      })
     }
+  })()
 
-    const plan = planMap.get(member.planId)
-    if (!plan || plan.priceInr <= 0) continue
-
-    let nextDue = new Date(member.nextDueDate)
-    let newTotal = member.totalFeeInr
-
-    while (nextDue <= now) {
-      newTotal += plan.priceInr
-      nextDue = addDays(nextDue, plan.durationDays)
-    }
-
-    const paymentStatus = computePaymentStatus(newTotal, member.paidAmountInr)
-
-    await db.orm.public.Member.where({ id: member.id, tenantId }).update({
-      totalFeeInr: newTotal,
-      paymentStatus,
-      nextDueDate: nextDue,
-    })
+  syncingTenants.set(tenantId, run)
+  try {
+    await run
+  } finally {
+    syncingTenants.delete(tenantId)
   }
 }
 
@@ -157,6 +173,8 @@ export async function updateMember(
 
 export async function deleteMember(tenantId: string, memberId: string) {
   await getMemberById(tenantId, memberId)
+  await db.orm.public.Attendance.where({ memberId, tenantId }).deleteAll()
+  await db.orm.public.Payment.where({ memberId, tenantId }).deleteAll()
   await db.orm.public.Member.where({ id: memberId, tenantId }).delete()
   return { deleted: true }
 }

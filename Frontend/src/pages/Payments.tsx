@@ -1,20 +1,30 @@
 import { useState } from "react"
-import { Banknote, CreditCard, IndianRupee, Smartphone } from "lucide-react"
+import {
+  Banknote,
+  CreditCard,
+  Download,
+  IndianRupee,
+  Smartphone,
+} from "lucide-react"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatCard } from "@/components/shared/StatCard"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useMembers } from "@/features/members/hooks/useMembers"
 import type { Member } from "@/features/members/types"
+import { InvoiceDialog } from "@/features/payments/components/InvoiceDialog"
 import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
 import {
   useDashboardStats,
   usePayments,
 } from "@/features/payments/hooks/usePayments"
 import type { PaymentRecord } from "@/features/payments/types"
+import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
+import { downloadCsv } from "@/lib/exportUtils"
 
 type PaymentsTab = "installments" | "history"
 
@@ -92,20 +102,49 @@ export default function Payments() {
       key: "action",
       header: "",
       className: "text-right",
-      render: (m) => (
-        <RecordPaymentDialog
-          member={m}
-          trigger={
-            <Button size="xs" variant="outline">
-              Log Payment
-            </Button>
-          }
-        />
-      ),
+      render: (m) => {
+        const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            <RecordPaymentDialog
+              member={m}
+              trigger={
+                <Button size="xs" variant="outline">
+                  Log Payment
+                </Button>
+              }
+            />
+            <a
+              href={getRenewalWhatsAppUrl(
+                m.phone,
+                m.fullName,
+                m.nextDueDate ?? m.expiryDate,
+                due
+              )}
+              target="_blank"
+              rel="noreferrer"
+              title="Send WhatsApp fee reminder"
+            >
+              <Button variant="ghost" size="icon-sm" type="button">
+                <WhatsAppIcon className="size-4 text-[#25D366]" />
+              </Button>
+            </a>
+          </div>
+        )
+      },
     },
   ]
 
   const paymentColumns: Column<PaymentRecord>[] = [
+    {
+      key: "invoiceNo",
+      header: "Invoice",
+      render: (p) => (
+        <span className="font-mono text-xs text-muted-foreground">
+          {p.invoiceNo}
+        </span>
+      ),
+    },
     {
       key: "member",
       header: "Member",
@@ -148,14 +187,43 @@ export default function Payments() {
         </span>
       ),
     },
+    {
+      key: "invoice",
+      header: "",
+      className: "text-right",
+      render: (p) => <InvoiceDialog payment={p} />,
+    },
   ]
+
+  const handleExport = () => {
+    downloadCsv(
+      "payment-history.csv",
+      ["Invoice", "Member", "Phone", "Plan", "Mode", "Amount (INR)", "Date"],
+      payments.map((p) => [
+        p.invoiceNo,
+        p.memberName,
+        p.memberPhone,
+        p.planName,
+        p.mode,
+        p.amountInr,
+        new Date(p.paidAt).toLocaleDateString("en-IN"),
+      ])
+    )
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Payments & Installments"
         description="Track pending member installments, log partial/full payments, and view collections."
-        action={<RecordPaymentDialog />}
+        action={
+          payments.length > 0 ? (
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <Download className="size-3.5" />
+              Export CSV
+            </Button>
+          ) : undefined
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

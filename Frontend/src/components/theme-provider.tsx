@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react"
-import { ThemeProviderContext, type Theme } from "@/hooks/useTheme"
+import { useEffect, useState, type ReactNode } from "react";
+import { ThemeProviderContext, type Theme } from "@/hooks/useTheme";
 
 type ThemeProviderProps = {
-  children: ReactNode
-  defaultTheme?: Theme
-  storageKey?: string
-}
+  children: ReactNode;
+  defaultTheme?: Theme;
+  storageKey?: string;
+};
 
 export function ThemeProvider({
   children,
@@ -13,36 +13,36 @@ export function ThemeProvider({
   storageKey = "gymms-theme",
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  )
+    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
+  );
 
   useEffect(() => {
-    const root = window.document.documentElement
-    root.classList.remove("light", "dark")
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark");
 
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
         .matches
         ? "dark"
-        : "light"
-      root.classList.add(systemTheme)
-      return
+        : "light";
+      root.classList.add(systemTheme);
+      return;
     }
 
-    root.classList.add(theme)
-  }, [theme])
+    root.classList.add(theme);
+  }, [theme]);
 
   const value = {
     theme,
     setTheme: (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme)
-      setTheme(nextTheme)
+      localStorage.setItem(storageKey, nextTheme);
+      setTheme(nextTheme);
     },
-  }
+  };
 
   return (
     <ThemeProviderContext.Provider value={value}>
       {children}
     </ThemeProviderContext.Provider>
-  )
+  );
 }

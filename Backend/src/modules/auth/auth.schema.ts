@@ -18,5 +18,14 @@ export const loginSchema = z.object({
   }),
 })
 
+export const updateTenantSchema = z.object({
+  body: z.object({
+    name: z.string().min(2, "Gym name must be at least 2 characters"),
+    city: z.string().optional(),
+    phone: z.string().optional(),
+  }),
+})
+
 export type SignupInput = z.infer<typeof signupSchema>["body"]
 export type LoginInput = z.infer<typeof loginSchema>["body"]
+export type UpdateTenantInput = z.infer<typeof updateTenantSchema>["body"]

@@ -1,5 +1,20 @@
 // use prisma-8
 
+model SaasPlan {
+  id           String             @id @onCreate(cuid(2))
+  name         String             @unique
+  billingType  String             @default("FIXED")
+  priceInr     Int
+  durationDays Int                @default(30)
+  maxMembers   Int?
+  description  String?
+  isActive     Boolean            @default(true)
+  tenants      Tenant[]
+  saasPayments SaasPayment[]
+  createdAt    DateTime           @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
 model Tenant {
   id          String             @id @onCreate(cuid(2))
   name        String
@@ -7,12 +22,20 @@ model Tenant {
   city        String?
   phone       String?
   planTier    String             @default("TRIAL")
-  isActive    Boolean            @default(true)
-  users       User[]
-  plans       Plan[]
-  members     Member[]
-  payments    Payment[]
-  attendances Attendance[]
+  saasPlan        SaasPlan?          @relation(fields: [saasPlanId], references: [id])
+  saasPlanId      String?
+  totalBilledInr  Int                @default(0)
+  paidAmountInr   Int                @default(0)
+  paymentStatus   String             @default("UNPAID")
+  nextBillingDate DateTime?
+  isActive        Boolean            @default(true)
+  users           User[]
+  plans           Plan[]
+  members         Member[]
+  payments        Payment[]
+  attendances     Attendance[]
+  expenses        Expense[]
+  saasPayments    SaasPayment[]
   createdAt   DateTime           @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 }
@@ -25,6 +48,7 @@ model User {
   email        String             @unique
   passwordHash String
   role         String             @default("OWNER")
+  salaryInr    Int                @default(0)
   isActive     Boolean            @default(true)
   createdAt    DateTime           @default(now()) @onCreate(now())
   updatedAt    temporal.UpdatedAt
@@ -105,4 +129,38 @@ model Attendance {
 
   @@index([tenantId])
   @@index([tenantId, checkedInAt])
+}
+
+model Expense {
+  id          String   @id @onCreate(cuid(2))
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId    String
+  title       String
+  category    String   @default("OTHER")
+  amountInr   Int
+  mode        String   @default("UPI")
+  staffUserId String?
+  notes       String?
+  paidAt      DateTime @default(now()) @onCreate(now())
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  @@index([tenantId])
+  @@index([tenantId, paidAt])
+  @@index([tenantId, category])
+}
+
+model SaasPayment {
+  id         String    @id @onCreate(cuid(2))
+  tenant     Tenant    @relation(fields: [tenantId], references: [id])
+  tenantId   String
+  saasPlan   SaasPlan? @relation(fields: [saasPlanId], references: [id])
+  saasPlanId String?
+  amountInr  Int
+  mode       String    @default("UPI")
+  notes      String?
+  paidAt     DateTime  @default(now()) @onCreate(now())
+  createdAt  DateTime  @default(now()) @onCreate(now())
+
+  @@index([tenantId])
+  @@index([paidAt])
 }

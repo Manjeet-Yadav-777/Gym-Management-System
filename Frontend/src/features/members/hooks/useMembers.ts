@@ -1,8 +1,16 @@
 import useSWR, { useSWRConfig } from "swr"
 import useSWRMutation from "swr/mutation"
 import type { PaginatedResponse } from "@/lib/apiClient"
-import { createMemberApi, deleteMemberApi } from "../api/membersApi"
-import type { CreateMemberInput, Member } from "../types"
+import {
+  createMemberApi,
+  deleteMemberApi,
+  updateMemberApi,
+} from "../api/membersApi"
+import type {
+  CreateMemberInput,
+  Member,
+  UpdateMemberInput,
+} from "../types"
 
 export const MEMBERS_KEY = "/members"
 
@@ -32,6 +40,24 @@ export function useCreateMember() {
   return useSWRMutation(
     MEMBERS_KEY,
     async (_key, { arg }: { arg: CreateMemberInput }) => createMemberApi(arg),
+    {
+      onSuccess: () => {
+        mutate(
+          (key) => typeof key === "string" && key.startsWith(MEMBERS_KEY)
+        )
+      },
+    }
+  )
+}
+
+export function useUpdateMember() {
+  const { mutate } = useSWRConfig()
+  return useSWRMutation(
+    `${MEMBERS_KEY}/update`,
+    async (
+      _key,
+      { arg }: { arg: { id: string; payload: UpdateMemberInput } }
+    ) => updateMemberApi(arg.id, arg.payload),
     {
       onSuccess: () => {
         mutate(

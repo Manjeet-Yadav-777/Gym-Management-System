@@ -5,6 +5,7 @@ import {
   getCurrentUser,
   loginUser,
   signupTenant,
+  updateTenantProfile,
 } from "./auth.service.js"
 
 export const signup = asyncHandler(async (req: Request, res: Response) => {
@@ -20,4 +21,9 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 export const me = asyncHandler(async (req: Request, res: Response) => {
   const result = await getCurrentUser(req.user!.userId, req.tenantId!)
   return sendSuccess(res, result)
+})
+
+export const patchTenant = asyncHandler(async (req: Request, res: Response) => {
+  const tenant = await updateTenantProfile(req.tenantId!, req.body)
+  return sendSuccess(res, tenant, "Gym settings updated")
 })

@@ -3,10 +3,13 @@ import express from "express"
 import helmet from "helmet"
 import { env } from "./config/env.js"
 import { errorMiddleware } from "./middlewares/error.middleware.js"
+import adminRoutes from "./modules/admin/admin.routes.js"
 import authRoutes from "./modules/auth/auth.routes.js"
+import expenseRoutes from "./modules/expenses/expenses.routes.js"
 import memberRoutes from "./modules/members/members.routes.js"
 import paymentRoutes from "./modules/payments/payments.routes.js"
 import planRoutes from "./modules/plans/plans.routes.js"
+import userRoutes from "./modules/users/users.routes.js"
 
 const app = express()
 
@@ -42,6 +45,9 @@ app.use("/api/v1/auth", authRoutes)
 app.use("/api/v1/plans", planRoutes)
 app.use("/api/v1/members", memberRoutes)
 app.use("/api/v1/payments", paymentRoutes)
+app.use("/api/v1/users", userRoutes)
+app.use("/api/v1/expenses", expenseRoutes)
+app.use("/api/v1/admin", adminRoutes)
 
 app.use(errorMiddleware)
 

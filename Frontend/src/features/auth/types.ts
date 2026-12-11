@@ -11,7 +11,15 @@ export interface AuthTenant {
   id: string
   name: string
   slug: string
+  city?: string | null
+  phone?: string | null
   planTier: string
+}
+
+export interface UpdateTenantInput {
+  name: string
+  city?: string
+  phone?: string
 }
 
 export interface AuthResponse {

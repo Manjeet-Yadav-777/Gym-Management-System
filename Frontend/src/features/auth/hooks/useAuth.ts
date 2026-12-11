@@ -2,8 +2,13 @@ import { useNavigate } from "react-router-dom"
 import useSWR, { useSWRConfig } from "swr"
 import useSWRMutation from "swr/mutation"
 import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
-import { loginApi, signupApi } from "../api/authApi"
-import type { LoginInput, MeResponse, SignupInput } from "../types"
+import { loginApi, signupApi, updateTenantApi } from "../api/authApi"
+import type {
+  LoginInput,
+  MeResponse,
+  SignupInput,
+  UpdateTenantInput,
+} from "../types"
 
 export const AUTH_ME_KEY = "/auth/me"
 
@@ -27,7 +32,7 @@ export function useLogin() {
           { user: data.user, tenant: data.tenant },
           { revalidate: false }
         )
-        navigate("/")
+        navigate(data.user.role === "SUPER_ADMIN" ? "/admin" : "/")
       },
     }
   )
@@ -48,7 +53,20 @@ export function useSignup() {
           { user: data.user, tenant: data.tenant },
           { revalidate: false }
         )
-        navigate("/")
+        navigate(data.user.role === "SUPER_ADMIN" ? "/admin" : "/")
+      },
+    }
+  )
+}
+
+export function useUpdateTenant() {
+  const { mutate } = useSWRConfig()
+  return useSWRMutation(
+    "/auth/tenant",
+    async (_key, { arg }: { arg: UpdateTenantInput }) => updateTenantApi(arg),
+    {
+      onSuccess: () => {
+        mutate(AUTH_ME_KEY)
       },
     }
   )
@@ -60,6 +78,7 @@ export function useLogout() {
 
   return () => {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
+    localStorage.removeItem("gymms_admin_backup_token")
     mutate(() => true, undefined, { revalidate: false })
     navigate("/login")
   }

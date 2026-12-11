@@ -1,5 +1,4 @@
 import { Form } from "react-final-form"
-import { Link } from "react-router-dom"
 import * as yup from "yup"
 import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
 import { FormInput } from "@/components/shared/FormInput"
@@ -31,7 +30,7 @@ export function LoginForm() {
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="text-sm text-muted-foreground">
-          Sign in to manage members, plans, and daily collections.
+          Sign in to manage your gym workspace.
         </p>
       </div>
 
@@ -61,11 +60,8 @@ export function LoginForm() {
         )}
       />
 
-      <p className="text-center text-sm text-muted-foreground">
-        New gym owner?{" "}
-        <Link to="/signup" className="font-medium text-primary hover:underline">
-          Start your free trial
-        </Link>
+      <p className="text-center text-xs text-muted-foreground">
+        Gym onboarding is managed by platform administrators.
       </p>
     </div>
   )

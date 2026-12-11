@@ -27,6 +27,9 @@ export function FormInput({
             id={name}
             type={type}
             placeholder={placeholder}
+            onWheel={
+              type === "number" ? (e) => e.currentTarget.blur() : undefined
+            }
           />
           {meta.touched && meta.error && (
             <p className="text-xs text-destructive">{meta.error}</p>

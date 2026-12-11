@@ -4,6 +4,7 @@ import { requireRole } from "../../middlewares/role.middleware.js"
 import { validate } from "../../middlewares/validate.middleware.js"
 import {
   getPayments,
+  getReport,
   getStats,
   postPayment,
   postRenew,
@@ -18,6 +19,7 @@ const router = Router()
 router.use(authMiddleware)
 
 router.get("/stats", getStats)
+router.get("/report", requireRole("OWNER"), getReport)
 router.get("/", getPayments)
 router.post("/", requireRole("OWNER", "MANAGER"), validate(recordPaymentSchema), postPayment)
 router.post("/renew", requireRole("OWNER", "MANAGER"), validate(renewMemberSchema), postRenew)

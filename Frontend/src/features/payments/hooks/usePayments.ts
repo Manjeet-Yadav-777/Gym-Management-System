@@ -6,15 +6,21 @@ import { recordPaymentApi, renewMemberApi } from "../api/paymentsApi"
 import type {
   DashboardStats,
   PaymentRecord,
+  ProfitLossReport,
   RecordPaymentInput,
   RenewMemberInput,
 } from "../types"
 
 export const PAYMENTS_KEY = "/payments"
 export const PAYMENTS_STATS_KEY = "/payments/stats"
+export const PAYMENTS_REPORT_KEY = "/payments/report"
 
 export function useDashboardStats() {
   return useSWR<DashboardStats>(PAYMENTS_STATS_KEY)
+}
+
+export function useProfitLossReport() {
+  return useSWR<ProfitLossReport>(PAYMENTS_REPORT_KEY)
 }
 
 export function usePayments(page = 1, limit = 10) {

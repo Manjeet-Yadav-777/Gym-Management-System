@@ -1,14 +1,14 @@
 import { useState } from "react"
-import { MessageCircle, QrCode, Search, Trash2 } from "lucide-react"
+import { Pencil, Search, Trash2 } from "lucide-react"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { RenewMemberDialog } from "@/features/payments/components/RenewMemberDialog"
 import { useDebounce } from "@/hooks/useDebounce"
-import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
 import { useDeleteMember, useMembers } from "../hooks/useMembers"
 import type { Member } from "../types"
+import { MemberFormDialog } from "./MemberFormDialog"
+import { MemberIdCardDialog } from "./MemberIdCardDialog"
 
 function formatDate(iso: string | null) {
   if (!iso) return "—"
@@ -60,13 +60,8 @@ export function MembersTable() {
     },
     {
       key: "qrCode",
-      header: "QR Pass",
-      render: (m) => (
-        <span className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-0.5 font-mono text-xs">
-          <QrCode className="size-3 text-muted-foreground" />
-          {m.qrCode ?? "—"}
-        </span>
-      ),
+      header: "ID Card",
+      render: (m) => <MemberIdCardDialog member={m} />,
     },
     {
       key: "fee",
@@ -109,17 +104,14 @@ export function MembersTable() {
       className: "text-right",
       render: (m) => (
         <div className="flex items-center justify-end gap-1.5">
-          <RenewMemberDialog member={m} />
-          <a
-            href={getRenewalWhatsAppUrl(m.phone, m.fullName, m.expiryDate)}
-            target="_blank"
-            rel="noreferrer"
-            title="Send WhatsApp reminder"
-          >
-            <Button variant="ghost" size="icon-sm" type="button">
-              <MessageCircle className="size-4 text-emerald-500" />
-            </Button>
-          </a>
+          <MemberFormDialog
+            member={m}
+            trigger={
+              <Button variant="ghost" size="icon-sm" aria-label="Edit member">
+                <Pencil className="size-4 text-muted-foreground" />
+              </Button>
+            }
+          />
           <Button
             variant="ghost"
             size="icon-sm"

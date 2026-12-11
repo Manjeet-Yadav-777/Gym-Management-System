@@ -4,6 +4,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js"
 import { parsePagination } from "../../utils/pagination.js"
 import {
   getDashboardStats,
+  getProfitLossReport,
   listPayments,
   recordPayment,
   renewMembership,
@@ -12,6 +13,11 @@ import {
 export const getStats = asyncHandler(async (req: Request, res: Response) => {
   const stats = await getDashboardStats(req.tenantId!)
   return sendSuccess(res, stats)
+})
+
+export const getReport = asyncHandler(async (req: Request, res: Response) => {
+  const report = await getProfitLossReport(req.tenantId!)
+  return sendSuccess(res, report)
 })
 
 export const getPayments = asyncHandler(async (req: Request, res: Response) => {

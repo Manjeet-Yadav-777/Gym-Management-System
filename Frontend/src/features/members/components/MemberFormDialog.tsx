@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactElement } from "react"
 import { Plus } from "lucide-react"
 import { Form } from "react-final-form"
 import * as yup from "yup"
@@ -16,8 +16,15 @@ import {
 } from "@/components/ui/dialog"
 import { usePlans } from "@/features/plans/hooks/usePlans"
 import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateMember } from "../hooks/useMembers"
-import type { CreateMemberInput } from "../types"
+import { useCreateMember, useUpdateMember } from "../hooks/useMembers"
+import type {
+  CreateMemberInput,
+  Member,
+  MemberStatus,
+  UpdateMemberInput,
+} from "../types"
+
+type MemberFormValues = CreateMemberInput & { status?: MemberStatus }
 
 const memberSchema = yup.object({
   fullName: yup
@@ -35,30 +42,66 @@ const memberSchema = yup.object({
     .transform((v, orig) => (orig === "" || orig === undefined ? undefined : v))
     .min(0, "Cannot be negative")
     .optional(),
+  status: yup.string().oneOf(["ACTIVE", "FROZEN", "EXPIRED"]).optional(),
   notes: yup.string().optional(),
 })
 
-const validate = yupValidate<CreateMemberInput>(memberSchema)
+const validate = yupValidate<MemberFormValues>(memberSchema)
 
-export function MemberFormDialog() {
+const statusOptions = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "FROZEN", label: "Frozen (Paused)" },
+  { value: "EXPIRED", label: "Expired" },
+]
+
+type MemberFormDialogProps = {
+  member?: Member
+  trigger?: ReactElement
+}
+
+export function MemberFormDialog({ member, trigger }: MemberFormDialogProps) {
   const [open, setOpen] = useState(false)
+  const isEdit = Boolean(member)
   const { data: plans = [] } = usePlans()
-  const { trigger, isMutating, error } = useCreateMember()
+  const {
+    trigger: createMember,
+    isMutating: isCreating,
+    error: createError,
+  } = useCreateMember()
+  const {
+    trigger: updateMember,
+    isMutating: isUpdating,
+    error: updateError,
+  } = useUpdateMember()
+
+  const isMutating = isCreating || isUpdating
+  const error = isEdit ? updateError : createError
 
   const planOptions = plans.map((p) => ({
     value: p.id,
     label: `${p.name} (₹${p.priceInr} / ${p.durationDays}d)`,
   }))
 
-  const onSubmit = async (values: CreateMemberInput) => {
+  const onSubmit = async (values: MemberFormValues) => {
     try {
-      await trigger({
-        ...values,
-        totalFeeInr:
-          values.totalFeeInr !== undefined && String(values.totalFeeInr) !== ""
-            ? Number(values.totalFeeInr)
-            : undefined,
-      })
+      if (isEdit && member) {
+        const payload: UpdateMemberInput = {
+          fullName: values.fullName,
+          phone: values.phone,
+          email: values.email || "",
+          status: values.status ?? member.status,
+          notes: values.notes ?? "",
+        }
+        await updateMember({ id: member.id, payload })
+      } else {
+        await createMember({
+          ...values,
+          totalFeeInr:
+            values.totalFeeInr !== undefined && String(values.totalFeeInr) !== ""
+              ? Number(values.totalFeeInr)
+              : undefined,
+        })
+      }
       setOpen(false)
     } catch {
       return
@@ -69,23 +112,38 @@ export function MemberFormDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button>
-            <Plus className="size-4" />
-            Add Member
-          </Button>
+          trigger ?? (
+            <Button>
+              <Plus className="size-4" />
+              Add Member
+            </Button>
+          )
         }
       />
       <DialogContent>
         <DialogHeader className="border-b pb-4">
-          <DialogTitle>Add New Member</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Member" : "Add New Member"}</DialogTitle>
           <DialogDescription>
-            Register member with plan & fee. Log payments from Payments page.
+            {isEdit
+              ? "Update member details or freeze/activate membership."
+              : "Register member with plan & fee. Log payments from Payments page."}
           </DialogDescription>
         </DialogHeader>
 
         <FormErrorAlert error={error} />
 
-        <Form<CreateMemberInput>
+        <Form<MemberFormValues>
+          initialValues={
+            member
+              ? {
+                  fullName: member.fullName,
+                  phone: member.phone,
+                  email: member.email ?? "",
+                  status: member.status,
+                  notes: member.notes ?? "",
+                }
+              : undefined
+          }
           onSubmit={onSubmit}
           validate={validate}
           render={({ handleSubmit }) => (
@@ -108,20 +166,30 @@ export function MemberFormDialog() {
                   placeholder="rahul@gmail.com"
                 />
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+              {isEdit ? (
                 <FormSelect
-                  name="planId"
-                  label="Membership Plan"
-                  options={planOptions}
-                  placeholder="Select a plan"
+                  name="status"
+                  label="Membership Status"
+                  options={statusOptions}
                 />
-                <FormInput
-                  name="totalFeeInr"
-                  label="Fee (INR)"
-                  type="number"
-                  placeholder="Auto from plan"
-                />
-              </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormSelect
+                    name="planId"
+                    label="Membership Plan"
+                    options={planOptions}
+                    placeholder="Select a plan"
+                  />
+                  <FormInput
+                    name="totalFeeInr"
+                    label="Fee (INR)"
+                    type="number"
+                    placeholder="Auto from plan"
+                  />
+                </div>
+              )}
+
               <FormInput
                 name="notes"
                 label="Notes (Optional)"
@@ -136,7 +204,11 @@ export function MemberFormDialog() {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isMutating}>
-                  {isMutating ? "Adding member..." : "Add Member"}
+                  {isMutating
+                    ? "Saving..."
+                    : isEdit
+                      ? "Save Changes"
+                      : "Add Member"}
                 </Button>
               </div>
             </form>

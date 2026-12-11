@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CreditCard,
   IndianRupee,
-  MessageCircle,
   Users,
   Wallet,
 } from "lucide-react"
@@ -11,11 +10,12 @@ import { Link } from "react-router-dom"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatCard } from "@/components/shared/StatCard"
 import { StatusBadge } from "@/components/shared/StatusBadge"
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
 import { Button } from "@/components/ui/button"
 import { useCurrentUser } from "@/features/auth/hooks/useAuth"
 import { MemberFormDialog } from "@/features/members/components/MemberFormDialog"
 import { useMembers } from "@/features/members/hooks/useMembers"
-import { RenewMemberDialog } from "@/features/payments/components/RenewMemberDialog"
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
 import { useDashboardStats } from "@/features/payments/hooks/usePayments"
 import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
 
@@ -51,13 +51,15 @@ export default function Dashboard() {
           icon={IndianRupee}
           tone="success"
         />
-        <StatCard
-          title="Pending Dues"
-          value={`₹${(stats?.pendingDues ?? 0).toLocaleString("en-IN")}`}
-          subtitle="Unpaid & partial balances"
-          icon={Wallet}
-          tone="warning"
-        />
+        <Link to="/payments" className="block">
+          <StatCard
+            title="Pending to Collect"
+            value={`₹${(stats?.pendingDues ?? 0).toLocaleString("en-IN")}`}
+            subtitle="Unpaid & partial fees • Collect now →"
+            icon={Wallet}
+            tone="danger"
+          />
+        </Link>
         <StatCard
           title="Active Members"
           value={stats?.activeMembers ?? 0}
@@ -112,7 +114,16 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={m.status} />
-                    <RenewMemberDialog member={m} />
+                    {m.totalFeeInr - m.paidAmountInr > 0 && (
+                      <RecordPaymentDialog
+                        member={m}
+                        trigger={
+                          <Button size="xs" variant="outline">
+                            Log Payment
+                          </Button>
+                        }
+                      />
+                    )}
                     <a
                       href={getRenewalWhatsAppUrl(
                         m.phone,
@@ -124,7 +135,7 @@ export default function Dashboard() {
                       title="Send WhatsApp reminder"
                     >
                       <Button variant="ghost" size="icon-sm" type="button">
-                        <MessageCircle className="size-4 text-emerald-500" />
+                        <WhatsAppIcon className="size-4 text-[#25D366]" />
                       </Button>
                     </a>
                   </div>
