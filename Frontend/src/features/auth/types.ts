@@ -46,3 +46,59 @@ export interface SignupInput {
   email: string
   password: string
 }
+
+export interface ChangePasswordInput {
+  currentPassword: string
+  newPassword: string
+}
+
+export interface ForgotPasswordInput {
+  email: string
+}
+
+export interface ForgotPasswordResponse {
+  sent: boolean
+  message: string
+  devResetToken?: string
+}
+
+export interface ResetPasswordInput {
+  token: string
+  newPassword: string
+}
+
+export interface TenantSubscriptionResponse {
+  plan: {
+    id: string
+    name: string
+    billingType: "FIXED" | "PER_MEMBER"
+    priceInr: number
+    durationDays: number
+    maxMembers: number | null
+    description: string | null
+  } | null
+  planTier: string
+  usage: {
+    memberCount: number
+    staffCount: number
+    totalBillableUsers: number
+  }
+  billing: {
+    currentCycleBillInr: number
+    formulaText: string
+    totalBilledInr: number
+    paidAmountInr: number
+    balanceDueInr: number
+    paymentStatus: "UNPAID" | "PARTIAL" | "PAID"
+    nextBillingDate: string | null
+  }
+  payments: {
+    id: string
+    invoiceNo: string
+    amountInr: number
+    mode: "CASH" | "UPI" | "CARD"
+    notes: string | null
+    paidAt: string
+    planName: string
+  }[]
+}

@@ -2,8 +2,12 @@ import { apiClient } from "@/lib/apiClient"
 import type {
   AuthResponse,
   AuthTenant,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  ForgotPasswordResponse,
   LoginInput,
   MeResponse,
+  ResetPasswordInput,
   SignupInput,
   UpdateTenantInput,
 } from "../types"
@@ -36,5 +40,25 @@ export async function updateTenantApi(
     "/auth/tenant",
     payload
   )
+  return data.data
+}
+
+export async function changePasswordApi(payload: ChangePasswordInput) {
+  const { data } = await apiClient.post("/auth/change-password", payload)
+  return data.data
+}
+
+export async function forgotPasswordApi(
+  payload: ForgotPasswordInput
+): Promise<ForgotPasswordResponse> {
+  const { data } = await apiClient.post<{ data: ForgotPasswordResponse }>(
+    "/auth/forgot-password",
+    payload
+  )
+  return data.data
+}
+
+export async function resetPasswordApi(payload: ResetPasswordInput) {
+  const { data } = await apiClient.post("/auth/reset-password", payload)
   return data.data
 }

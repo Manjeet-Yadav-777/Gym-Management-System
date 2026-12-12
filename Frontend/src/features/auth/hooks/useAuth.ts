@@ -2,11 +2,22 @@ import { useNavigate } from "react-router-dom"
 import useSWR, { useSWRConfig } from "swr"
 import useSWRMutation from "swr/mutation"
 import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
-import { loginApi, signupApi, updateTenantApi } from "../api/authApi"
+import {
+  changePasswordApi,
+  forgotPasswordApi,
+  loginApi,
+  resetPasswordApi,
+  signupApi,
+  updateTenantApi,
+} from "../api/authApi"
 import type {
+  ChangePasswordInput,
+  ForgotPasswordInput,
   LoginInput,
   MeResponse,
+  ResetPasswordInput,
   SignupInput,
+  TenantSubscriptionResponse,
   UpdateTenantInput,
 } from "../types"
 
@@ -15,6 +26,10 @@ export const AUTH_ME_KEY = "/auth/me"
 export function useCurrentUser() {
   const hasToken = Boolean(localStorage.getItem(TOKEN_STORAGE_KEY))
   return useSWR<MeResponse>(hasToken ? AUTH_ME_KEY : null)
+}
+
+export function useTenantSubscription() {
+  return useSWR<TenantSubscriptionResponse>("/auth/subscription")
 }
 
 export function useLogin() {
@@ -69,6 +84,30 @@ export function useUpdateTenant() {
         mutate(AUTH_ME_KEY)
       },
     }
+  )
+}
+
+export function useChangePassword() {
+  return useSWRMutation(
+    "/auth/change-password",
+    async (_key, { arg }: { arg: ChangePasswordInput }) =>
+      changePasswordApi(arg)
+  )
+}
+
+export function useForgotPassword() {
+  return useSWRMutation(
+    "/auth/forgot-password",
+    async (_key, { arg }: { arg: ForgotPasswordInput }) =>
+      forgotPasswordApi(arg)
+  )
+}
+
+export function useResetPassword() {
+  return useSWRMutation(
+    "/auth/reset-password",
+    async (_key, { arg }: { arg: ResetPasswordInput }) =>
+      resetPasswordApi(arg)
   )
 }
 

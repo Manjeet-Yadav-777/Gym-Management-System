@@ -7,8 +7,12 @@ import type {
 } from "../../middlewares/auth.middleware.js";
 import { db } from "../../prisma/db.js";
 import { AppError } from "../../utils/apiError.js";
+import { syncTenantBilling } from "../admin/admin.service.js";
 import type {
+  ChangePasswordInput,
+  ForgotPasswordInput,
   LoginInput,
+  ResetPasswordInput,
   SignupInput,
   UpdateTenantInput,
 } from "./auth.schema.js";
@@ -187,5 +191,157 @@ export async function updateTenantProfile(
     city: updated.city,
     phone: updated.phone,
     planTier: updated.planTier,
+  };
+}
+
+export async function changePassword(
+  userId: string,
+  input: ChangePasswordInput,
+) {
+  const user = await db.orm.public.User.where({ id: userId }).first();
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  const isMatch = await bcrypt.compare(input.currentPassword, user.passwordHash);
+  if (!isMatch) {
+    throw new AppError("Current password is incorrect", 400);
+  }
+
+  const passwordHash = await bcrypt.hash(input.newPassword, 10);
+  await db.orm.public.User.where({ id: user.id }).update({ passwordHash });
+
+  return { updated: true };
+}
+
+export async function forgotPassword(input: ForgotPasswordInput) {
+  const user = await db.orm.public.User.where({
+    email: input.email.toLowerCase(),
+  }).first();
+
+  if (!user || !user.isActive) {
+    return {
+      sent: true,
+      message:
+        "If an account exists for this email, password reset instructions have been sent.",
+    };
+  }
+
+  const resetToken = jwt.sign(
+    { userId: user.id, purpose: "password_reset" },
+    env.JWT_SECRET,
+    { expiresIn: "15m" },
+  );
+
+  console.info(
+    `[DumbleBee Password Reset] Token for ${user.email}: ${resetToken}`,
+  );
+
+  return {
+    sent: true,
+    message:
+      "Password reset token generated. Check your email or ask your administrator.",
+    ...(process.env.NODE_ENV !== "production" ? { devResetToken: resetToken } : {}),
+  };
+}
+
+export async function resetPassword(input: ResetPasswordInput) {
+  let decoded: { userId?: string; purpose?: string };
+  try {
+    decoded = jwt.verify(input.token, env.JWT_SECRET) as {
+      userId?: string;
+      purpose?: string;
+    };
+  } catch {
+    throw new AppError("Invalid or expired reset token", 400);
+  }
+
+  if (decoded.purpose !== "password_reset" || !decoded.userId) {
+    throw new AppError("Invalid reset token", 400);
+  }
+
+  const user = await db.orm.public.User.where({ id: decoded.userId }).first();
+  if (!user || !user.isActive) {
+    throw new AppError("Account not found or inactive", 404);
+  }
+
+  const passwordHash = await bcrypt.hash(input.newPassword, 10);
+  await db.orm.public.User.where({ id: user.id }).update({ passwordHash });
+
+  return { reset: true };
+}
+
+export async function getTenantSubscription(tenantId: string) {
+  await syncTenantBilling();
+
+  const [tenant, members, users, saasPayments] = await Promise.all([
+    db.orm.public.Tenant.where({ id: tenantId }).first(),
+    db.orm.public.Member.where({ tenantId }).all(),
+    db.orm.public.User.where({ tenantId }).all(),
+    db.orm.public.SaasPayment.where({ tenantId }).all(),
+  ]);
+
+  if (!tenant) {
+    throw new AppError("Gym workspace not found", 404);
+  }
+
+  const plan = tenant.saasPlanId
+    ? await db.orm.public.SaasPlan.where({ id: tenant.saasPlanId }).first()
+    : null;
+
+  const memberCount = members.length;
+  const staffCount = users.length;
+  const totalBillableUsers = memberCount + staffCount;
+
+  const currentCycleBillInr = plan
+    ? plan.billingType === "PER_MEMBER"
+      ? Math.max(1, totalBillableUsers) * plan.priceInr
+      : plan.priceInr
+    : 0;
+
+  const formulaText = plan
+    ? plan.billingType === "PER_MEMBER"
+      ? `${Math.max(1, totalBillableUsers)} users (${memberCount} members + ${staffCount} staff) × ₹${plan.priceInr.toLocaleString("en-IN")} = ₹${currentCycleBillInr.toLocaleString("en-IN")}`
+      : `Fixed ₹${plan.priceInr.toLocaleString("en-IN")} / ${plan.durationDays} days`
+    : "Free Trial (₹0)";
+
+  return {
+    plan: plan
+      ? {
+          id: plan.id,
+          name: plan.name,
+          billingType: plan.billingType,
+          priceInr: plan.priceInr,
+          durationDays: plan.durationDays,
+          maxMembers: plan.maxMembers,
+          description: plan.description,
+        }
+      : null,
+    planTier: plan?.name ?? tenant.planTier,
+    usage: {
+      memberCount,
+      staffCount,
+      totalBillableUsers,
+    },
+    billing: {
+      currentCycleBillInr,
+      formulaText,
+      totalBilledInr: tenant.totalBilledInr,
+      paidAmountInr: tenant.paidAmountInr,
+      balanceDueInr: Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr),
+      paymentStatus: tenant.paymentStatus,
+      nextBillingDate: tenant.nextBillingDate,
+    },
+    payments: saasPayments
+      .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())
+      .map((p) => ({
+        id: p.id,
+        invoiceNo: `SAAS-${p.id.slice(-6).toUpperCase()}`,
+        amountInr: p.amountInr,
+        mode: p.mode,
+        notes: p.notes,
+        paidAt: p.paidAt,
+        planName: plan?.name ?? tenant.planTier,
+      })),
   };
 }

@@ -18,6 +18,7 @@ import Reports from "@/pages/Reports"
 import Salaries from "@/pages/Salaries"
 import Settings from "@/pages/Settings"
 import Staff from "@/pages/Staff"
+import Subscription from "@/pages/Subscription"
 
 export const router = createBrowserRouter([
   {
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
               { path: "salaries", element: <Salaries /> },
               { path: "staff", element: <Staff /> },
               { path: "reports", element: <Reports /> },
+              { path: "subscription", element: <Subscription /> },
               { path: "settings", element: <Settings /> },
             ],
           },

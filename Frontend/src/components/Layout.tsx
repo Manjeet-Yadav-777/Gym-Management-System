@@ -3,6 +3,7 @@ import {
   BarChart3,
   Building2,
   CreditCard,
+  Crown,
   Dumbbell,
   IndianRupee,
   LayoutDashboard,
@@ -81,6 +82,7 @@ export default function Layout() {
           { to: "/salaries", label: "Salaries", icon: Wallet },
           { to: "/expenses", label: "Other Expenses", icon: Receipt },
           { to: "/reports", label: "Profit & Loss", icon: BarChart3 },
+          { to: "/subscription", label: "Subscription", icon: Crown },
           { to: "/settings", label: "Settings", icon: Settings },
         ]
       : navItems;
@@ -246,7 +248,9 @@ export default function Layout() {
 
         <footer className="border-t border-border/50 px-4 py-4 text-xs text-muted-foreground sm:px-6 md:px-10">
           <div className="flex flex-col items-center justify-between gap-1 sm:flex-row">
-            <span>© {new Date().getFullYear()} DumbleBee. All rights reserved.</span>
+            <span>
+              © {new Date().getFullYear()} DumbleBee. All rights reserved.
+            </span>
             <span>Powered by DumbleBee</span>
           </div>
         </footer>

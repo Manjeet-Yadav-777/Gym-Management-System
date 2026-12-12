@@ -61,7 +61,7 @@ export default function Payments() {
     },
     {
       key: "fee",
-      header: "Total / Paid",
+      header: "Paid / Total",
       render: (m) => (
         <span className="text-xs">
           ₹{m.paidAmountInr.toLocaleString("en-IN")} / ₹
