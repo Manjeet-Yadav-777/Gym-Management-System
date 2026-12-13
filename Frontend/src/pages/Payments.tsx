@@ -1,52 +1,52 @@
-import { useState } from "react"
+import { useState } from "react";
 import {
   Banknote,
   CreditCard,
   Download,
   IndianRupee,
   Smartphone,
-} from "lucide-react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { useMembers } from "@/features/members/hooks/useMembers"
-import type { Member } from "@/features/members/types"
-import { InvoiceDialog } from "@/features/payments/components/InvoiceDialog"
-import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
+} from "lucide-react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useMembers } from "@/features/members/hooks/useMembers";
+import type { Member } from "@/features/members/types";
+import { InvoiceDialog } from "@/features/payments/components/InvoiceDialog";
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog";
 import {
   useDashboardStats,
   usePayments,
-} from "@/features/payments/hooks/usePayments"
-import type { PaymentRecord } from "@/features/payments/types"
-import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
-import { downloadCsv } from "@/lib/exportUtils"
+} from "@/features/payments/hooks/usePayments";
+import type { PaymentRecord } from "@/features/payments/types";
+import { getRenewalWhatsAppUrl } from "@/lib/whatsapp";
+import { downloadCsv } from "@/lib/exportUtils";
 
-type PaymentsTab = "installments" | "history"
+type PaymentsTab = "installments" | "history";
 
 export default function Payments() {
-  const [activeTab, setActiveTab] = useState<PaymentsTab>("installments")
-  const [historyPage, setHistoryPage] = useState(1)
-  const { data: stats } = useDashboardStats()
+  const [activeTab, setActiveTab] = useState<PaymentsTab>("installments");
+  const [historyPage, setHistoryPage] = useState(1);
+  const { data: stats } = useDashboardStats();
   const { data: membersData, isLoading: membersLoading } = useMembers({
     limit: 100,
-  })
+  });
   const { data: paymentsData, isLoading: paymentsLoading } = usePayments(
     historyPage,
-    10
-  )
+    10,
+  );
 
-  const members = membersData?.items ?? []
-  const payments = paymentsData?.items ?? []
-  const paymentsMeta = paymentsData?.meta
+  const members = membersData?.items ?? [];
+  const payments = paymentsData?.items ?? [];
+  const paymentsMeta = paymentsData?.meta;
 
   const installments = members.filter(
-    (m) => m.totalFeeInr - m.paidAmountInr > 0
-  )
+    (m) => m.totalFeeInr - m.paidAmountInr > 0,
+  );
 
   const installmentColumns: Column<Member>[] = [
     {
@@ -103,7 +103,7 @@ export default function Payments() {
       header: "",
       className: "text-right",
       render: (m) => {
-        const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+        const due = Math.max(0, m.totalFeeInr - m.paidAmountInr);
         return (
           <div className="flex items-center justify-end gap-1.5">
             <RecordPaymentDialog
@@ -119,7 +119,7 @@ export default function Payments() {
                 m.phone,
                 m.fullName,
                 m.nextDueDate ?? m.expiryDate,
-                due
+                due,
               )}
               target="_blank"
               rel="noreferrer"
@@ -130,10 +130,10 @@ export default function Payments() {
               </Button>
             </a>
           </div>
-        )
+        );
       },
     },
-  ]
+  ];
 
   const paymentColumns: Column<PaymentRecord>[] = [
     {
@@ -193,7 +193,7 @@ export default function Payments() {
       className: "text-right",
       render: (p) => <InvoiceDialog payment={p} />,
     },
-  ]
+  ];
 
   const handleExport = () => {
     downloadCsv(
@@ -207,9 +207,9 @@ export default function Payments() {
         p.mode,
         p.amountInr,
         new Date(p.paidAt).toLocaleDateString("en-IN"),
-      ])
-    )
-  }
+      ]),
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -255,7 +255,7 @@ export default function Payments() {
       </div>
 
       <div className="space-y-4">
-        <UnderlineTabs
+        <UnderlineTabs<PaymentsTab>
           activeTab={activeTab}
           onChange={setActiveTab}
           tabs={[
@@ -272,7 +272,7 @@ export default function Payments() {
             isLoading={membersLoading}
             emptyMessage="All member installments are fully paid!"
             renderMobileCard={(m) => {
-              const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+              const due = Math.max(0, m.totalFeeInr - m.paidAmountInr);
               return (
                 <div>
                   <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
@@ -287,7 +287,9 @@ export default function Payments() {
 
                   <div className="divide-y divide-border/50 px-4 text-xs">
                     <div className="flex items-center justify-between gap-4 py-2.5">
-                      <span className="text-muted-foreground">Paid / Total</span>
+                      <span className="text-muted-foreground">
+                        Paid / Total
+                      </span>
                       <span className="font-medium">
                         ₹{m.paidAmountInr.toLocaleString("en-IN")} / ₹
                         {m.totalFeeInr.toLocaleString("en-IN")}
@@ -305,11 +307,14 @@ export default function Payments() {
                       </span>
                       <span className="font-medium">
                         {m.nextDueDate
-                          ? new Date(m.nextDueDate).toLocaleDateString("en-IN", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })
+                          ? new Date(m.nextDueDate).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )
                           : "—"}
                       </span>
                     </div>
@@ -321,7 +326,7 @@ export default function Payments() {
                         m.phone,
                         m.fullName,
                         m.nextDueDate ?? m.expiryDate,
-                        due
+                        due,
                       )}
                       target="_blank"
                       rel="noreferrer"
@@ -341,7 +346,7 @@ export default function Payments() {
                     />
                   </div>
                 </div>
-              )
+              );
             }}
           />
         ) : (
@@ -406,5 +411,5 @@ export default function Payments() {
         )}
       </div>
     </div>
-  )
+  );
 }

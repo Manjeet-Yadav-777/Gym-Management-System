@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -63,19 +64,37 @@ export default function AdminPlans() {
       ),
     },
     {
+      key: "gymCount",
+      header: "Gyms Using",
+      render: (p) => (
+        <span className="text-xs font-medium text-muted-foreground">
+          {p.gymCount ?? 0} {(p.gymCount ?? 0) === 1 ? "gym" : "gyms"}
+        </span>
+      ),
+    },
+    {
       key: "actions",
       header: "",
       className: "text-right",
       render: (p) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={isDeleting}
-          onClick={() => deletePlan(p.id)}
-          aria-label="Delete SaaS plan"
-        >
-          <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-        </Button>
+        <ConfirmDialog
+          title={`Delete SaaS Plan "${p.name}"?`}
+          description="Gyms currently on this plan will be moved to Free Trial. Past SaaS payment records stay preserved."
+          confirmLabel="Delete Plan"
+          variant="danger"
+          isLoading={isDeleting}
+          onConfirm={() => deletePlan(p.id)}
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={isDeleting}
+              aria-label="Delete SaaS plan"
+            >
+              <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+            </Button>
+          }
+        />
       ),
     },
   ];

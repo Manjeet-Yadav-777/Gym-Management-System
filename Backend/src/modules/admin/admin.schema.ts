@@ -30,6 +30,14 @@ export const updateTenantAdminSchema = z.object({
   body: z.object({
     saasPlanId: z.string().nullable().optional(),
     isActive: z.boolean().optional(),
+    features: z
+      .object({
+        staffAndSalaries: z.boolean().optional(),
+        expensesAndReports: z.boolean().optional(),
+        idCards: z.boolean().optional(),
+        whatsappReminders: z.boolean().optional(),
+      })
+      .optional(),
   }),
 })
 

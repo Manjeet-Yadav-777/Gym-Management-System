@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Download, Trash2 } from "lucide-react"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Badge } from "@/components/ui/badge"
@@ -75,15 +76,24 @@ export default function Expenses() {
       header: "",
       className: "text-right",
       render: (e) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={isDeleting}
-          onClick={() => deleteExpense(e.id)}
-          aria-label="Delete expense"
-        >
-          <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-        </Button>
+        <ConfirmDialog
+          title={`Delete "${e.title}"?`}
+          description={`This will permanently remove this ₹${e.amountInr.toLocaleString("en-IN")} expense and update your Profit & Loss totals.`}
+          confirmLabel="Delete Expense"
+          variant="danger"
+          isLoading={isDeleting}
+          onConfirm={() => deleteExpense(e.id)}
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={isDeleting}
+              aria-label="Delete expense"
+            >
+              <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+            </Button>
+          }
+        />
       ),
     },
   ]

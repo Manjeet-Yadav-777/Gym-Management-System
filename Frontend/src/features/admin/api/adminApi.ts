@@ -1,4 +1,4 @@
-import type { AuthResponse } from "@/features/auth/types"
+import type { AuthResponse, TenantFeatures } from "@/features/auth/types"
 import { apiClient } from "@/lib/apiClient"
 import type {
   CreatePlatformExpenseInput,
@@ -41,7 +41,11 @@ export async function impersonateTenantApi(id: string): Promise<AuthResponse> {
 
 export async function updateTenantAdminApi(
   id: string,
-  payload: { saasPlanId?: string | null; isActive?: boolean }
+  payload: {
+    saasPlanId?: string | null
+    isActive?: boolean
+    features?: Partial<TenantFeatures>
+  }
 ) {
   const { data } = await apiClient.patch(`/admin/tenants/${id}`, payload)
   return data.data

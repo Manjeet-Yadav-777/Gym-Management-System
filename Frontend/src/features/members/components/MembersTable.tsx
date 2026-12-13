@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { Pencil, Search, Trash2 } from "lucide-react"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useCurrentUser } from "@/features/auth/hooks/useAuth"
 import { useDebounce } from "@/hooks/useDebounce"
 import { useDeleteMember, useMembers } from "../hooks/useMembers"
 import type { Member } from "../types"
@@ -40,6 +42,8 @@ export function MembersTable() {
   })
   const members = data?.items ?? []
   const meta = data?.meta
+  const { data: me } = useCurrentUser()
+  const showIdCards = me?.tenant?.features?.idCards !== false
   const { trigger: deleteMember, isMutating: isDeleting } = useDeleteMember()
 
   const columns: Column<Member>[] = [
@@ -58,11 +62,15 @@ export function MembersTable() {
         </div>
       ),
     },
-    {
-      key: "qrCode",
-      header: "ID Card",
-      render: (m) => <MemberIdCardDialog member={m} />,
-    },
+    ...(showIdCards
+      ? [
+          {
+            key: "qrCode",
+            header: "ID Card",
+            render: (m: Member) => <MemberIdCardDialog member={m} />,
+          },
+        ]
+      : []),
     {
       key: "fee",
       header: "Fee / Balance",
@@ -112,15 +120,28 @@ export function MembersTable() {
               </Button>
             }
           />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={isDeleting}
-            onClick={() => deleteMember(m.id)}
-            aria-label="Delete member"
-          >
-            <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-          </Button>
+          <ConfirmDialog
+            title={`Delete ${m.fullName}?`}
+            description={
+              m.totalFeeInr - m.paidAmountInr > 0
+                ? `Warning: ₹${(m.totalFeeInr - m.paidAmountInr).toLocaleString("en-IN")} balance is still due for ${m.fullName}. Deleting removes their profile, though past paid receipts stay in Profit & Loss.`
+                : "This will remove the member profile. Their past payments, invoices, and Profit & Loss records will remain preserved."
+            }
+            confirmLabel="Delete Member"
+            variant="danger"
+            isLoading={isDeleting}
+            onConfirm={() => deleteMember(m.id)}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={isDeleting}
+                aria-label="Delete member"
+              >
+                <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+              </Button>
+            }
+          />
         </div>
       ),
     },
@@ -207,7 +228,7 @@ export function MembersTable() {
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/20 px-4 py-2.5">
-                <MemberIdCardDialog member={m} />
+                {showIdCards ? <MemberIdCardDialog member={m} /> : <span />}
                 <div className="flex items-center gap-1">
                   <MemberFormDialog
                     member={m}
@@ -217,15 +238,28 @@ export function MembersTable() {
                       </Button>
                     }
                   />
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={isDeleting}
-                    onClick={() => deleteMember(m.id)}
-                    aria-label="Delete member"
-                  >
-                    <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-                  </Button>
+                  <ConfirmDialog
+                    title={`Delete ${m.fullName}?`}
+                    description={
+                      due > 0
+                        ? `Warning: ₹${due.toLocaleString("en-IN")} balance is still due for ${m.fullName}. Deleting removes their profile, though past paid receipts stay in Profit & Loss.`
+                        : "This will remove the member profile. Their past payments, invoices, and Profit & Loss records will remain preserved."
+                    }
+                    confirmLabel="Delete Member"
+                    variant="danger"
+                    isLoading={isDeleting}
+                    onConfirm={() => deleteMember(m.id)}
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={isDeleting}
+                        aria-label="Delete member"
+                      >
+                        <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+                      </Button>
+                    }
+                  />
                 </div>
               </div>
             </div>

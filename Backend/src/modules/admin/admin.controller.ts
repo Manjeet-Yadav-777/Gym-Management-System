@@ -3,6 +3,7 @@ import { sendSuccess } from "../../utils/apiResponse.js"
 import { asyncHandler } from "../../utils/asyncHandler.js"
 import { parsePagination } from "../../utils/pagination.js"
 import {
+  type AdminPeriod,
   createPlatformExpense,
   createSaasPlan,
   createTenantByAdmin,
@@ -10,6 +11,7 @@ import {
   deleteSaasPlan,
   deleteTenantByAdmin,
   getAdminOverview,
+  getSystemHealth,
   getTenantDetailsByAdmin,
   impersonateTenantOwner,
   listSaasPayments,
@@ -18,8 +20,16 @@ import {
   updateTenantByAdmin,
 } from "./admin.service.js"
 
-export const getOverview = asyncHandler(async (_req: Request, res: Response) => {
-  const data = await getAdminOverview()
+export const getOverview = asyncHandler(async (req: Request, res: Response) => {
+  const raw = String(req.query.period ?? "overall")
+  const period: AdminPeriod =
+    raw === "daily" || raw === "monthly" ? raw : "overall"
+  const data = await getAdminOverview(period)
+  return sendSuccess(res, data)
+})
+
+export const getHealth = asyncHandler(async (_req: Request, res: Response) => {
+  const data = await getSystemHealth()
   return sendSuccess(res, data)
 })
 

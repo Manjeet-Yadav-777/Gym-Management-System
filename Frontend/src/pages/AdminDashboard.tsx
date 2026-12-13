@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   Building2,
   Clock,
@@ -12,16 +13,26 @@ import {
 import { Link } from "react-router-dom"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatCard } from "@/components/shared/StatCard"
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
 import { Button } from "@/components/ui/button"
 import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog"
 import { useAdminOverview } from "@/features/admin/hooks/useAdmin"
+import type { AdminPeriod } from "@/features/admin/types"
+
+const PERIOD_LABELS: Record<AdminPeriod, string> = {
+  daily: "Today",
+  monthly: "This Month",
+  overall: "Overall",
+}
 
 export default function AdminDashboard() {
-  const { data } = useAdminOverview()
+  const [period, setPeriod] = useState<AdminPeriod>("overall")
+  const { data } = useAdminOverview(period)
   const stats = data?.stats
   const netProfit = stats?.netProfitInr ?? 0
   const collected = stats?.totalSaasCollectedInr ?? 0
   const expenses = stats?.platformExpensesInr ?? 0
+  const periodLabel = PERIOD_LABELS[period]
 
   return (
     <div className="space-y-6">
@@ -31,23 +42,33 @@ export default function AdminDashboard() {
         action={<CreateTenantDialog />}
       />
 
+      <UnderlineTabs<AdminPeriod>
+        activeTab={period}
+        onChange={setPeriod}
+        tabs={[
+          { id: "daily", label: "Daily" },
+          { id: "monthly", label: "Monthly" },
+          { id: "overall", label: "Overall" },
+        ]}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="SaaS Collected"
+          title={`SaaS Collected (${periodLabel})`}
           value={`₹${collected.toLocaleString("en-IN")}`}
           subtitle={`MRR: ₹${(stats?.mrrInr ?? 0).toLocaleString("en-IN")}/mo`}
           icon={Wallet}
           tone="success"
         />
         <StatCard
-          title="Platform Expenses"
+          title={`Expenses (${periodLabel})`}
           value={`₹${expenses.toLocaleString("en-IN")}`}
           subtitle="Hosting, ops & marketing"
           icon={Receipt}
           tone="danger"
         />
         <StatCard
-          title={netProfit >= 0 ? "Net Profit" : "Net Loss"}
+          title={`${netProfit >= 0 ? "Net Profit" : "Net Loss"} (${periodLabel})`}
           value={`${netProfit < 0 ? "-" : ""}₹${Math.abs(netProfit).toLocaleString("en-IN")}`}
           subtitle="SaaS Collected − Expenses"
           icon={netProfit >= 0 ? TrendingUp : TrendingDown}
@@ -71,9 +92,9 @@ export default function AdminDashboard() {
           tone="success"
         />
         <StatCard
-          title="Total Gyms"
-          value={stats?.totalGyms ?? 0}
-          subtitle={`${stats?.activeGyms ?? 0} active`}
+          title={period === "overall" ? "Total Gyms" : `New Gyms (${periodLabel})`}
+          value={period === "overall" ? (stats?.totalGyms ?? 0) : (stats?.newGymsCount ?? 0)}
+          subtitle={`${stats?.activeGyms ?? 0} active of ${stats?.totalGyms ?? 0} total`}
           icon={Building2}
           tone="default"
         />
@@ -94,7 +115,9 @@ export default function AdminDashboard() {
       <div className="rounded-lg border bg-card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold">Platform Profit & Loss</h2>
+            <h2 className="text-sm font-semibold">
+              Platform Profit & Loss ({periodLabel})
+            </h2>
             <p className="text-xs text-muted-foreground">
               Net SaaS earnings after deducting platform operational expenses.
             </p>
@@ -115,19 +138,25 @@ export default function AdminDashboard() {
 
         <div className="divide-y divide-border/50 text-sm">
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-muted-foreground">Total SaaS Revenue Collected</span>
+            <span className="text-muted-foreground">
+              SaaS Revenue Collected ({periodLabel})
+            </span>
             <span className="font-semibold text-emerald-500">
               +₹{collected.toLocaleString("en-IN")}
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-muted-foreground">Total Platform Expenses</span>
+            <span className="text-muted-foreground">
+              Platform Expenses ({periodLabel})
+            </span>
             <span className="font-semibold text-rose-500">
               -₹{expenses.toLocaleString("en-IN")}
             </span>
           </div>
           <div className="flex items-center justify-between pt-3 font-semibold">
-            <span>{netProfit >= 0 ? "Net Profit" : "Net Loss"}</span>
+            <span>
+              {netProfit >= 0 ? "Net Profit" : "Net Loss"} ({periodLabel})
+            </span>
             <span className={netProfit >= 0 ? "text-emerald-500" : "text-rose-500"}>
               {netProfit < 0 ? "-" : ""}₹{Math.abs(netProfit).toLocaleString("en-IN")}
             </span>

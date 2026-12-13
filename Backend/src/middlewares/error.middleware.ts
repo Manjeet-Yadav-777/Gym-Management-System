@@ -10,14 +10,17 @@ export function errorMiddleware(
   _next: NextFunction
 ) {
   if (err instanceof ZodError) {
+    const firstIssue = err.issues[0]?.message
+    res.locals.errorMessage = firstIssue || "Validation failed"
     return res.status(400).json({
       success: false,
-      message: "Validation failed",
+      message: firstIssue || "Validation failed",
       errors: err.flatten().fieldErrors,
     })
   }
 
   if (err instanceof AppError) {
+    res.locals.errorMessage = err.message
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
@@ -25,12 +28,15 @@ export function errorMiddleware(
   }
 
   console.error("Unhandled error:", err)
+  const fallbackMsg =
+    err instanceof Error ? err.message : "Internal server error"
+  res.locals.errorMessage = fallbackMsg
 
   return res.status(500).json({
     success: false,
     message:
-      env.NODE_ENV === "development" && err instanceof Error
-        ? err.message
+      env.NODE_ENV === "development"
+        ? fallbackMsg
         : "Internal server error",
   })
 }

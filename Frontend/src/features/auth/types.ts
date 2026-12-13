@@ -7,6 +7,14 @@ export interface AuthUser {
   role: UserRole
 }
 
+export type FeatureKey =
+  | "staffAndSalaries"
+  | "expensesAndReports"
+  | "idCards"
+  | "whatsappReminders"
+
+export type TenantFeatures = Record<FeatureKey, boolean>
+
 export interface AuthTenant {
   id: string
   name: string
@@ -14,6 +22,10 @@ export interface AuthTenant {
   city?: string | null
   phone?: string | null
   planTier: string
+  saasBalanceDueInr?: number
+  maxMembers?: number | null
+  memberCount?: number
+  features?: TenantFeatures
 }
 
 export interface UpdateTenantInput {

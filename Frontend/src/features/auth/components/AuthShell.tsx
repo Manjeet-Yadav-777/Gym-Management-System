@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Dumbbell } from "lucide-react"
+import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo"
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -8,9 +8,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
       <div className="relative w-full max-w-[420px] space-y-8">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 text-zinc-950 shadow-sm">
-            <Dumbbell className="size-5" />
-          </div>
+          <DumbleBeeLogo className="size-10" />
           <span className="text-xl font-bold tracking-tight">DumbleBee</span>
         </div>
 

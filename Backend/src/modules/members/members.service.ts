@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 import { db } from "../../prisma/db.js"
 import { AppError } from "../../utils/apiError.js"
 import { paginate } from "../../utils/pagination.js"
+import { triggerMemberEventAutomation } from "../automation/automation.service.js"
 import type { CreateMemberInput, UpdateMemberInput } from "./members.schema.js"
 
 function generateQrCode(): string {
@@ -64,6 +65,7 @@ export async function syncMonthlyInstallments(tenantId: string) {
         totalFeeInr: newTotal,
         paymentStatus,
         nextDueDate: nextDue,
+        expiryDate: nextDue,
       })
     }
   })()
@@ -111,6 +113,22 @@ export async function getMemberById(tenantId: string, memberId: string) {
 }
 
 export async function createMember(tenantId: string, input: CreateMemberInput) {
+  const tenant = await db.orm.public.Tenant.where({ id: tenantId }).first()
+  if (tenant?.saasPlanId) {
+    const saasPlan = await db.orm.public.SaasPlan.where({
+      id: tenant.saasPlanId,
+    }).first()
+    if (saasPlan?.maxMembers && saasPlan.maxMembers > 0) {
+      const existingMembers = await db.orm.public.Member.where({ tenantId }).all()
+      if (existingMembers.length >= saasPlan.maxMembers) {
+        throw new AppError(
+          `Member limit reached (${saasPlan.maxMembers} members on ${saasPlan.name} plan). Please upgrade your DumbleBee plan.`,
+          403
+        )
+      }
+    }
+  }
+
   const now = new Date()
   let startDate: Date | null = now
   let expiryDate: Date | null = null
@@ -136,7 +154,7 @@ export async function createMember(tenantId: string, input: CreateMemberInput) {
     startDate = null
   }
 
-  return db.orm.public.Member.create({
+  const created = await db.orm.public.Member.create({
     tenantId,
     planId: input.planId || null,
     fullName: input.fullName.trim(),
@@ -152,6 +170,14 @@ export async function createMember(tenantId: string, input: CreateMemberInput) {
     nextDueDate,
     notes: input.notes?.trim() || null,
   })
+
+  void triggerMemberEventAutomation({
+    tenantId,
+    ruleType: "WELCOME",
+    member: created,
+  })
+
+  return created
 }
 
 export async function updateMember(
@@ -172,9 +198,13 @@ export async function updateMember(
 }
 
 export async function deleteMember(tenantId: string, memberId: string) {
-  await getMemberById(tenantId, memberId)
+  const existing = await getMemberById(tenantId, memberId)
   await db.orm.public.Attendance.where({ memberId, tenantId }).deleteAll()
-  await db.orm.public.Payment.where({ memberId, tenantId }).deleteAll()
+  await db.orm.public.Payment.where({ memberId, tenantId }).updateAll({
+    memberId: null,
+    memberName: existing.fullName,
+    memberPhone: existing.phone,
+  })
   await db.orm.public.Member.where({ id: memberId, tenantId }).delete()
   return { deleted: true }
 }

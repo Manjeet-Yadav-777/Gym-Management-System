@@ -7,6 +7,7 @@ import type {
 } from "../../middlewares/auth.middleware.js";
 import { db } from "../../prisma/db.js";
 import { AppError } from "../../utils/apiError.js";
+import { resolveTenantFeatures } from "../../utils/featureFlags.js";
 import { syncTenantBilling } from "../admin/admin.service.js";
 import type {
   ChangePasswordInput,
@@ -85,6 +86,7 @@ export async function signupTenant(input: SignupInput) {
       city: tenant.city,
       phone: tenant.phone,
       planTier: tenant.planTier,
+      features: resolveTenantFeatures(tenant.features),
     },
   };
 }
@@ -132,6 +134,7 @@ export async function loginUser(input: LoginInput) {
       city: tenant.city,
       phone: tenant.phone,
       planTier: tenant.planTier,
+      features: resolveTenantFeatures(tenant.features),
     },
   };
 }
@@ -150,6 +153,20 @@ export async function getCurrentUser(userId: string, tenantId: string) {
     id: tenantId,
   }).first();
 
+  let maxMembers: number | null = null;
+  let memberCount = 0;
+
+  if (tenant && tenant.slug !== "gymms-platform") {
+    const [saasPlan, members] = await Promise.all([
+      tenant.saasPlanId
+        ? db.orm.public.SaasPlan.where({ id: tenant.saasPlanId }).first()
+        : Promise.resolve(null),
+      db.orm.public.Member.where({ tenantId }).all(),
+    ]);
+    maxMembers = saasPlan?.maxMembers ?? null;
+    memberCount = members.length;
+  }
+
   return {
     user: {
       id: user.id,
@@ -165,6 +182,13 @@ export async function getCurrentUser(userId: string, tenantId: string) {
           city: tenant.city,
           phone: tenant.phone,
           planTier: tenant.planTier,
+          saasBalanceDueInr: Math.max(
+            0,
+            tenant.totalBilledInr - tenant.paidAmountInr,
+          ),
+          maxMembers,
+          memberCount,
+          features: resolveTenantFeatures(tenant.features),
         }
       : null,
   };

@@ -3,6 +3,7 @@ import { authMiddleware } from "../../middlewares/auth.middleware.js"
 import { requireRole } from "../../middlewares/role.middleware.js"
 import { validate } from "../../middlewares/validate.middleware.js"
 import {
+  getHealth,
   getOverview,
   getSaasPayments,
   getSaasPlans,
@@ -30,6 +31,7 @@ const router = Router()
 router.use(authMiddleware, requireRole("SUPER_ADMIN"))
 
 router.get("/overview", getOverview)
+router.get("/health", getHealth)
 router.get("/plans", getSaasPlans)
 router.post("/plans", validate(createSaasPlanSchema), postSaasPlan)
 router.delete("/plans/:id", removeSaasPlan)

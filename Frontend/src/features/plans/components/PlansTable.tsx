@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Button } from "@/components/ui/button"
@@ -37,6 +38,15 @@ export function PlansTable() {
       ),
     },
     {
+      key: "memberCount",
+      header: "Members",
+      render: (plan) => (
+        <span className="text-xs font-medium text-muted-foreground">
+          {plan.memberCount ?? 0} {(plan.memberCount ?? 0) === 1 ? "member" : "members"}
+        </span>
+      ),
+    },
+    {
       key: "status",
       header: "Status",
       render: (plan) => (
@@ -48,15 +58,24 @@ export function PlansTable() {
       header: "",
       className: "text-right",
       render: (plan) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={isDeleting}
-          onClick={() => deletePlan(plan.id)}
-          aria-label="Delete plan"
-        >
-          <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-        </Button>
+        <ConfirmDialog
+          title={`Delete "${plan.name}"?`}
+          description="Existing members on this plan will keep their payment records, but new members won't be able to select it."
+          confirmLabel="Delete Plan"
+          variant="danger"
+          isLoading={isDeleting}
+          onConfirm={() => deletePlan(plan.id)}
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={isDeleting}
+              aria-label="Delete plan"
+            >
+              <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+            </Button>
+          }
+        />
       ),
     },
   ]
@@ -95,18 +114,34 @@ export function PlansTable() {
               <span className="text-muted-foreground">Duration</span>
               <span className="font-medium">{plan.durationDays} days</span>
             </div>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <span className="text-muted-foreground">Members</span>
+              <span className="font-medium">
+                {plan.memberCount ?? 0}{" "}
+                {(plan.memberCount ?? 0) === 1 ? "member" : "members"}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center justify-end border-t border-border/60 bg-muted/20 px-4 py-2">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              disabled={isDeleting}
-              onClick={() => deletePlan(plan.id)}
-              aria-label="Delete plan"
-            >
-              <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-            </Button>
+            <ConfirmDialog
+              title={`Delete "${plan.name}"?`}
+              description="Existing members on this plan will keep their payment records, but new members won't be able to select it."
+              confirmLabel="Delete Plan"
+              variant="danger"
+              isLoading={isDeleting}
+              onConfirm={() => deletePlan(plan.id)}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={isDeleting}
+                  aria-label="Delete plan"
+                >
+                  <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+                </Button>
+              }
+            />
           </div>
         </div>
       )}

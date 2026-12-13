@@ -1,12 +1,16 @@
 import { createBrowserRouter } from "react-router-dom"
 import Layout from "@/components/Layout"
+import { FeatureRoute } from "@/components/shared/FeatureRoute"
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute"
 import { RoleRoute } from "@/components/shared/RoleRoute"
 import Admin from "@/pages/Admin"
 import AdminDashboard from "@/pages/AdminDashboard"
 import AdminExpenses from "@/pages/AdminExpenses"
+import AdminGymDetails from "@/pages/AdminGymDetails"
+import AdminHealth from "@/pages/AdminHealth"
 import AdminPayments from "@/pages/AdminPayments"
 import AdminPlans from "@/pages/AdminPlans"
+import Automation from "@/pages/Automation"
 import Dashboard from "@/pages/Dashboard"
 import Expenses from "@/pages/Expenses"
 import Login from "@/pages/Login"
@@ -42,10 +46,24 @@ export const router = createBrowserRouter([
           {
             element: <RoleRoute allowedRoles={["OWNER"]} />,
             children: [
-              { path: "expenses", element: <Expenses /> },
-              { path: "salaries", element: <Salaries /> },
-              { path: "staff", element: <Staff /> },
-              { path: "reports", element: <Reports /> },
+              {
+                element: <FeatureRoute feature="staffAndSalaries" />,
+                children: [
+                  { path: "salaries", element: <Salaries /> },
+                  { path: "staff", element: <Staff /> },
+                ],
+              },
+              {
+                element: <FeatureRoute feature="expensesAndReports" />,
+                children: [
+                  { path: "expenses", element: <Expenses /> },
+                  { path: "reports", element: <Reports /> },
+                ],
+              },
+              {
+                element: <FeatureRoute feature="whatsappReminders" />,
+                children: [{ path: "automation", element: <Automation /> }],
+              },
               { path: "subscription", element: <Subscription /> },
               { path: "settings", element: <Settings /> },
             ],
@@ -55,9 +73,11 @@ export const router = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminDashboard /> },
               { path: "admin/gyms", element: <Admin /> },
+              { path: "admin/gyms/:id", element: <AdminGymDetails /> },
               { path: "admin/plans", element: <AdminPlans /> },
               { path: "admin/payments", element: <AdminPayments /> },
               { path: "admin/expenses", element: <AdminExpenses /> },
+              { path: "admin/health", element: <AdminHealth /> },
             ],
           },
         ],

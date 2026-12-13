@@ -16,6 +16,7 @@ export default function Reports() {
   const { data: report, isLoading } = useProfitLossReport()
 
   const gymName = me?.tenant?.name ?? "DumbleBee"
+  const showSalaries = me?.tenant?.features?.staffAndSalaries !== false
   const summary = period === "month" ? report?.month : report?.overall
   const netProfit = summary?.netProfit ?? 0
 
@@ -27,7 +28,9 @@ export default function Reports() {
       [
         ["Period", period === "month" ? "This Month" : "All Time"],
         ["Total Revenue", summary.revenue],
-        ["Staff Salaries", summary.salaries],
+        ...(showSalaries
+          ? ([["Staff Salaries", summary.salaries]] as [string, number][])
+          : []),
         ["Other Expenses", summary.otherExpenses],
         ["Total Expenses", summary.totalExpenses],
         ["Net Profit", summary.netProfit],
@@ -88,19 +91,23 @@ export default function Reports() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className={`grid gap-4 sm:grid-cols-2 ${showSalaries ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+          >
             <StatCard
               title="Total Revenue"
               value={`₹${(summary?.revenue ?? 0).toLocaleString("en-IN")}`}
               icon={IndianRupee}
               tone="success"
             />
-            <StatCard
-              title="Staff Salaries"
-              value={`₹${(summary?.salaries ?? 0).toLocaleString("en-IN")}`}
-              icon={Wallet}
-              tone="warning"
-            />
+            {showSalaries && (
+              <StatCard
+                title="Staff Salaries"
+                value={`₹${(summary?.salaries ?? 0).toLocaleString("en-IN")}`}
+                icon={Wallet}
+                tone="warning"
+              />
+            )}
             <StatCard
               title="Other Expenses"
               value={`₹${(summary?.otherExpenses ?? 0).toLocaleString("en-IN")}`}
@@ -145,7 +152,9 @@ export default function Reports() {
               </h2>
               <div className="divide-y pt-2 text-sm">
                 {(
-                  ["SALARY", "RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const
+                  showSalaries
+                    ? (["SALARY", "RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const)
+                    : (["RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const)
                 ).map((cat) => (
                   <div
                     key={cat}

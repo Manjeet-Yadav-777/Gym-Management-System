@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
+import { db } from "../prisma/db.js";
 import { AppError } from "../utils/apiError.js";
 
 export type UserRole = "SUPER_ADMIN" | "OWNER" | "MANAGER" | "TRAINER";
@@ -20,7 +21,7 @@ declare global {
   }
 }
 
-export function authMiddleware(
+export async function authMiddleware(
   req: Request,
   _res: Response,
   next: NextFunction,
@@ -34,6 +35,18 @@ export function authMiddleware(
 
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET) as AuthPayload;
+    const [user, tenant] = await Promise.all([
+      db.orm.public.User.where({ id: decoded.userId }).first(),
+      db.orm.public.Tenant.where({ id: decoded.tenantId }).first(),
+    ]);
+
+    if (!user || !user.isActive) {
+      return next(new AppError("Account is disabled or no longer exists", 401));
+    }
+    if (!tenant || !tenant.isActive) {
+      return next(new AppError("Gym workspace is suspended", 403));
+    }
+
     req.user = decoded;
     req.tenantId = decoded.tenantId;
     next();

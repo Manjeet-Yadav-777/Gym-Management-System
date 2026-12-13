@@ -1,38 +1,21 @@
 import { useState } from "react"
-import {
-  LogIn,
-  Search,
-  Trash2,
-} from "lucide-react"
+import { ArrowRight, Search } from "lucide-react"
+import { Link } from "react-router-dom"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatusBadge } from "@/components/shared/StatusBadge"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog"
-import { TenantDetailsDialog } from "@/features/admin/components/TenantDetailsDialog"
-import {
-  useAdminOverview,
-  useDeleteTenantAdmin,
-  useImpersonateTenant,
-  useSaasPlans,
-  useUpdateTenantAdmin,
-} from "@/features/admin/hooks/useAdmin"
+import { useAdminOverview } from "@/features/admin/hooks/useAdmin"
 import type { AdminTenantRow } from "@/features/admin/types"
 import { useDebounce } from "@/hooks/useDebounce"
 
 export default function Admin() {
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 300)
-
   const { data, isLoading } = useAdminOverview()
-  const { data: saasPlans = [] } = useSaasPlans()
-  const { trigger: updateTenant, isMutating: isUpdating } =
-    useUpdateTenantAdmin()
-  const { trigger: impersonate, isMutating: isImpersonating } =
-    useImpersonateTenant()
-  const { trigger: deleteTenant, isMutating: isDeleting } =
-    useDeleteTenantAdmin()
 
   const tenants = (data?.tenants ?? []).filter((t) => {
     if (!debouncedSearch.trim()) return true
@@ -66,7 +49,7 @@ export default function Admin() {
             {t.memberCount} members • {t.staffCount} staff
           </p>
           <p className="text-emerald-500">
-            SaaS Bill: ₹{t.monthlyBillInr.toLocaleString("en-IN")}/mo
+            ₹{t.monthlyBillInr.toLocaleString("en-IN")}/mo
           </p>
         </div>
       ),
@@ -74,30 +57,7 @@ export default function Admin() {
     {
       key: "planTier",
       header: "SaaS Plan",
-      render: (t) => (
-        <select
-          value={t.saasPlanId ?? ""}
-          disabled={isUpdating}
-          onChange={(e) =>
-            updateTenant({
-              id: t.id,
-              payload: { saasPlanId: e.target.value || null },
-            })
-          }
-          className="h-7 rounded-md border border-input bg-transparent px-2 text-xs outline-none dark:bg-input/30"
-        >
-          <option value="">Free Trial</option>
-          {saasPlans.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} (
-              {p.billingType === "PER_MEMBER"
-                ? `₹${p.priceInr}/user`
-                : `₹${p.priceInr}`}
-              )
-            </option>
-          ))}
-        </select>
-      ),
+      render: (t) => <Badge variant="outline">{t.planTier}</Badge>,
     },
     {
       key: "status",
@@ -111,38 +71,12 @@ export default function Admin() {
       header: "",
       className: "text-right",
       render: (t) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <TenantDetailsDialog tenantId={t.id} tenantName={t.name} />
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={isImpersonating}
-            onClick={() => impersonate(t.id)}
-            title="Login as Gym Owner"
-          >
-            <LogIn className="size-3" />
-            Login
+        <Link to={`/admin/gyms/${t.id}`}>
+          <Button size="xs" variant="outline">
+            Manage
+            <ArrowRight className="size-3" />
           </Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={isUpdating}
-            onClick={() =>
-              updateTenant({ id: t.id, payload: { isActive: !t.isActive } })
-            }
-          >
-            {t.isActive ? "Suspend" : "Activate"}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={isDeleting}
-            onClick={() => deleteTenant(t.id)}
-            aria-label="Delete gym"
-          >
-            <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-          </Button>
-        </div>
+        </Link>
       ),
     },
   ]
@@ -151,7 +85,7 @@ export default function Admin() {
     <div className="space-y-6">
       <PageHeader
         title="Gyms"
-        description="Onboard gym workspaces, assign SaaS plans, impersonate owners, or manage status."
+        description="Onboard gym workspaces and click Manage to configure plans, feature flags, or access."
         action={<CreateTenantDialog />}
       />
 

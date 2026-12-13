@@ -6,6 +6,7 @@ export interface Plan {
   priceInr: number
   description: string | null
   isActive: boolean
+  memberCount?: number
   createdAt: string
 }
 

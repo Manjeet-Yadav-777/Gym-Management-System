@@ -1,3 +1,5 @@
+import type { TenantFeatures } from "@/features/auth/types"
+
 export type BillingType = "FIXED" | "PER_MEMBER"
 
 export interface SaasPlan {
@@ -9,6 +11,7 @@ export interface SaasPlan {
   maxMembers: number | null
   description: string | null
   isActive: boolean
+  gymCount?: number
   createdAt: string
 }
 
@@ -42,6 +45,7 @@ export interface AdminTenantRow {
   memberCount: number
   staffCount: number
   totalRevenueInr: number
+  features: TenantFeatures
   createdAt: string
 }
 
@@ -63,9 +67,13 @@ export interface CreatePlatformExpenseInput {
   notes?: string
 }
 
+export type AdminPeriod = "daily" | "monthly" | "overall"
+
 export interface AdminOverviewResponse {
+  period: AdminPeriod
   stats: {
     totalGyms: number
+    newGymsCount: number
     activeGyms: number
     paidGyms: number
     mrrInr: number
@@ -120,8 +128,14 @@ export interface AdminTenantDetails {
     slug: string
     city: string | null
     phone: string | null
+    saasPlanId: string | null
     planTier: string
+    totalBilledInr: number
+    paidAmountInr: number
+    paymentStatus: "UNPAID" | "PARTIAL" | "PAID"
+    nextBillingDate: string | null
     isActive: boolean
+    features: TenantFeatures
     createdAt: string
   }
   owner: { id: string; name: string; email: string } | null
@@ -140,4 +154,60 @@ export interface AdminTenantDetails {
     role: string
     isActive: boolean
   }[]
+}
+
+export interface AdminSystemHealthResponse {
+  status: "HEALTHY" | "DEGRADED"
+  database: {
+    connected: boolean
+    latencyMs: number
+    usedMb: number
+    limitMb: number
+    usagePct: number
+    tables: { name: string; rows: number; sizeKb: number }[]
+  }
+  server: {
+    nodeVersion: string
+    environment: string
+    uptimeSeconds: number
+    memoryRssMb: number
+    heapUsedMb: number
+    heapTotalMb: number
+  }
+  api: {
+    uptimeSeconds: number
+    totalRequests: number
+    totalErrors: number
+    errorRatePct: number
+    avgLatencyMs: number
+    p95LatencyMs: number
+    slowEndpointsCount: number
+    endpointStats: {
+      method: string
+      path: string
+      hits: number
+      errors: number
+      avgMs: number
+      maxMs: number
+    }[]
+    recentErrors: {
+      method: string
+      path: string
+      statusCode: number
+      durationMs: number
+      message: string
+      timestamp: string
+    }[]
+  }
+  product: {
+    totalGyms: number
+    activeGyms: number
+    suspendedGyms: number
+    paidGyms: number
+    conversionRatePct: number
+    totalMembers: number
+    totalMemberPayments: number
+    totalSaasPayments: number
+    totalExpenses: number
+  }
 }

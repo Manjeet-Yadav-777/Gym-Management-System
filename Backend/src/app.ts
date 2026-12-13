@@ -3,8 +3,10 @@ import express from "express"
 import helmet from "helmet"
 import { env } from "./config/env.js"
 import { errorMiddleware } from "./middlewares/error.middleware.js"
+import { telemetryMiddleware } from "./utils/telemetry.js"
 import adminRoutes from "./modules/admin/admin.routes.js"
 import authRoutes from "./modules/auth/auth.routes.js"
+import automationRoutes from "./modules/automation/automation.routes.js"
 import expenseRoutes from "./modules/expenses/expenses.routes.js"
 import memberRoutes from "./modules/members/members.routes.js"
 import paymentRoutes from "./modules/payments/payments.routes.js"
@@ -36,6 +38,7 @@ app.use(
   })
 )
 app.use(express.json())
+app.use(telemetryMiddleware)
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "gymms-api" })
@@ -48,6 +51,7 @@ app.use("/api/v1/payments", paymentRoutes)
 app.use("/api/v1/users", userRoutes)
 app.use("/api/v1/expenses", expenseRoutes)
 app.use("/api/v1/admin", adminRoutes)
+app.use("/api/v1/automation", automationRoutes)
 
 app.use(errorMiddleware)
 

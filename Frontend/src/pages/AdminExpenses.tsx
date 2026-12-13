@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Download, Trash2 } from "lucide-react"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Badge } from "@/components/ui/badge"
@@ -84,15 +85,24 @@ export default function AdminExpenses() {
       header: "",
       className: "text-right",
       render: (e) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={isDeleting}
-          onClick={() => deleteExpense(e.id)}
-          aria-label="Delete expense"
-        >
-          <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-        </Button>
+        <ConfirmDialog
+          title={`Delete "${e.title}"?`}
+          description={`This will remove this ₹${e.amountInr.toLocaleString("en-IN")} platform expense and update your SaaS Profit & Loss.`}
+          confirmLabel="Delete Expense"
+          variant="danger"
+          isLoading={isDeleting}
+          onConfirm={() => deleteExpense(e.id)}
+          trigger={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={isDeleting}
+              aria-label="Delete expense"
+            >
+              <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+            </Button>
+          }
+        />
       ),
     },
   ]
@@ -190,15 +200,24 @@ export default function AdminExpenses() {
             </div>
 
             <div className="flex items-center justify-end border-t border-border/60 bg-muted/20 px-4 py-2">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                disabled={isDeleting}
-                onClick={() => deleteExpense(e.id)}
-                aria-label="Delete expense"
-              >
-                <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
-              </Button>
+              <ConfirmDialog
+                title={`Delete "${e.title}"?`}
+                description={`This will remove this ₹${e.amountInr.toLocaleString("en-IN")} platform expense and update your SaaS Profit & Loss.`}
+                confirmLabel="Delete Expense"
+                variant="danger"
+                isLoading={isDeleting}
+                onConfirm={() => deleteExpense(e.id)}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={isDeleting}
+                    aria-label="Delete expense"
+                  >
+                    <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
+                  </Button>
+                }
+              />
             </div>
           </div>
         )}

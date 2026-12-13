@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatusBadge } from "@/components/shared/StatusBadge"
@@ -53,16 +54,25 @@ export default function Staff() {
         u.role === "OWNER" ? (
           <span className="text-xs text-muted-foreground">Owner</span>
         ) : (
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={isMutating}
-            onClick={() =>
+          <ConfirmDialog
+            title={`${u.isActive ? "Disable" : "Enable"} ${u.name}?`}
+            description={
+              u.isActive
+                ? "Disabled staff members will immediately lose access to login. Past salary payouts remain preserved."
+                : "This staff member will regain access to the gym workspace."
+            }
+            confirmLabel={u.isActive ? "Disable" : "Enable"}
+            variant={u.isActive ? "warning" : "default"}
+            isLoading={isMutating}
+            onConfirm={() =>
               updateStaff({ id: u.id, payload: { isActive: !u.isActive } })
             }
-          >
-            {u.isActive ? "Disable" : "Enable"}
-          </Button>
+            trigger={
+              <Button size="xs" variant="outline" disabled={isMutating}>
+                {u.isActive ? "Disable" : "Enable"}
+              </Button>
+            }
+          />
         ),
     },
   ]

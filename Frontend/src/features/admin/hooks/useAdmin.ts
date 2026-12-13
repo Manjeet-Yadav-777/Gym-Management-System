@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom"
 import useSWR, { useSWRConfig } from "swr"
 import useSWRMutation from "swr/mutation"
 import { AUTH_ME_KEY } from "@/features/auth/hooks/useAuth"
+import type { TenantFeatures } from "@/features/auth/types"
 import { TOKEN_STORAGE_KEY } from "@/lib/apiClient"
 import type { PaginatedResponse } from "@/lib/apiClient"
 import {
@@ -17,6 +18,8 @@ import {
 } from "../api/adminApi"
 import type {
   AdminOverviewResponse,
+  AdminPeriod,
+  AdminSystemHealthResponse,
   AdminTenantDetails,
   CreatePlatformExpenseInput,
   CreateSaasPlanInput,
@@ -31,8 +34,14 @@ export const ADMIN_PLANS_KEY = "/admin/plans"
 export const ADMIN_PAYMENTS_KEY = "/admin/payments"
 export const ADMIN_BACKUP_TOKEN_KEY = "gymms_admin_backup_token"
 
-export function useAdminOverview() {
-  return useSWR<AdminOverviewResponse>(ADMIN_OVERVIEW_KEY)
+export function useAdminOverview(period: AdminPeriod = "overall") {
+  return useSWR<AdminOverviewResponse>(`${ADMIN_OVERVIEW_KEY}?period=${period}`)
+}
+
+export function useAdminHealth() {
+  return useSWR<AdminSystemHealthResponse>("/admin/health", {
+    refreshInterval: 15000,
+  })
 }
 
 export function useSaasPayments(page = 1, limit = 10) {
@@ -50,7 +59,7 @@ export function useRecordSaasPayment() {
     {
       onSuccess: () => {
         mutate((key) => typeof key === "string" && key.startsWith(ADMIN_PAYMENTS_KEY))
-        mutate(ADMIN_OVERVIEW_KEY)
+        mutate((key) => typeof key === "string" && key.startsWith(ADMIN_OVERVIEW_KEY))
       },
     }
   )
@@ -80,7 +89,7 @@ export function useDeleteSaasPlan() {
     {
       onSuccess: () => {
         mutate(ADMIN_PLANS_KEY)
-        mutate(ADMIN_OVERVIEW_KEY)
+        mutate((key) => typeof key === "string" && key.startsWith(ADMIN_OVERVIEW_KEY))
       },
     }
   )
@@ -97,7 +106,14 @@ export function useCreateTenantAdmin() {
     async (_key, { arg }: { arg: CreateTenantAdminInput }) =>
       createTenantAdminApi(arg),
     {
-      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+      onSuccess: () => {
+        mutate(
+          (key) =>
+            typeof key === "string" &&
+            (key.startsWith(ADMIN_OVERVIEW_KEY) ||
+              key.startsWith("/admin/tenants/"))
+        )
+      },
     }
   )
 }
@@ -135,12 +151,23 @@ export function useUpdateTenantAdmin() {
       }: {
         arg: {
           id: string
-          payload: { saasPlanId?: string | null; isActive?: boolean }
+          payload: {
+            saasPlanId?: string | null
+            isActive?: boolean
+            features?: Partial<TenantFeatures>
+          }
         }
       }
     ) => updateTenantAdminApi(arg.id, arg.payload),
     {
-      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+      onSuccess: () => {
+        mutate(
+          (key) =>
+            typeof key === "string" &&
+            (key.startsWith(ADMIN_OVERVIEW_KEY) ||
+              key.startsWith("/admin/tenants/"))
+        )
+      },
     }
   )
 }
@@ -151,7 +178,14 @@ export function useDeleteTenantAdmin() {
     `${ADMIN_OVERVIEW_KEY}/delete`,
     async (_key, { arg }: { arg: string }) => deleteTenantAdminApi(arg),
     {
-      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+      onSuccess: () => {
+        mutate(
+          (key) =>
+            typeof key === "string" &&
+            (key.startsWith(ADMIN_OVERVIEW_KEY) ||
+              key.startsWith("/admin/tenants/"))
+        )
+      },
     }
   )
 }
@@ -163,7 +197,14 @@ export function useCreatePlatformExpense() {
     async (_key, { arg }: { arg: CreatePlatformExpenseInput }) =>
       createPlatformExpenseApi(arg),
     {
-      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+      onSuccess: () => {
+        mutate(
+          (key) =>
+            typeof key === "string" &&
+            (key.startsWith(ADMIN_OVERVIEW_KEY) ||
+              key.startsWith("/admin/tenants/"))
+        )
+      },
     }
   )
 }
@@ -174,7 +215,14 @@ export function useDeletePlatformExpense() {
     `${ADMIN_OVERVIEW_KEY}/expenses/delete`,
     async (_key, { arg }: { arg: string }) => deletePlatformExpenseApi(arg),
     {
-      onSuccess: () => mutate(ADMIN_OVERVIEW_KEY),
+      onSuccess: () => {
+        mutate(
+          (key) =>
+            typeof key === "string" &&
+            (key.startsWith(ADMIN_OVERVIEW_KEY) ||
+              key.startsWith("/admin/tenants/"))
+        )
+      },
     }
   )
 }

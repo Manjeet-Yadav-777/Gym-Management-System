@@ -1,14 +1,16 @@
 import { useState } from "react";
 import {
+  Activity,
+  AlertTriangle,
   BarChart3,
   Building2,
   CreditCard,
   Crown,
-  Dumbbell,
   IndianRupee,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Moon,
   Receipt,
   Settings,
@@ -18,7 +20,8 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo";
 import { useTheme } from "@/hooks/useTheme";
 import { TOKEN_STORAGE_KEY } from "@/lib/apiClient";
 import { ADMIN_BACKUP_TOKEN_KEY } from "@/features/admin/hooks/useAdmin";
@@ -67,6 +70,7 @@ export default function Layout() {
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
   const isOwner = me?.user?.role === "OWNER";
   const isSuperAdmin = me?.user?.role === "SUPER_ADMIN";
+  const features = me?.tenant?.features;
   const visibleNavItems = isSuperAdmin
     ? [
         { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -74,14 +78,26 @@ export default function Layout() {
         { to: "/admin/plans", label: "Plans", icon: CreditCard },
         { to: "/admin/payments", label: "Payments", icon: IndianRupee },
         { to: "/admin/expenses", label: "Other Expenses", icon: Receipt },
+        { to: "/admin/health", label: "System Health", icon: Activity },
       ]
     : isOwner
       ? [
           ...navItems,
-          { to: "/staff", label: "Staff", icon: ShieldCheck },
-          { to: "/salaries", label: "Salaries", icon: Wallet },
-          { to: "/expenses", label: "Other Expenses", icon: Receipt },
-          { to: "/reports", label: "Profit & Loss", icon: BarChart3 },
+          ...(features?.staffAndSalaries !== false
+            ? [
+                { to: "/staff", label: "Staff", icon: ShieldCheck },
+                { to: "/salaries", label: "Salaries", icon: Wallet },
+              ]
+            : []),
+          ...(features?.expensesAndReports !== false
+            ? [
+                { to: "/expenses", label: "Other Expenses", icon: Receipt },
+                { to: "/reports", label: "Profit & Loss", icon: BarChart3 },
+              ]
+            : []),
+          ...(features?.whatsappReminders !== false
+            ? [{ to: "/automation", label: "Automation", icon: MessageSquare }]
+            : []),
           { to: "/subscription", label: "Subscription", icon: Crown },
           { to: "/settings", label: "Settings", icon: Settings },
         ]
@@ -92,9 +108,7 @@ export default function Layout() {
       <div className="space-y-6">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 text-zinc-950 shadow-sm">
-              <Dumbbell className="size-4" />
-            </div>
+            <DumbleBeeLogo className="size-8 shrink-0" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold tracking-tight">
                 {me?.tenant?.name ?? "DumbleBee"}
@@ -243,6 +257,29 @@ export default function Layout() {
         </header>
 
         <main className="flex-1 px-4 py-5 sm:px-6 md:px-10 md:py-8">
+          {isOwner &&
+            ((me?.tenant?.saasBalanceDueInr ?? 0) > 0 ||
+              Boolean(
+                me?.tenant?.maxMembers &&
+                (me.tenant.memberCount ?? 0) >= me.tenant.maxMembers,
+              )) && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-500">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  <span>
+                    {(me?.tenant?.saasBalanceDueInr ?? 0) > 0
+                      ? `Pending DumbleBee subscription due: ₹${(me?.tenant?.saasBalanceDueInr ?? 0).toLocaleString("en-IN")}.`
+                      : `Member limit reached (${me?.tenant?.memberCount}/${me?.tenant?.maxMembers} on ${me?.tenant?.planTier} plan).`}
+                  </span>
+                </div>
+                <Link
+                  to="/subscription"
+                  className="font-semibold underline underline-offset-4 hover:opacity-80"
+                >
+                  View Subscription
+                </Link>
+              </div>
+            )}
           <Outlet />
         </main>
 
