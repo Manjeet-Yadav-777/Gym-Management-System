@@ -26,7 +26,7 @@ import type {
 
 type MemberFormValues = CreateMemberInput & { status?: MemberStatus }
 
-const memberSchema = yup.object({
+const baseMemberFields = {
   fullName: yup
     .string()
     .min(2, "Minimum 2 characters")
@@ -36,7 +36,6 @@ const memberSchema = yup.object({
     .matches(/^\d{10,15}$/, "Enter a valid 10-digit phone number")
     .required("Phone number is required"),
   email: yup.string().email("Enter a valid email").optional(),
-  planId: yup.string().optional(),
   totalFeeInr: yup
     .number()
     .transform((v, orig) => (orig === "" || orig === undefined ? undefined : v))
@@ -44,9 +43,20 @@ const memberSchema = yup.object({
     .optional(),
   status: yup.string().oneOf(["ACTIVE", "FROZEN", "EXPIRED"]).optional(),
   notes: yup.string().optional(),
+}
+
+const createMemberSchema = yup.object({
+  ...baseMemberFields,
+  planId: yup.string().required("Membership plan is required"),
 })
 
-const validate = yupValidate<MemberFormValues>(memberSchema)
+const editMemberSchema = yup.object({
+  ...baseMemberFields,
+  planId: yup.string().optional(),
+})
+
+const validateCreate = yupValidate<MemberFormValues>(createMemberSchema)
+const validateEdit = yupValidate<MemberFormValues>(editMemberSchema)
 
 const statusOptions = [
   { value: "ACTIVE", label: "Active" },
@@ -145,7 +155,7 @@ export function MemberFormDialog({ member, trigger }: MemberFormDialogProps) {
               : undefined
           }
           onSubmit={onSubmit}
-          validate={validate}
+          validate={isEdit ? validateEdit : validateCreate}
           render={({ handleSubmit }) => (
             <form onSubmit={handleSubmit} className="space-y-4">
               <FormInput

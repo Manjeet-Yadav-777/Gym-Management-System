@@ -36,3 +36,24 @@ export async function updateMemberApi(
 export async function deleteMemberApi(id: string): Promise<void> {
   await apiClient.delete(`/members/${id}`)
 }
+
+export type BulkCsvError = {
+  row: number
+  field: string
+  message: string
+}
+
+export type BulkUploadMembersResult = {
+  importedCount: number
+  members: Member[]
+}
+
+export async function bulkUploadMembersApi(
+  csvText: string
+): Promise<BulkUploadMembersResult> {
+  const { data } = await apiClient.post<{ data: BulkUploadMembersResult }>(
+    "/members/bulk-upload",
+    { csvText }
+  )
+  return data.data
+}

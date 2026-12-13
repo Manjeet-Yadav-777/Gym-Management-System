@@ -1,14 +1,20 @@
-import { Download } from "lucide-react"
+import { Download, Upload } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Button } from "@/components/ui/button"
+import { useCurrentUser } from "@/features/auth/hooks/useAuth"
 import { MemberFormDialog } from "@/features/members/components/MemberFormDialog"
 import { MembersTable } from "@/features/members/components/MembersTable"
 import { useMembers } from "@/features/members/hooks/useMembers"
 import { downloadCsv } from "@/lib/exportUtils"
 
 export default function Members() {
+  const navigate = useNavigate()
+  const { data: currentUser } = useCurrentUser()
   const { data } = useMembers({ limit: 100 })
   const members = data?.items ?? []
+  const canBulkUpload =
+    currentUser?.user.role === "OWNER" || currentUser?.user.role === "MANAGER"
 
   const handleExport = () => {
     downloadCsv(
@@ -49,6 +55,16 @@ export default function Members() {
               <Button variant="outline" size="sm" onClick={handleExport}>
                 <Download className="size-3.5" />
                 Export CSV
+              </Button>
+            )}
+            {canBulkUpload && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/members/bulk-upload")}
+              >
+                <Upload className="size-3.5" />
+                Bulk Upload CSV
               </Button>
             )}
             <MemberFormDialog />

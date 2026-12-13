@@ -2,6 +2,7 @@ import useSWR, { useSWRConfig } from "swr"
 import useSWRMutation from "swr/mutation"
 import type { PaginatedResponse } from "@/lib/apiClient"
 import {
+  bulkUploadMembersApi,
   createMemberApi,
   deleteMemberApi,
   updateMemberApi,
@@ -73,6 +74,21 @@ export function useDeleteMember() {
   return useSWRMutation(
     `${MEMBERS_KEY}/delete`,
     async (_key, { arg }: { arg: string }) => deleteMemberApi(arg),
+    {
+      onSuccess: () => {
+        mutate(
+          (key) => typeof key === "string" && key.startsWith(MEMBERS_KEY)
+        )
+      },
+    }
+  )
+}
+
+export function useBulkUploadMembers() {
+  const { mutate } = useSWRConfig()
+  return useSWRMutation(
+    `${MEMBERS_KEY}/bulk-upload`,
+    async (_key, { arg }: { arg: string }) => bulkUploadMembersApi(arg),
     {
       onSuccess: () => {
         mutate(

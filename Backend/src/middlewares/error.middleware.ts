@@ -24,6 +24,7 @@ export function errorMiddleware(
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
+      ...(err.errors !== undefined ? { errors: err.errors } : {}),
     })
   }
 

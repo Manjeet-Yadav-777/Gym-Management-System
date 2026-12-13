@@ -3,6 +3,7 @@ import { db } from "../../prisma/db.js"
 import { AppError } from "../../utils/apiError.js"
 import { paginate } from "../../utils/pagination.js"
 import { triggerMemberEventAutomation } from "../automation/automation.service.js"
+import { parseAndValidateMemberCsv, type BulkCsvError } from "./members.csv.js"
 import type { CreateMemberInput, UpdateMemberInput } from "./members.schema.js"
 
 function generateQrCode(): string {
@@ -207,4 +208,130 @@ export async function deleteMember(tenantId: string, memberId: string) {
   })
   await db.orm.public.Member.where({ id: memberId, tenantId }).delete()
   return { deleted: true }
+}
+
+export async function bulkUploadMembers(tenantId: string, csvText: string) {
+  const { rows, errors: parseErrors } = parseAndValidateMemberCsv(csvText)
+  const errors: BulkCsvError[] = [...parseErrors]
+
+  const [tenant, existingMembers, plans] = await Promise.all([
+    db.orm.public.Tenant.where({ id: tenantId }).first(),
+    db.orm.public.Member.where({ tenantId }).all(),
+    db.orm.public.Plan.where({ tenantId }).all(),
+  ])
+
+  if (tenant?.saasPlanId && rows.length > 0) {
+    const saasPlan = await db.orm.public.SaasPlan.where({
+      id: tenant.saasPlanId,
+    }).first()
+    if (
+      saasPlan?.maxMembers &&
+      saasPlan.maxMembers > 0 &&
+      existingMembers.length + rows.length > saasPlan.maxMembers
+    ) {
+      const remaining = Math.max(0, saasPlan.maxMembers - existingMembers.length)
+      throw new AppError(
+        `Member limit exceeded: your ${saasPlan.name} plan allows ${saasPlan.maxMembers} members (${remaining} slots remaining, CSV has ${rows.length} rows).`,
+        403
+      )
+    }
+  }
+
+  const existingPhones = new Set(existingMembers.map((m) => m.phone.trim()))
+  const seenCsvPhones = new Map<string, number>()
+  const planByName = new Map(
+    plans.map((p) => [p.name.trim().toLowerCase(), p])
+  )
+
+  for (const row of rows) {
+    if (row.phone) {
+      const firstRow = seenCsvPhones.get(row.phone)
+      if (firstRow !== undefined) {
+        errors.push({
+          row: row.rowNumber,
+          field: "phone",
+          message: `Duplicate phone "${row.phone}" (already used in row ${firstRow})`,
+        })
+      } else {
+        seenCsvPhones.set(row.phone, row.rowNumber)
+      }
+
+      if (existingPhones.has(row.phone)) {
+        errors.push({
+          row: row.rowNumber,
+          field: "phone",
+          message: `Member with phone "${row.phone}" already exists in your gym`,
+        })
+      }
+    }
+
+    if (row.planName && !planByName.has(row.planName.toLowerCase())) {
+      errors.push({
+        row: row.rowNumber,
+        field: "planName",
+        message: `Plan "${row.planName}" not found in your gym plans`,
+      })
+    }
+  }
+
+  if (errors.length > 0) {
+    errors.sort((a, b) => a.row - b.row)
+    throw new AppError(
+      `CSV validation failed with ${errors.length} error${errors.length === 1 ? "" : "s"}. 0 members were imported.`,
+      400,
+      true,
+      errors
+    )
+  }
+
+  const now = new Date()
+  const createdMembers = []
+  const createdIds: string[] = []
+
+  try {
+    for (const row of rows) {
+      const plan = row.planName
+        ? planByName.get(row.planName.toLowerCase())
+        : undefined
+      const startDate = plan ? now : null
+      const expiryDate = plan ? addDays(now, plan.durationDays) : null
+      const nextDueDate = plan ? addDays(now, plan.durationDays) : null
+      const totalFeeInr =
+        row.totalFeeInr !== undefined
+          ? row.totalFeeInr
+          : plan
+            ? plan.priceInr
+            : 0
+
+      const created = await db.orm.public.Member.create({
+        tenantId,
+        planId: plan?.id ?? null,
+        fullName: row.fullName,
+        phone: row.phone,
+        email: row.email || null,
+        qrCode: generateQrCode(),
+        status: "ACTIVE",
+        totalFeeInr,
+        paidAmountInr: 0,
+        paymentStatus: totalFeeInr > 0 ? "UNPAID" : "PAID",
+        startDate,
+        expiryDate,
+        nextDueDate,
+        notes: row.notes || null,
+      })
+
+      createdIds.push(created.id)
+      createdMembers.push(created)
+    }
+  } catch (err) {
+    for (const id of createdIds) {
+      await db.orm.public.Member.where({ id, tenantId }).delete().catch(() => {})
+    }
+    throw err
+  }
+
+  return {
+    importedCount: createdMembers.length,
+    members: createdMembers,
+  }
 }

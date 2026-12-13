@@ -15,6 +15,7 @@ import Dashboard from "@/pages/Dashboard"
 import Expenses from "@/pages/Expenses"
 import Login from "@/pages/Login"
 import Members from "@/pages/Members"
+import MembersBulkUpload from "@/pages/MembersBulkUpload"
 import NotFound from "@/pages/NotFound"
 import Payments from "@/pages/Payments"
 import Plans from "@/pages/Plans"
@@ -41,6 +42,12 @@ export const router = createBrowserRouter([
               { path: "members", element: <Members /> },
               { path: "plans", element: <Plans /> },
               { path: "payments", element: <Payments /> },
+            ],
+          },
+          {
+            element: <RoleRoute allowedRoles={["OWNER", "MANAGER"]} />,
+            children: [
+              { path: "members/bulk-upload", element: <MembersBulkUpload /> },
             ],
           },
           {

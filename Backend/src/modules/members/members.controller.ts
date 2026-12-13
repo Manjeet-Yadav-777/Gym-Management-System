@@ -3,6 +3,7 @@ import { sendSuccess } from "../../utils/apiResponse.js"
 import { asyncHandler } from "../../utils/asyncHandler.js"
 import { parsePagination } from "../../utils/pagination.js"
 import {
+  bulkUploadMembers,
   createMember,
   deleteMember,
   getMemberById,
@@ -37,3 +38,15 @@ export const removeMember = asyncHandler(async (req: Request, res: Response) => 
   const result = await deleteMember(req.tenantId!, String(req.params.id))
   return sendSuccess(res, result, "Member deleted")
 })
+
+export const postBulkUploadMembers = asyncHandler(
+  async (req: Request, res: Response) => {
+    const result = await bulkUploadMembers(req.tenantId!, req.body.csvText)
+    return sendSuccess(
+      res,
+      result,
+      `${result.importedCount} member${result.importedCount === 1 ? "" : "s"} imported successfully`,
+      201
+    )
+  }
+)
