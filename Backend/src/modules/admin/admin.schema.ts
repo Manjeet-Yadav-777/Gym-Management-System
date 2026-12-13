@@ -36,6 +36,7 @@ export const updateTenantAdminSchema = z.object({
         expensesAndReports: z.boolean().optional(),
         idCards: z.boolean().optional(),
         whatsappReminders: z.boolean().optional(),
+        leadsCrm: z.boolean().optional(),
       })
       .optional(),
   }),

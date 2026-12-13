@@ -16,6 +16,7 @@ import {
   Settings,
   ShieldCheck,
   Sun,
+  UserPlus,
   Users,
   Wallet,
   X,
@@ -80,6 +81,13 @@ export default function Layout() {
   const isOwner = me?.user?.role === "OWNER";
   const isSuperAdmin = me?.user?.role === "SUPER_ADMIN";
   const features = me?.tenant?.features;
+  const coreNavItems = [
+    ...navItems.slice(0, 2),
+    ...(features?.leadsCrm !== false
+      ? [{ to: "/leads", label: "Leads", icon: UserPlus }]
+      : []),
+    ...navItems.slice(2),
+  ];
   const visibleNavItems = isSuperAdmin
     ? [
         { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -91,7 +99,7 @@ export default function Layout() {
       ]
     : isOwner
       ? [
-          ...navItems,
+          ...coreNavItems,
           ...(features?.staffAndSalaries !== false
             ? [
                 { to: "/staff", label: "Staff", icon: ShieldCheck },
@@ -110,7 +118,7 @@ export default function Layout() {
           { to: "/subscription", label: "Subscription", icon: Crown },
           { to: "/settings", label: "Settings", icon: Settings },
         ]
-      : navItems;
+      : coreNavItems;
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">

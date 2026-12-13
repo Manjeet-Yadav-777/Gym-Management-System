@@ -8,6 +8,7 @@ import adminRoutes from "./modules/admin/admin.routes.js"
 import authRoutes from "./modules/auth/auth.routes.js"
 import automationRoutes from "./modules/automation/automation.routes.js"
 import expenseRoutes from "./modules/expenses/expenses.routes.js"
+import leadRoutes from "./modules/leads/leads.routes.js"
 import memberRoutes from "./modules/members/members.routes.js"
 import paymentRoutes from "./modules/payments/payments.routes.js"
 import planRoutes from "./modules/plans/plans.routes.js"
@@ -50,6 +51,7 @@ app.use("/api/v1/members", memberRoutes)
 app.use("/api/v1/payments", paymentRoutes)
 app.use("/api/v1/users", userRoutes)
 app.use("/api/v1/expenses", expenseRoutes)
+app.use("/api/v1/leads", leadRoutes)
 app.use("/api/v1/admin", adminRoutes)
 app.use("/api/v1/automation", automationRoutes)
 

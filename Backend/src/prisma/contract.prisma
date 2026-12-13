@@ -41,6 +41,7 @@ model Tenant {
   whatsappConfig     WhatsappConfig?
   whatsappTemplates  WhatsappTemplate[]
   automationLogs     AutomationLog[]
+  leads              Lead[]
   createdAt   DateTime           @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 }
@@ -223,4 +224,24 @@ model AutomationLog {
   @@index([tenantId])
   @@index([tenantId, sentAt])
   @@index([tenantId, memberId, ruleType])
+}
+
+model Lead {
+  id                String             @id @onCreate(cuid(2))
+  tenant            Tenant             @relation(fields: [tenantId], references: [id])
+  tenantId          String
+  fullName          String
+  phone             String
+  email             String?
+  source            String             @default("WALK_IN")
+  status            String             @default("NEW")
+  interestedPlan    String?
+  followUpDate      DateTime?
+  notes             String?
+  convertedMemberId String?
+  createdAt         DateTime           @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, status])
 }

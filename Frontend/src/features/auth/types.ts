@@ -12,6 +12,7 @@ export type FeatureKey =
   | "expensesAndReports"
   | "idCards"
   | "whatsappReminders"
+  | "leadsCrm"
 
 export type TenantFeatures = Record<FeatureKey, boolean>
 

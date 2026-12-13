@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/dialog"
 
 type ConfirmDialogProps = {
-  trigger: ReactElement
+  trigger?: ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   title: string
   description: string
   confirmLabel?: string
@@ -25,6 +27,8 @@ type ConfirmDialogProps = {
 
 export function ConfirmDialog({
   trigger,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
   title,
   description,
   confirmLabel = "Confirm",
@@ -33,7 +37,9 @@ export function ConfirmDialog({
   isLoading = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen ?? internalOpen
+  const setOpen = controlledOnOpenChange ?? setInternalOpen
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const handleOpenChange = (next: boolean) => {
@@ -60,7 +66,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger} />
+      {trigger && <DialogTrigger render={trigger} />}
       <DialogContent
         className="top-5 translate-y-0 sm:max-w-[420px] data-open:slide-in-from-top-4 data-closed:slide-out-to-top-4"
         showCloseButton={false}

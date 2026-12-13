@@ -25,6 +25,7 @@ export type AutomationRulesConfig = {
   expiryDaysBefore: number
   feeReminder: boolean
   feeReminderCooldownDays: number
+  leadFollowup: boolean
 }
 
 export const DEFAULT_RULES: AutomationRulesConfig = {
@@ -35,6 +36,7 @@ export const DEFAULT_RULES: AutomationRulesConfig = {
   expiryDaysBefore: 3,
   feeReminder: true,
   feeReminderCooldownDays: 7,
+  leadFollowup: true,
 }
 
 export const DEFAULT_TEMPLATES: Record<
@@ -64,6 +66,12 @@ export const DEFAULT_TEMPLATES: Record<
     languageCode: "en",
     bodyText:
       "Hi {{member_name}}, gentle reminder from {{gym_name}}: ₹{{amount_due}} is pending on your membership. Please clear it at your convenience.",
+  },
+  LEAD_FOLLOWUP: {
+    metaTemplateName: "",
+    languageCode: "en",
+    bodyText:
+      "Hi {{member_name}}, thanks for your enquiry at {{gym_name}}! Your {{plan_name}} trial & membership options are ready. Visit or reply to get started!",
   },
   MEMBER_CARD: {
     metaTemplateName: "",
@@ -105,6 +113,10 @@ function resolveRules(raw: unknown): AutomationRulesConfig {
       o.feeReminderCooldownDays >= 1
         ? o.feeReminderCooldownDays
         : DEFAULT_RULES.feeReminderCooldownDays,
+    leadFollowup:
+      typeof o.leadFollowup === "boolean"
+        ? o.leadFollowup
+        : DEFAULT_RULES.leadFollowup,
   }
 }
 
@@ -137,9 +149,11 @@ export async function getAutomationState(tenantId: string) {
 
   const features = resolveTenantFeatures(tenant?.features)
   const templateMap = new Map(customTemplates.map((t) => [t.ruleType, t]))
-  const templates = RULE_TYPES.filter(
-    (ruleType) => ruleType !== "MEMBER_CARD" || features.idCards
-  ).map((ruleType) => {
+  const templates = RULE_TYPES.filter((ruleType) => {
+    if (ruleType === "MEMBER_CARD") return features.idCards
+    if (ruleType === "LEAD_FOLLOWUP") return features.leadsCrm
+    return true
+  }).map((ruleType) => {
     const custom = templateMap.get(ruleType)
     const fallback = DEFAULT_TEMPLATES[ruleType]
     return {
@@ -592,6 +606,46 @@ export async function runDueRemindersForTenant(tenantId: string) {
           else failed++
         }
       }
+    }
+  }
+
+  const features = resolveTenantFeatures(tenant.features)
+  if (features.leadsCrm && rules.leadFollowup) {
+    const leads = await db.orm.public.Lead.where({ tenantId }).all()
+    for (const lead of leads) {
+      if (
+        lead.status === "CONVERTED" ||
+        lead.status === "LOST" ||
+        !lead.followUpDate
+      ) {
+        continue
+      }
+      if (new Date(lead.followUpDate) > now) continue
+
+      const sentRecently = logs.some(
+        (l) =>
+          l.phone === lead.phone &&
+          l.ruleType === "LEAD_FOLLOWUP" &&
+          l.status === "SENT" &&
+          new Date(l.sentAt) >= expiryCooldown
+      )
+      if (sentRecently) {
+        skipped++
+        continue
+      }
+
+      const res = await resolveAndSendForTenant({
+        tenantId,
+        ruleType: "LEAD_FOLLOWUP",
+        phone: lead.phone,
+        vars: {
+          member_name: lead.fullName,
+          gym_name: tenant.name,
+          plan_name: lead.interestedPlan || "Gym Membership",
+        },
+      })
+      if (res.ok) sent++
+      else failed++
     }
   }
 

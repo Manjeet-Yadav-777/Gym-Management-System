@@ -16,6 +16,7 @@ export function prefetchRoutes(isSuperAdmin: boolean) {
 
   void import("@/pages/Dashboard")
   void import("@/pages/Members")
+  void import("@/pages/Leads")
   void import("@/pages/Plans")
   void import("@/pages/Payments")
   void import("@/pages/Staff")

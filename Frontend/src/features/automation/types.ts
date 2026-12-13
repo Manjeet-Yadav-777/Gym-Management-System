@@ -3,6 +3,7 @@ export type AutomationRuleType =
   | "PAYMENT_RECEIPT"
   | "EXPIRY_REMINDER"
   | "FEE_REMINDER"
+  | "LEAD_FOLLOWUP"
   | "MEMBER_CARD"
 
 export interface AutomationRulesConfig {
@@ -13,6 +14,7 @@ export interface AutomationRulesConfig {
   expiryDaysBefore: number
   feeReminder: boolean
   feeReminderCooldownDays: number
+  leadFollowup: boolean
 }
 
 export interface WhatsappTemplateItem {

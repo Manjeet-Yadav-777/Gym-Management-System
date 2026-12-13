@@ -51,6 +51,10 @@ const RULE_LABELS: Record<AutomationRuleType, { title: string; desc: string }> =
       title: "Pending Fee Reminder",
       desc: "Sent daily when an installment or fee balance is due.",
     },
+    LEAD_FOLLOWUP: {
+      title: "Lead Follow-up",
+      desc: "Sent daily on a lead's scheduled follow-up date.",
+    },
     MEMBER_CARD: {
       title: "Digital Member Card",
       desc: "Sent with Payment Receipt (uses Image Header + {{1}} Body in Meta).",
@@ -197,9 +201,14 @@ export default function Automation() {
 
   const gymName = me?.tenant?.name ?? "DumbleBee Gym";
   const showIdCards = me?.tenant?.features?.idCards !== false;
+  const showLeadsCrm = me?.tenant?.features?.leadsCrm !== false;
   const availableRuleKeys = (
     Object.keys(RULE_LABELS) as AutomationRuleType[]
-  ).filter((k) => k !== "MEMBER_CARD" || showIdCards);
+  ).filter((k) => {
+    if (k === "MEMBER_CARD") return showIdCards;
+    if (k === "LEAD_FOLLOWUP") return showLeadsCrm;
+    return true;
+  });
 
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -535,6 +544,25 @@ export default function Automation() {
                 </select>
               </div>
             </div>
+
+            {showLeadsCrm && (
+              <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4">
+                <div>
+                  <p className="text-sm font-medium">Lead Follow-up</p>
+                  <p className="text-xs text-muted-foreground">
+                    {RULE_LABELS.LEAD_FOLLOWUP.desc}
+                  </p>
+                </div>
+                <Switch
+                  checked={rules?.leadFollowup ?? true}
+                  disabled={isSavingConfig}
+                  ariaLabel="Toggle Lead Follow-up"
+                  onCheckedChange={(checked) =>
+                    updateConfig({ rules: { leadFollowup: checked } })
+                  }
+                />
+              </div>
+            )}
 
             {showIdCards && (
               <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4 md:col-span-2">

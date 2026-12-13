@@ -5,6 +5,7 @@ export const RULE_TYPES = [
   "PAYMENT_RECEIPT",
   "EXPIRY_REMINDER",
   "FEE_REMINDER",
+  "LEAD_FOLLOWUP",
   "MEMBER_CARD",
 ] as const
 
@@ -30,6 +31,7 @@ export const updateConfigSchema = z.object({
           .min(1)
           .max(30)
           .optional(),
+        leadFollowup: z.boolean().optional(),
       })
       .optional(),
   }),

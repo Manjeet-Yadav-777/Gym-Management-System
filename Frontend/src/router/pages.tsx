@@ -10,6 +10,7 @@ export const AdminPlansPage = lazy(() => import("@/pages/AdminPlans"))
 export const AutomationPage = lazy(() => import("@/pages/Automation"))
 export const DashboardPage = lazy(() => import("@/pages/Dashboard"))
 export const ExpensesPage = lazy(() => import("@/pages/Expenses"))
+export const LeadsPage = lazy(() => import("@/pages/Leads"))
 export const LoginPage = lazy(() => import("@/pages/Login"))
 export const MembersPage = lazy(() => import("@/pages/Members"))
 export const MembersBulkUploadPage = lazy(

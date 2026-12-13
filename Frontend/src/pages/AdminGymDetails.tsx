@@ -41,6 +41,11 @@ const FEATURE_META: {
     label: "Auto WhatsApp Reminders",
     description: "Automated WhatsApp reminders before expiry (paid add-on).",
   },
+  {
+    key: "leadsCrm",
+    label: "Leads & Enquiries CRM",
+    description: "Track walk-in, ad, and referral leads and convert to members.",
+  },
 ]
 
 export default function AdminGymDetails() {

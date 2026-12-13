@@ -15,6 +15,7 @@ import {
   AutomationPage,
   DashboardPage,
   ExpensesPage,
+  LeadsPage,
   LoginPage,
   MembersBulkUploadPage,
   MembersPage,
@@ -43,6 +44,12 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <LazyRoute component={DashboardPage} /> },
               { path: "members", element: <LazyRoute component={MembersPage} /> },
+              {
+                element: <FeatureRoute feature="leadsCrm" />,
+                children: [
+                  { path: "leads", element: <LazyRoute component={LeadsPage} /> },
+                ],
+              },
               { path: "plans", element: <LazyRoute component={PlansPage} /> },
               { path: "payments", element: <LazyRoute component={PaymentsPage} /> },
             ],
