@@ -14,6 +14,7 @@ export default function App() {
         fetcher: swrFetcher,
         revalidateOnFocus: false,
         shouldRetryOnError: false,
+        dedupingInterval: 10000,
       }}
     >
       <ThemeProvider defaultTheme="dark">

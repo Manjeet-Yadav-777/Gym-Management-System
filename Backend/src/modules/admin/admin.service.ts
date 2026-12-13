@@ -44,9 +44,18 @@ function signToken(payload: AuthPayload): string {
   return jwt.sign(payload, env.JWT_SECRET, options);
 }
 
+const BILLING_SYNC_TTL_MS = 5 * 60 * 1000;
 let syncingBillingPromise: Promise<void> | null = null;
+let lastBillingSyncAt = 0;
 
-export async function syncTenantBilling() {
+export function invalidateBillingSync() {
+  lastBillingSyncAt = 0;
+}
+
+export async function syncTenantBilling(force = false) {
+  if (!force && Date.now() - lastBillingSyncAt < BILLING_SYNC_TTL_MS) {
+    return;
+  }
   if (syncingBillingPromise) return syncingBillingPromise;
 
   syncingBillingPromise = (async () => {
@@ -133,6 +142,7 @@ export async function syncTenantBilling() {
 
   try {
     await syncingBillingPromise;
+    lastBillingSyncAt = Date.now();
   } finally {
     syncingBillingPromise = null;
   }
@@ -422,7 +432,7 @@ export async function createTenantByAdmin(input: CreateTenantAdminInput) {
 }
 
 export async function recordSaasPayment(input: RecordSaasPaymentInput) {
-  await syncTenantBilling();
+  await syncTenantBilling(true);
 
   const tenant = await db.orm.public.Tenant.where({
     id: input.tenantId,

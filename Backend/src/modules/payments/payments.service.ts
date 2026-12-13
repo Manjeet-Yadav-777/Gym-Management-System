@@ -96,7 +96,7 @@ export async function recordPayment(
   tenantId: string,
   input: RecordPaymentInput,
 ) {
-  await syncMonthlyInstallments(tenantId);
+  await syncMonthlyInstallments(tenantId, true);
 
   const member = await db.orm.public.Member.where({
     id: input.memberId,

@@ -22,9 +22,22 @@ export function computePaymentStatus(totalFeeInr: number, paidAmountInr: number)
   return "UNPAID"
 }
 
+const SYNC_TTL_MS = 5 * 60 * 1000
 const syncingTenants = new Map<string, Promise<void>>()
+const lastSyncedTenantAt = new Map<string, number>()
 
-export async function syncMonthlyInstallments(tenantId: string) {
+export function invalidateInstallmentsSync(tenantId: string) {
+  lastSyncedTenantAt.delete(tenantId)
+}
+
+export async function syncMonthlyInstallments(tenantId: string, force = false) {
+  if (!force) {
+    const lastSynced = lastSyncedTenantAt.get(tenantId) ?? 0
+    if (Date.now() - lastSynced < SYNC_TTL_MS) {
+      return
+    }
+  }
+
   const inFlight = syncingTenants.get(tenantId)
   if (inFlight) {
     return inFlight
@@ -74,6 +87,7 @@ export async function syncMonthlyInstallments(tenantId: string) {
   syncingTenants.set(tenantId, run)
   try {
     await run
+    lastSyncedTenantAt.set(tenantId, Date.now())
   } finally {
     syncingTenants.delete(tenantId)
   }
@@ -185,6 +199,7 @@ export async function createMember(tenantId: string, input: CreateMemberInput) {
     member: created,
   })
 
+  invalidateInstallmentsSync(tenantId)
   return created
 }
 
@@ -214,6 +229,7 @@ export async function deleteMember(tenantId: string, memberId: string) {
     memberPhone: existing.phone,
   })
   await db.orm.public.Member.where({ id: memberId, tenantId }).delete()
+  invalidateInstallmentsSync(tenantId)
   return { deleted: true }
 }
 
@@ -337,6 +353,7 @@ export async function bulkUploadMembers(tenantId: string, csvText: string) {
     throw err
   }
 
+  invalidateInstallmentsSync(tenantId)
   return {
     importedCount: createdMembers.length,
     members: createdMembers,
