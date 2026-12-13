@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -28,6 +28,7 @@ import { ADMIN_BACKUP_TOKEN_KEY } from "@/features/admin/hooks/useAdmin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser, useLogout } from "@/features/auth/hooks/useAuth";
+import { prefetchRoutes } from "@/router/prefetch";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -50,6 +51,14 @@ export default function Layout() {
   const { theme, setTheme } = useTheme();
   const { data: me } = useCurrentUser();
   const logout = useLogout();
+
+  useEffect(() => {
+    if (!me?.user) return;
+    const timer = window.setTimeout(() => {
+      prefetchRoutes(me.user.role === "SUPER_ADMIN");
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [me?.user]);
 
   const isDark =
     theme === "dark" ||
