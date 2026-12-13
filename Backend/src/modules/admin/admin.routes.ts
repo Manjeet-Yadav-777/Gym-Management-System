@@ -5,9 +5,11 @@ import { validate } from "../../middlewares/validate.middleware.js"
 import {
   getHealth,
   getOverview,
+  getPlatformExpenses,
   getSaasPayments,
   getSaasPlans,
   getTenantDetails,
+  getTenantsAdmin,
   patchTenantAdmin,
   postImpersonate,
   postPlatformExpense,
@@ -38,9 +40,11 @@ router.delete("/plans/:id", removeSaasPlan)
 
 router.get("/payments", getSaasPayments)
 router.post("/payments", validate(recordSaasPaymentSchema), postSaasPayment)
+router.get("/expenses", getPlatformExpenses)
 router.post("/expenses", validate(createExpenseSchema), postPlatformExpense)
 router.delete("/expenses/:id", removePlatformExpense)
 
+router.get("/tenants", getTenantsAdmin)
 router.post("/tenants", validate(createTenantAdminSchema), postTenantAdmin)
 router.get("/tenants/:id", getTenantDetails)
 router.post("/tenants/:id/impersonate", postImpersonate)

@@ -14,8 +14,10 @@ import {
   getSystemHealth,
   getTenantDetailsByAdmin,
   impersonateTenantOwner,
+  listPlatformExpenses,
   listSaasPayments,
   listSaasPlans,
+  listTenantsByAdmin,
   recordSaasPayment,
   updateTenantByAdmin,
 } from "./admin.service.js"
@@ -115,5 +117,25 @@ export const removePlatformExpense = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await deletePlatformExpense(String(req.params.id))
     return sendSuccess(res, result, "Platform expense deleted")
+  }
+)
+
+export const getTenantsAdmin = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { page, limit } = parsePagination(req.query)
+    const search = typeof req.query.search === "string" ? req.query.search : undefined
+    const pendingOnly = req.query.pendingOnly === "true"
+    const result = await listTenantsByAdmin({ page, limit, search, pendingOnly })
+    return sendSuccess(res, result)
+  }
+)
+
+export const getPlatformExpenses = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { page, limit } = parsePagination(req.query)
+    const category =
+      typeof req.query.category === "string" ? req.query.category : undefined
+    const result = await listPlatformExpenses({ page, limit, category })
+    return sendSuccess(res, result)
   }
 )

@@ -8,24 +8,22 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog"
-import { useAdminOverview } from "@/features/admin/hooks/useAdmin"
+import { useAdminTenants } from "@/features/admin/hooks/useAdmin"
 import type { AdminTenantRow } from "@/features/admin/types"
 import { useDebounce } from "@/hooks/useDebounce"
 
 export default function Admin() {
+  const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 300)
-  const { data, isLoading } = useAdminOverview()
-
-  const tenants = (data?.tenants ?? []).filter((t) => {
-    if (!debouncedSearch.trim()) return true
-    const q = debouncedSearch.toLowerCase()
-    return (
-      t.name.toLowerCase().includes(q) ||
-      t.ownerEmail.toLowerCase().includes(q) ||
-      (t.city ?? "").toLowerCase().includes(q)
-    )
+  const { data, isLoading } = useAdminTenants({
+    page,
+    limit: 10,
+    search: debouncedSearch.trim() || undefined,
   })
+
+  const tenants = data?.items ?? []
+  const meta = data?.meta
 
   const columns: Column<AdminTenantRow>[] = [
     {
@@ -93,7 +91,10 @@ export default function Admin() {
         <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
         <Input
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
           placeholder="Search gym, owner email, or city..."
           className="pl-8"
         />
@@ -105,6 +106,17 @@ export default function Admin() {
         getRowKey={(t) => t.id}
         isLoading={isLoading}
         emptyMessage="No gym workspaces yet. Click 'Create Gym' to onboard your first client."
+        pagination={
+          meta
+            ? {
+                page: meta.page,
+                totalPages: meta.totalPages,
+                total: meta.total,
+                pageSize: meta.limit,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
       />
     </div>
   )

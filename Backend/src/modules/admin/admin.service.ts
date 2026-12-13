@@ -728,6 +728,53 @@ export async function deletePlatformExpense(expenseId: string) {
   return { deleted: true };
 }
 
+export async function listTenantsByAdmin(filters?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  pendingOnly?: boolean;
+}) {
+  const overview = await getAdminOverview("overall");
+  const filtered = overview.tenants.filter((t) => {
+    if (filters?.pendingOnly && t.totalBilledInr - t.paidAmountInr <= 0) {
+      return false;
+    }
+    if (filters?.search) {
+      const q = filters.search.toLowerCase();
+      const matches =
+        t.name.toLowerCase().includes(q) ||
+        t.ownerEmail.toLowerCase().includes(q) ||
+        (t.city ?? "").toLowerCase().includes(q);
+      if (!matches) return false;
+    }
+    return true;
+  });
+
+  return paginate(filtered, filters?.page ?? 1, filters?.limit ?? 10);
+}
+
+export async function listPlatformExpenses(filters?: {
+  page?: number;
+  limit?: number;
+  category?: string;
+}) {
+  const platformTenant = await db.orm.public.Tenant.where({
+    slug: "gymms-platform",
+  }).first();
+  if (!platformTenant) {
+    return paginate([], filters?.page ?? 1, filters?.limit ?? 10);
+  }
+  const expenses = await db.orm.public.Expense.where({
+    tenantId: platformTenant.id,
+  }).all();
+
+  const filtered = expenses
+    .filter((e) => !filters?.category || e.category === filters.category)
+    .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime());
+
+  return paginate(filtered, filters?.page ?? 1, filters?.limit ?? 10);
+}
+
 const healthPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });

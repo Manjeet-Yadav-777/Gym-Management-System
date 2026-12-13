@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PlatformExpenseDialog } from "@/features/admin/components/PlatformExpenseDialog"
 import {
-  useAdminOverview,
+  useAdminExpenses,
   useDeletePlatformExpense,
 } from "@/features/admin/hooks/useAdmin"
 import type { PlatformExpense } from "@/features/admin/types"
@@ -21,15 +21,18 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export default function AdminExpenses() {
+  const [page, setPage] = useState(1)
   const [category, setCategory] = useState("")
-  const { data, isLoading } = useAdminOverview()
+  const { data, isLoading } = useAdminExpenses({
+    page,
+    limit: 10,
+    category: category || undefined,
+  })
   const { trigger: deleteExpense, isMutating: isDeleting } =
     useDeletePlatformExpense()
 
-  const allExpenses = data?.platformExpenses ?? []
-  const expenses = allExpenses.filter(
-    (e) => !category || e.category === category
-  )
+  const expenses = data?.items ?? []
+  const meta = data?.meta
 
   const columns: Column<PlatformExpense>[] = [
     {
@@ -143,7 +146,10 @@ export default function AdminExpenses() {
       <div className="flex justify-end">
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+            setCategory(e.target.value)
+            setPage(1)
+          }}
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
           <option value="">All Categories</option>
@@ -221,6 +227,17 @@ export default function AdminExpenses() {
             </div>
           </div>
         )}
+        pagination={
+          meta
+            ? {
+                page: meta.page,
+                totalPages: meta.totalPages,
+                total: meta.total,
+                pageSize: meta.limit,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
       />
     </div>
   )

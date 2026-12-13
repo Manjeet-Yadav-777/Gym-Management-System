@@ -30,23 +30,23 @@ type PaymentsTab = "installments" | "history";
 
 export default function Payments() {
   const [activeTab, setActiveTab] = useState<PaymentsTab>("installments");
+  const [installmentsPage, setInstallmentsPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
   const { data: stats } = useDashboardStats();
   const { data: membersData, isLoading: membersLoading } = useMembers({
-    limit: 100,
+    hasDue: true,
+    page: installmentsPage,
+    limit: 10,
   });
   const { data: paymentsData, isLoading: paymentsLoading } = usePayments(
     historyPage,
     10,
   );
 
-  const members = membersData?.items ?? [];
+  const installments = membersData?.items ?? [];
+  const membersMeta = membersData?.meta;
   const payments = paymentsData?.items ?? [];
   const paymentsMeta = paymentsData?.meta;
-
-  const installments = members.filter(
-    (m) => m.totalFeeInr - m.paidAmountInr > 0,
-  );
 
   const installmentColumns: Column<Member>[] = [
     {
@@ -348,6 +348,17 @@ export default function Payments() {
                 </div>
               );
             }}
+            pagination={
+              membersMeta
+                ? {
+                    page: membersMeta.page,
+                    totalPages: membersMeta.totalPages,
+                    total: membersMeta.total,
+                    pageSize: membersMeta.limit,
+                    onPageChange: setInstallmentsPage,
+                  }
+                : undefined
+            }
           />
         ) : (
           <DataTable

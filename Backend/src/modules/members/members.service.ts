@@ -81,13 +81,20 @@ export async function syncMonthlyInstallments(tenantId: string) {
 
 export async function listMembers(
   tenantId: string,
-  filters?: { search?: string; status?: string; page?: number; limit?: number }
+  filters?: {
+    search?: string
+    status?: string
+    hasDue?: boolean
+    page?: number
+    limit?: number
+  }
 ) {
   await syncMonthlyInstallments(tenantId)
   const members = await db.orm.public.Member.where({ tenantId }).all()
 
   const filtered = members.filter((m) => {
     if (filters?.status && m.status !== filters.status) return false
+    if (filters?.hasDue && m.totalFeeInr - m.paidAmountInr <= 0) return false
     if (filters?.search) {
       const q = filters.search.toLowerCase()
       const matchesName = m.fullName.toLowerCase().includes(q)

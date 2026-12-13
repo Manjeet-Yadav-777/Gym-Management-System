@@ -18,6 +18,7 @@ export const MEMBERS_KEY = "/members"
 type MemberFilters = {
   search?: string
   status?: string
+  hasDue?: boolean
   page?: number
   limit?: number
 }
@@ -26,6 +27,7 @@ function buildMembersKey(filters?: MemberFilters) {
   const params = new URLSearchParams()
   if (filters?.search) params.set("search", filters.search)
   if (filters?.status) params.set("status", filters.status)
+  if (filters?.hasDue) params.set("hasDue", "true")
   if (filters?.page) params.set("page", String(filters.page))
   if (filters?.limit) params.set("limit", String(filters.limit))
   const qs = params.toString()

@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs"
 import { db } from "../../prisma/db.js"
 import { AppError } from "../../utils/apiError.js"
+import { paginate } from "../../utils/pagination.js"
 import type { CreateUserInput, UpdateUserInput } from "./users.schema.js"
 
 function sanitizeUser(user: {
@@ -25,9 +26,28 @@ function sanitizeUser(user: {
   }
 }
 
-export async function listStaffUsers(tenantId: string) {
+export async function listStaffUsers(
+  tenantId: string,
+  filters?: { page?: number; limit?: number; search?: string; activeOnly?: boolean }
+) {
   const users = await db.orm.public.User.where({ tenantId }).all()
-  return users.map(sanitizeUser)
+  const filtered = users
+    .filter((u) => {
+      if (filters?.activeOnly && (!u.isActive || u.role === "OWNER" || u.salaryInr <= 0)) {
+        return false
+      }
+      if (filters?.search) {
+        const q = filters.search.toLowerCase()
+        if (!u.name.toLowerCase().includes(q) && !u.email.toLowerCase().includes(q)) {
+          return false
+        }
+      }
+      return true
+    })
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .map(sanitizeUser)
+
+  return paginate(filtered, filters?.page ?? 1, filters?.limit ?? 10)
 }
 
 export async function createStaffUser(tenantId: string, input: CreateUserInput) {

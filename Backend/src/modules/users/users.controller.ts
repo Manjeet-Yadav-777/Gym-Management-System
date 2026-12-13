@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import { sendSuccess } from "../../utils/apiResponse.js"
 import { asyncHandler } from "../../utils/asyncHandler.js"
+import { parsePagination } from "../../utils/pagination.js"
 import {
   createStaffUser,
   listStaffUsers,
@@ -8,8 +9,11 @@ import {
 } from "./users.service.js"
 
 export const getUsers = asyncHandler(async (req: Request, res: Response) => {
-  const users = await listStaffUsers(req.tenantId!)
-  return sendSuccess(res, users)
+  const { page, limit } = parsePagination(req.query)
+  const search = typeof req.query.search === "string" ? req.query.search : undefined
+  const activeOnly = req.query.activeOnly === "true"
+  const result = await listStaffUsers(req.tenantId!, { page, limit, search, activeOnly })
+  return sendSuccess(res, result)
 })
 
 export const postUser = asyncHandler(async (req: Request, res: Response) => {

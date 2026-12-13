@@ -12,6 +12,7 @@ import { LogSaasPaymentDialog } from "@/features/admin/components/LogSaasPayment
 import { SaasInvoiceDialog } from "@/features/admin/components/SaasInvoiceDialog";
 import {
   useAdminOverview,
+  useAdminTenants,
   useSaasPayments,
 } from "@/features/admin/hooks/useAdmin";
 import type { AdminTenantRow, SaasPaymentRecord } from "@/features/admin/types";
@@ -22,16 +23,22 @@ type SaasPaymentsTab = "pending" | "history";
 
 export default function AdminPayments() {
   const [activeTab, setActiveTab] = useState<SaasPaymentsTab>("pending");
+  const [pendingPage, setPendingPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
-  const { data: overview, isLoading: overviewLoading } = useAdminOverview();
+  const { data: overview } = useAdminOverview();
+  const { data: pendingTenantsData, isLoading: pendingLoading } =
+    useAdminTenants({
+      page: pendingPage,
+      limit: 10,
+      pendingOnly: true,
+    });
   const { data: paymentsData, isLoading: paymentsLoading } = useSaasPayments(
     historyPage,
     10,
   );
 
-  const pendingTenants = (overview?.tenants ?? []).filter(
-    (t) => t.totalBilledInr - t.paidAmountInr > 0,
-  );
+  const pendingTenants = pendingTenantsData?.items ?? [];
+  const pendingMeta = pendingTenantsData?.meta;
   const payments = paymentsData?.items ?? [];
   const meta = paymentsData?.meta;
 
@@ -229,8 +236,19 @@ export default function AdminPayments() {
           columns={pendingColumns}
           data={pendingTenants}
           getRowKey={(t) => t.id}
-          isLoading={overviewLoading}
+          isLoading={pendingLoading}
           emptyMessage="All gym SaaS bills are fully paid!"
+          pagination={
+            pendingMeta
+              ? {
+                  page: pendingMeta.page,
+                  totalPages: pendingMeta.totalPages,
+                  total: pendingMeta.total,
+                  pageSize: pendingMeta.limit,
+                  onPageChange: setPendingPage,
+                }
+              : undefined
+          }
         />
       ) : (
         <DataTable

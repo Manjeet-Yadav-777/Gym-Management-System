@@ -25,8 +25,15 @@ type PendingSalaryRow = StaffUser & {
 
 export default function Salaries() {
   const [activeTab, setActiveTab] = useState<SalariesTab>("pending")
+  const [pendingPage, setPendingPage] = useState(1)
   const [historyPage, setHistoryPage] = useState(1)
-  const { data: staff = [], isLoading: staffLoading } = useStaff()
+  const { data: staffData, isLoading: staffLoading } = useStaff({
+    page: pendingPage,
+    limit: 10,
+    activeOnly: true,
+  })
+  const staff = staffData?.items ?? []
+  const staffMeta = staffData?.meta
   const { data: salaryData, isLoading: salariesLoading } = useExpenses({
     category: "SALARY",
     page: historyPage,
@@ -208,6 +215,17 @@ export default function Salaries() {
           getRowKey={(u) => u.id}
           isLoading={staffLoading}
           emptyMessage="All staff salaries for this month are paid!"
+          pagination={
+            staffMeta
+              ? {
+                  page: staffMeta.page,
+                  totalPages: staffMeta.totalPages,
+                  total: staffMeta.total,
+                  pageSize: staffMeta.limit,
+                  onPageChange: setPendingPage,
+                }
+              : undefined
+          }
         />
       ) : (
         <DataTable

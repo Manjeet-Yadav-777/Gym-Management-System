@@ -21,21 +21,57 @@ import type {
   AdminPeriod,
   AdminSystemHealthResponse,
   AdminTenantDetails,
+  AdminTenantRow,
   CreatePlatformExpenseInput,
   CreateSaasPlanInput,
   CreateTenantAdminInput,
+  PlatformExpense,
   RecordSaasPaymentInput,
   SaasPaymentRecord,
   SaasPlan,
 } from "../types"
 
 export const ADMIN_OVERVIEW_KEY = "/admin/overview"
+export const ADMIN_TENANTS_KEY = "/admin/tenants"
+export const ADMIN_EXPENSES_KEY = "/admin/expenses"
 export const ADMIN_PLANS_KEY = "/admin/plans"
 export const ADMIN_PAYMENTS_KEY = "/admin/payments"
 export const ADMIN_BACKUP_TOKEN_KEY = "gymms_admin_backup_token"
 
 export function useAdminOverview(period: AdminPeriod = "overall") {
   return useSWR<AdminOverviewResponse>(`${ADMIN_OVERVIEW_KEY}?period=${period}`)
+}
+
+export function useAdminTenants(filters?: {
+  page?: number
+  limit?: number
+  search?: string
+  pendingOnly?: boolean
+}) {
+  const params = new URLSearchParams()
+  if (filters?.page) params.set("page", String(filters.page))
+  if (filters?.limit) params.set("limit", String(filters.limit))
+  if (filters?.search) params.set("search", filters.search)
+  if (filters?.pendingOnly) params.set("pendingOnly", "true")
+  const qs = params.toString()
+  return useSWR<PaginatedResponse<AdminTenantRow>>(
+    qs ? `${ADMIN_TENANTS_KEY}?${qs}` : ADMIN_TENANTS_KEY
+  )
+}
+
+export function useAdminExpenses(filters?: {
+  page?: number
+  limit?: number
+  category?: string
+}) {
+  const params = new URLSearchParams()
+  if (filters?.page) params.set("page", String(filters.page))
+  if (filters?.limit) params.set("limit", String(filters.limit))
+  if (filters?.category) params.set("category", filters.category)
+  const qs = params.toString()
+  return useSWR<PaginatedResponse<PlatformExpense>>(
+    qs ? `${ADMIN_EXPENSES_KEY}?${qs}` : ADMIN_EXPENSES_KEY
+  )
 }
 
 export function useAdminHealth() {
@@ -60,6 +96,7 @@ export function useRecordSaasPayment() {
       onSuccess: () => {
         mutate((key) => typeof key === "string" && key.startsWith(ADMIN_PAYMENTS_KEY))
         mutate((key) => typeof key === "string" && key.startsWith(ADMIN_OVERVIEW_KEY))
+        mutate((key) => typeof key === "string" && key.startsWith(ADMIN_TENANTS_KEY))
       },
     }
   )
@@ -183,7 +220,8 @@ export function useDeleteTenantAdmin() {
           (key) =>
             typeof key === "string" &&
             (key.startsWith(ADMIN_OVERVIEW_KEY) ||
-              key.startsWith("/admin/tenants/"))
+              key.startsWith("/admin/tenants") ||
+              key.startsWith(ADMIN_EXPENSES_KEY))
         )
       },
     }
@@ -202,7 +240,8 @@ export function useCreatePlatformExpense() {
           (key) =>
             typeof key === "string" &&
             (key.startsWith(ADMIN_OVERVIEW_KEY) ||
-              key.startsWith("/admin/tenants/"))
+              key.startsWith("/admin/tenants") ||
+              key.startsWith(ADMIN_EXPENSES_KEY))
         )
       },
     }
@@ -220,7 +259,8 @@ export function useDeletePlatformExpense() {
           (key) =>
             typeof key === "string" &&
             (key.startsWith(ADMIN_OVERVIEW_KEY) ||
-              key.startsWith("/admin/tenants/"))
+              key.startsWith("/admin/tenants") ||
+              key.startsWith(ADMIN_EXPENSES_KEY))
         )
       },
     }

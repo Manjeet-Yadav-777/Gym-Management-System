@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DataTable, type Column } from "@/components/shared/DataTable"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -9,7 +10,10 @@ import { useStaff, useUpdateStaff } from "@/features/staff/hooks/useStaff"
 import type { StaffUser } from "@/features/staff/types"
 
 export default function Staff() {
-  const { data = [], isLoading } = useStaff()
+  const [page, setPage] = useState(1)
+  const { data: staffData, isLoading } = useStaff({ page, limit: 10 })
+  const data = staffData?.items ?? []
+  const meta = staffData?.meta
   const { trigger: updateStaff, isMutating } = useUpdateStaff()
 
   const columns: Column<StaffUser>[] = [
@@ -91,6 +95,17 @@ export default function Staff() {
         getRowKey={(u) => u.id}
         isLoading={isLoading}
         emptyMessage="No staff accounts yet."
+        pagination={
+          meta
+            ? {
+                page: meta.page,
+                totalPages: meta.totalPages,
+                total: meta.total,
+                pageSize: meta.limit,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
       />
     </div>
   )

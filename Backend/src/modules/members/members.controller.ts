@@ -14,8 +14,9 @@ import {
 export const getMembers = asyncHandler(async (req: Request, res: Response) => {
   const search = typeof req.query.search === "string" ? req.query.search : undefined
   const status = typeof req.query.status === "string" ? req.query.status : undefined
+  const hasDue = req.query.hasDue === "true"
   const { page, limit } = parsePagination(req.query)
-  const result = await listMembers(req.tenantId!, { search, status, page, limit })
+  const result = await listMembers(req.tenantId!, { search, status, hasDue, page, limit })
   return sendSuccess(res, result)
 })
 
