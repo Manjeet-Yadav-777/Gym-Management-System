@@ -1,45 +1,32 @@
-import { lazy, Suspense, type ReactNode } from "react"
 import { createBrowserRouter } from "react-router-dom"
 import Layout from "@/components/Layout"
 import { FeatureRoute } from "@/components/shared/FeatureRoute"
+import { LazyRoute } from "@/components/shared/LazyRoute"
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute"
 import { RoleRoute } from "@/components/shared/RoleRoute"
-
-const Admin = lazy(() => import("@/pages/Admin"))
-const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"))
-const AdminExpenses = lazy(() => import("@/pages/AdminExpenses"))
-const AdminGymDetails = lazy(() => import("@/pages/AdminGymDetails"))
-const AdminHealth = lazy(() => import("@/pages/AdminHealth"))
-const AdminPayments = lazy(() => import("@/pages/AdminPayments"))
-const AdminPlans = lazy(() => import("@/pages/AdminPlans"))
-const Automation = lazy(() => import("@/pages/Automation"))
-const Dashboard = lazy(() => import("@/pages/Dashboard"))
-const Expenses = lazy(() => import("@/pages/Expenses"))
-const Login = lazy(() => import("@/pages/Login"))
-const Members = lazy(() => import("@/pages/Members"))
-const MembersBulkUpload = lazy(() => import("@/pages/MembersBulkUpload"))
-const NotFound = lazy(() => import("@/pages/NotFound"))
-const Payments = lazy(() => import("@/pages/Payments"))
-const Plans = lazy(() => import("@/pages/Plans"))
-const Reports = lazy(() => import("@/pages/Reports"))
-const Salaries = lazy(() => import("@/pages/Salaries"))
-const Settings = lazy(() => import("@/pages/Settings"))
-const Staff = lazy(() => import("@/pages/Staff"))
-const Subscription = lazy(() => import("@/pages/Subscription"))
-
-function withSuspense(node: ReactNode) {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
-      }
-    >
-      {node}
-    </Suspense>
-  )
-}
+import {
+  AdminDashboardPage,
+  AdminExpensesPage,
+  AdminGymDetailsPage,
+  AdminHealthPage,
+  AdminPage,
+  AdminPaymentsPage,
+  AdminPlansPage,
+  AutomationPage,
+  DashboardPage,
+  ExpensesPage,
+  LoginPage,
+  MembersBulkUploadPage,
+  MembersPage,
+  NotFoundPage,
+  PaymentsPage,
+  PlansPage,
+  ReportsPage,
+  SalariesPage,
+  SettingsPage,
+  StaffPage,
+  SubscriptionPage,
+} from "./pages"
 
 export const router = createBrowserRouter([
   {
@@ -54,10 +41,10 @@ export const router = createBrowserRouter([
               <RoleRoute allowedRoles={["OWNER", "MANAGER", "TRAINER"]} />
             ),
             children: [
-              { index: true, element: withSuspense(<Dashboard />) },
-              { path: "members", element: withSuspense(<Members />) },
-              { path: "plans", element: withSuspense(<Plans />) },
-              { path: "payments", element: withSuspense(<Payments />) },
+              { index: true, element: <LazyRoute component={DashboardPage} /> },
+              { path: "members", element: <LazyRoute component={MembersPage} /> },
+              { path: "plans", element: <LazyRoute component={PlansPage} /> },
+              { path: "payments", element: <LazyRoute component={PaymentsPage} /> },
             ],
           },
           {
@@ -65,7 +52,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "members/bulk-upload",
-                element: withSuspense(<MembersBulkUpload />),
+                element: <LazyRoute component={MembersBulkUploadPage} />,
               },
             ],
           },
@@ -75,46 +62,73 @@ export const router = createBrowserRouter([
               {
                 element: <FeatureRoute feature="staffAndSalaries" />,
                 children: [
-                  { path: "salaries", element: withSuspense(<Salaries />) },
-                  { path: "staff", element: withSuspense(<Staff />) },
+                  {
+                    path: "salaries",
+                    element: <LazyRoute component={SalariesPage} />,
+                  },
+                  { path: "staff", element: <LazyRoute component={StaffPage} /> },
                 ],
               },
               {
                 element: <FeatureRoute feature="expensesAndReports" />,
                 children: [
-                  { path: "expenses", element: withSuspense(<Expenses />) },
-                  { path: "reports", element: withSuspense(<Reports />) },
+                  {
+                    path: "expenses",
+                    element: <LazyRoute component={ExpensesPage} />,
+                  },
+                  {
+                    path: "reports",
+                    element: <LazyRoute component={ReportsPage} />,
+                  },
                 ],
               },
               {
                 element: <FeatureRoute feature="whatsappReminders" />,
                 children: [
-                  { path: "automation", element: withSuspense(<Automation />) },
+                  {
+                    path: "automation",
+                    element: <LazyRoute component={AutomationPage} />,
+                  },
                 ],
               },
-              { path: "subscription", element: withSuspense(<Subscription />) },
-              { path: "settings", element: withSuspense(<Settings />) },
+              {
+                path: "subscription",
+                element: <LazyRoute component={SubscriptionPage} />,
+              },
+              { path: "settings", element: <LazyRoute component={SettingsPage} /> },
             ],
           },
           {
             element: <RoleRoute allowedRoles={["SUPER_ADMIN"]} />,
             children: [
-              { path: "admin", element: withSuspense(<AdminDashboard />) },
-              { path: "admin/gyms", element: withSuspense(<Admin />) },
+              {
+                path: "admin",
+                element: <LazyRoute component={AdminDashboardPage} />,
+              },
+              {
+                path: "admin/gyms",
+                element: <LazyRoute component={AdminPage} />,
+              },
               {
                 path: "admin/gyms/:id",
-                element: withSuspense(<AdminGymDetails />),
+                element: <LazyRoute component={AdminGymDetailsPage} />,
               },
-              { path: "admin/plans", element: withSuspense(<AdminPlans />) },
+              {
+                path: "admin/plans",
+                element: <LazyRoute component={AdminPlansPage} />,
+              },
               {
                 path: "admin/payments",
-                element: withSuspense(<AdminPayments />),
+                element: <LazyRoute component={AdminPaymentsPage} />,
               },
               {
                 path: "admin/expenses",
-                element: withSuspense(<AdminExpenses />),
+                element: <LazyRoute component={AdminExpensesPage} />,
               },
-              { path: "admin/health", element: withSuspense(<AdminHealth />) },
+              {
+                path: "admin/health",
+                element: <LazyRoute component={AdminHealthPage} />,
+              },
             ],
           },
         ],
@@ -123,10 +137,10 @@ export const router = createBrowserRouter([
   },
   {
     path: "/login",
-    element: withSuspense(<Login />),
+    element: <LazyRoute component={LoginPage} />,
   },
   {
     path: "*",
-    element: withSuspense(<NotFound />),
+    element: <LazyRoute component={NotFoundPage} />,
   },
 ])
