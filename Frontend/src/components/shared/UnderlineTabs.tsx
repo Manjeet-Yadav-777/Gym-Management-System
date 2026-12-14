@@ -24,10 +24,10 @@ export function UnderlineTabs<T extends string>({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`relative -mb-px flex items-center gap-2 border-b-2 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+            className={`relative flex items-center gap-2 pb-3 text-sm font-medium whitespace-nowrap transition-colors ${
               isActive
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <span>{tab.label}</span>
@@ -41,6 +41,9 @@ export function UnderlineTabs<T extends string>({
               >
                 {tab.count}
               </span>
+            )}
+            {isActive && (
+              <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-primary" />
             )}
           </button>
         )

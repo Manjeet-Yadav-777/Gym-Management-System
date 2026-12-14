@@ -8,7 +8,10 @@ import type {
 } from "../../middlewares/auth.middleware.js";
 import { db } from "../../prisma/db.js";
 import { AppError } from "../../utils/apiError.js";
-import { resolveTenantFeatures } from "../../utils/featureFlags.js";
+import {
+  resolveInvoiceBranding,
+  resolveTenantFeatures,
+} from "../../utils/featureFlags.js";
 import { paginate } from "../../utils/pagination.js";
 import { getTelemetrySnapshot } from "../../utils/telemetry.js";
 import { computePaymentStatus } from "../members/members.service.js";
@@ -659,8 +662,25 @@ export async function updateTenantByAdmin(
     }
   }
 
+  const existingFeaturesObj =
+    existing.features &&
+    typeof existing.features === "object" &&
+    !Array.isArray(existing.features)
+      ? (existing.features as Record<string, unknown>)
+      : null;
+
   const nextFeatures = input.features
-    ? { ...resolveTenantFeatures(existing.features), ...input.features }
+    ? {
+        ...resolveTenantFeatures(existing.features),
+        ...input.features,
+        ...(existingFeaturesObj?.invoiceBranding
+          ? {
+              invoiceBranding: {
+                ...resolveInvoiceBranding(existing.features),
+              },
+            }
+          : {}),
+      }
     : undefined;
 
   return db.orm.public.Tenant.where({ id: tenantId }).update({

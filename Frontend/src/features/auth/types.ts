@@ -16,6 +16,30 @@ export type FeatureKey =
 
 export type TenantFeatures = Record<FeatureKey, boolean>
 
+export type InvoiceAccentColor = "emerald" | "amber" | "blue" | "slate" | "rose"
+
+export interface InvoiceBranding {
+  heading: string
+  accentColor: InvoiceAccentColor
+  logoDataUrl: string
+  address: string
+  gstin: string
+  terms: string
+  signatory: string
+  showPaidStamp: boolean
+}
+
+export const DEFAULT_INVOICE_BRANDING: InvoiceBranding = {
+  heading: "Official Payment Receipt",
+  accentColor: "emerald",
+  logoDataUrl: "",
+  address: "",
+  gstin: "",
+  terms: "Fees once paid are non-refundable. Thank you for training with us!",
+  signatory: "Authorized Signatory",
+  showPaidStamp: true,
+}
+
 export interface AuthTenant {
   id: string
   name: string
@@ -27,12 +51,14 @@ export interface AuthTenant {
   maxMembers?: number | null
   memberCount?: number
   features?: TenantFeatures
+  invoiceBranding?: InvoiceBranding
 }
 
 export interface UpdateTenantInput {
   name: string
   city?: string
   phone?: string
+  invoiceBranding?: Partial<InvoiceBranding>
 }
 
 export interface AuthResponse {

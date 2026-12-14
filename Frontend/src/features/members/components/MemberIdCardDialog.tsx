@@ -48,6 +48,7 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
       status: member.status,
       validTill,
       qrSvgMarkup: svgMarkup,
+      branding: me?.tenant?.invoiceBranding,
     })
   }
 

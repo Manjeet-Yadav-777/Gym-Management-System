@@ -2,7 +2,11 @@ import QRCode from "qrcode"
 import { db } from "../../prisma/db.js"
 import { AppError } from "../../utils/apiError.js"
 import { decryptSecret, encryptSecret, maskSecret } from "../../utils/crypto.js"
-import { resolveTenantFeatures } from "../../utils/featureFlags.js"
+import {
+  resolveInvoiceBranding,
+  resolveTenantFeatures,
+} from "../../utils/featureFlags.js"
+import { generateBrandedInvoicePdfBuffer } from "../../utils/invoicePdf.js"
 import { paginate } from "../../utils/pagination.js"
 import {
   RULE_TYPES,
@@ -12,6 +16,7 @@ import {
   type UpsertTemplateInput,
 } from "./automation.schema.js"
 import {
+  sendMetaWhatsappDocument,
   sendMetaWhatsappImage,
   sendMetaWhatsappMessage,
 } from "./providers/metaCloud.provider.js"
@@ -400,6 +405,8 @@ export async function triggerMemberEventAutomation(params: {
   amountPaid?: number
   invoiceNo?: string
   planName?: string | null
+  paymentMode?: string
+  paymentNotes?: string | null
 }) {
   try {
     const [tenant, config] = await Promise.all([
@@ -444,6 +451,56 @@ export async function triggerMemberEventAutomation(params: {
         invoice_no: params.invoiceNo ?? "",
       },
     })
+
+    if (
+      params.ruleType === "PAYMENT_RECEIPT" &&
+      config.phoneNumberId &&
+      config.encryptedAccessToken
+    ) {
+      try {
+        const accessToken = decryptSecret(config.encryptedAccessToken)
+        const branding = resolveInvoiceBranding(tenant.features)
+        const invoiceNo = params.invoiceNo || `INV-${Date.now().toString().slice(-6)}`
+        const pdfBuffer = await generateBrandedInvoicePdfBuffer({
+          gymName: tenant.name,
+          gymPhone: tenant.phone,
+          invoiceNo,
+          paidDate: formatDate(new Date()),
+          memberName: params.member.fullName,
+          memberPhone: params.member.phone,
+          planName: resolvedPlanName,
+          notes: params.paymentNotes,
+          mode: params.paymentMode || "UPI",
+          amountInr: params.amountPaid ?? 0,
+          totalFeeInr: params.member.totalFeeInr,
+          totalPaidInr: params.member.paidAmountInr,
+          balanceDue: due,
+          branding,
+        })
+
+        const pdfResult = await sendMetaWhatsappDocument({
+          phoneNumberId: config.phoneNumberId,
+          accessToken,
+          toPhone: params.member.phone,
+          pdfBuffer,
+          caption: `${branding.heading} — ${invoiceNo} (${tenant.name})`,
+          filename: `${invoiceNo}.pdf`,
+        })
+
+        await db.orm.public.AutomationLog.create({
+          tenantId: params.tenantId,
+          memberId: params.member.id,
+          ruleType: "PAYMENT_RECEIPT_PDF",
+          phone: params.member.phone,
+          messagePreview: `Branded PDF Invoice (${invoiceNo})`,
+          status: pdfResult.ok ? "SENT" : "FAILED",
+          providerMessageId: pdfResult.messageId ?? null,
+          errorMessage: pdfResult.error ?? null,
+        })
+      } catch (err) {
+        console.error("Failed to send branded PDF invoice via WhatsApp:", err)
+      }
+    }
 
     if (
       params.ruleType === "PAYMENT_RECEIPT" &&

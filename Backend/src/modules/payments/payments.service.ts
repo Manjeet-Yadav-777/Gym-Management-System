@@ -150,6 +150,8 @@ export async function recordPayment(
     amountPaid: input.amountInr,
     invoiceNo: `INV-${createdPayment.id.slice(-6).toUpperCase()}`,
     planName: memberPlan?.name ?? null,
+    paymentMode: input.paymentMode,
+    paymentNotes: createdPayment.notes,
   });
 
   return createdPayment;

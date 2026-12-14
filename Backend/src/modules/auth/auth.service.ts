@@ -7,7 +7,10 @@ import type {
 } from "../../middlewares/auth.middleware.js";
 import { db } from "../../prisma/db.js";
 import { AppError } from "../../utils/apiError.js";
-import { resolveTenantFeatures } from "../../utils/featureFlags.js";
+import {
+  resolveInvoiceBranding,
+  resolveTenantFeatures,
+} from "../../utils/featureFlags.js";
 import { syncTenantBilling } from "../admin/admin.service.js";
 import type {
   ChangePasswordInput,
@@ -87,6 +90,7 @@ export async function signupTenant(input: SignupInput) {
       phone: tenant.phone,
       planTier: tenant.planTier,
       features: resolveTenantFeatures(tenant.features),
+      invoiceBranding: resolveInvoiceBranding(tenant.features),
     },
   };
 }
@@ -135,6 +139,7 @@ export async function loginUser(input: LoginInput) {
       phone: tenant.phone,
       planTier: tenant.planTier,
       features: resolveTenantFeatures(tenant.features),
+      invoiceBranding: resolveInvoiceBranding(tenant.features),
     },
   };
 }
@@ -189,6 +194,7 @@ export async function getCurrentUser(userId: string, tenantId: string) {
           maxMembers,
           memberCount,
           features: resolveTenantFeatures(tenant.features),
+          invoiceBranding: resolveInvoiceBranding(tenant.features),
         }
       : null,
   };
@@ -198,10 +204,26 @@ export async function updateTenantProfile(
   tenantId: string,
   input: UpdateTenantInput,
 ) {
+  const existing = await db.orm.public.Tenant.where({ id: tenantId }).first();
+  if (!existing) {
+    throw new AppError("Gym workspace not found", 404);
+  }
+
+  const nextFeatures = input.invoiceBranding
+    ? {
+        ...resolveTenantFeatures(existing.features),
+        invoiceBranding: {
+          ...resolveInvoiceBranding(existing.features),
+          ...input.invoiceBranding,
+        },
+      }
+    : undefined;
+
   const updated = await db.orm.public.Tenant.where({ id: tenantId }).update({
     name: input.name.trim(),
     city: input.city?.trim() || null,
     phone: input.phone?.trim() || null,
+    ...(nextFeatures !== undefined ? { features: nextFeatures } : {}),
   });
 
   if (!updated) {
@@ -215,6 +237,8 @@ export async function updateTenantProfile(
     city: updated.city,
     phone: updated.phone,
     planTier: updated.planTier,
+    features: resolveTenantFeatures(updated.features),
+    invoiceBranding: resolveInvoiceBranding(updated.features),
   };
 }
 

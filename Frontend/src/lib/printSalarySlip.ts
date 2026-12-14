@@ -1,3 +1,5 @@
+import type { InvoiceBranding } from "@/features/auth/types"
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
 import { escapeHtml } from "./htmlEscape"
 
 export function printSalarySlip(params: {
@@ -9,6 +11,7 @@ export function printSalarySlip(params: {
   mode: string
   amountInr: number
   notes: string | null
+  branding?: InvoiceBranding
 }) {
   const iframe = document.createElement("iframe")
   iframe.style.position = "fixed"
@@ -22,6 +25,12 @@ export function printSalarySlip(params: {
   const doc = iframe.contentWindow?.document
   if (!doc) return
 
+  const accentHex = getAccentHex(params.branding?.accentColor)
+  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl)
+  const address = escapeHtml(params.branding?.address || "")
+  const signatory = escapeHtml(
+    params.branding?.signatory || "Authorized Signatory"
+  )
   const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`
 
   const gym = escapeHtml(params.gymName)
@@ -43,11 +52,13 @@ export function printSalarySlip(params: {
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { padding: 48px; background: #ffffff; color: #0f172a; }
     .slip { max-width: 700px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 2px solid #0f172a; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 3px solid ${accentHex}; }
+    .brand-wrap { display: flex; align-items: flex-start; gap: 12px; }
+    .logo { width: 46px; height: 46px; border-radius: 8px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px; background: #fff; }
     .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
     .meta { text-align: right; }
-    .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #059669; }
+    .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: ${accentHex}; }
     .slip-no { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; margin-top: 4px; }
     .grid { display: flex; justify-content: space-between; padding: 24px 0; border-bottom: 1px solid #e2e8f0; }
     .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 6px; }
@@ -68,9 +79,13 @@ export function printSalarySlip(params: {
 <body>
   <div class="slip">
     <div class="header">
-      <div>
-        <div class="brand">${gym}</div>
-        <div class="sub">Official Salary Slip</div>
+      <div class="brand-wrap">
+        ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="${gym}" />` : ""}
+        <div>
+          <div class="brand">${gym}</div>
+          <div class="sub">Official Salary Slip</div>
+          ${address ? `<div class="sub">${address}</div>` : ""}
+        </div>
       </div>
       <div class="meta">
         <div class="tag">Salary Slip</div>
@@ -122,7 +137,7 @@ export function printSalarySlip(params: {
 
     <div class="footer">
       <span>Powered by <strong style="color:#0f172a">DumbleBee</strong></span>
-      <span>${gym} • Payroll Record • No signature required</span>
+      <span>${gym} • ${signatory}</span>
     </div>
   </div>
 </body>

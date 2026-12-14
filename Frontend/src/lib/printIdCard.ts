@@ -1,3 +1,5 @@
+import type { InvoiceBranding } from "@/features/auth/types"
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
 import { escapeHtml } from "./htmlEscape"
 
 function getInitials(name: string) {
@@ -16,6 +18,7 @@ export function printMemberIdCard(params: {
   status: string
   validTill: string
   qrSvgMarkup: string
+  branding?: InvoiceBranding
 }) {
   const iframe = document.createElement("iframe")
   iframe.style.position = "fixed"
@@ -29,6 +32,8 @@ export function printMemberIdCard(params: {
   const doc = iframe.contentWindow?.document
   if (!doc) return
 
+  const accentHex = getAccentHex(params.branding?.accentColor)
+  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl)
   const gym = escapeHtml(params.gymName)
   const name = escapeHtml(params.memberName)
   const initials = escapeHtml(getInitials(params.memberName))
@@ -57,11 +62,13 @@ export function printMemberIdCard(params: {
       border: 1px solid rgba(16,185,129,0.28);
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
-    .accent-bar { height: 6px; background: linear-gradient(90deg, #34d399, #22d3ee, #fbbf24); }
+    .accent-bar { height: 6px; background: linear-gradient(90deg, ${accentHex}, #22d3ee, #fbbf24); }
     .body { padding: 22px; }
     .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .gym-wrap { display: flex; align-items: center; gap: 10px; }
+    .gym-logo { width: 32px; height: 32px; border-radius: 6px; object-fit: contain; background: #fff; padding: 2px; }
     .gym { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
-    .sub-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #34d399; margin-top: 2px; }
+    .sub-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: ${accentHex}; margin-top: 2px; }
     .status { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: ${isActive ? "rgba(16,185,129,0.15)" : "rgba(244,63,94,0.15)"}; color: ${isActive ? "#34d399" : "#fb7185"}; border: 1px solid ${isActive ? "rgba(16,185,129,0.35)" : "rgba(244,63,94,0.35)"}; }
     .main { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
     .profile { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
@@ -83,9 +90,12 @@ export function printMemberIdCard(params: {
     <div class="accent-bar"></div>
     <div class="body">
       <div class="top">
-        <div>
-          <div class="gym">${gym}</div>
-          <div class="sub-tag">Official Member Pass</div>
+        <div class="gym-wrap">
+          ${logoUrl ? `<img class="gym-logo" src="${logoUrl}" alt="${gym}" />` : ""}
+          <div>
+            <div class="gym">${gym}</div>
+            <div class="sub-tag">Official Member Pass</div>
+          </div>
         </div>
         <span class="status">${status}</span>
       </div>

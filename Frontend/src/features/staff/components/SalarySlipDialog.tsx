@@ -117,6 +117,7 @@ export function SalarySlipDialog({ payout }: { payout: Expense }) {
                 mode: payout.mode,
                 amountInr: payout.amountInr,
                 notes: payout.notes,
+                branding: me?.tenant?.invoiceBranding,
               })
             }
             className="gap-2"

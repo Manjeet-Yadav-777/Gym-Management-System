@@ -23,6 +23,23 @@ export const updateTenantSchema = z.object({
     name: z.string().min(2, "Gym name must be at least 2 characters"),
     city: z.string().optional(),
     phone: z.string().optional(),
+    invoiceBranding: z
+      .object({
+        heading: z.string().max(60).optional(),
+        accentColor: z
+          .enum(["emerald", "amber", "blue", "slate", "rose"])
+          .optional(),
+        logoDataUrl: z
+          .string()
+          .max(350_000, "Logo image must be under 250KB")
+          .optional(),
+        address: z.string().max(250).optional(),
+        gstin: z.string().max(30).optional(),
+        terms: z.string().max(300).optional(),
+        signatory: z.string().max(80).optional(),
+        showPaidStamp: z.boolean().optional(),
+      })
+      .optional(),
   }),
 })
 

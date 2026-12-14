@@ -1,7 +1,10 @@
+import type { InvoiceBranding } from "@/features/auth/types"
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
 import { escapeHtml } from "./htmlEscape"
 
 export function printInvoiceReceipt(params: {
   gymName: string
+  gymPhone?: string | null
   invoiceNo: string
   paidDate: string
   memberName: string
@@ -13,6 +16,7 @@ export function printInvoiceReceipt(params: {
   totalFeeInr: number
   totalPaidInr: number
   balanceDue: number
+  branding?: InvoiceBranding
 }) {
   const iframe = document.createElement("iframe")
   iframe.style.position = "fixed"
@@ -26,11 +30,26 @@ export function printInvoiceReceipt(params: {
   const doc = iframe.contentWindow?.document
   if (!doc) return
 
+  const branding = params.branding
+  const accentHex = getAccentHex(branding?.accentColor)
+  const logoUrl = sanitizeLogoUrl(branding?.logoDataUrl)
+  const heading = escapeHtml(branding?.heading || "Official Payment Receipt")
+  const address = escapeHtml(branding?.address || "")
+  const gstin = escapeHtml(branding?.gstin || "")
+  const gymPhone = escapeHtml(params.gymPhone || "")
+  const terms = escapeHtml(
+    branding?.terms ??
+      "Fees once paid are non-refundable. Thank you for training with us!"
+  )
+  const signatory = escapeHtml(branding?.signatory || "Authorized Signatory")
+  const showPaidStamp = branding?.showPaidStamp ?? true
+
   const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`
   const isPaidFull = params.balanceDue <= 0
   const balanceText = isPaidFull
     ? "Fully Paid"
     : `₹${params.balanceDue.toLocaleString("en-IN")} Pending`
+  const stampLabel = isPaidFull ? "PAID" : "PARTIAL"
 
   const gym = escapeHtml(params.gymName)
   const inv = escapeHtml(params.invoiceNo)
@@ -49,54 +68,69 @@ export function printInvoiceReceipt(params: {
   <title>${inv} - ${gym}</title>
   <style>
     @page { size: A4; margin: 0; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { padding: 48px; background: #ffffff; color: #0f172a; }
-    .invoice { max-width: 700px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 2px solid #0f172a; }
-    .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
-    .inv-meta { text-align: right; }
-    .inv-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #059669; }
-    .inv-no { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; margin-top: 4px; }
-    .grid { display: flex; justify-content: space-between; padding: 24px 0; border-bottom: 1px solid #e2e8f0; }
-    .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 6px; }
-    .name { font-size: 15px; font-weight: 700; }
-    .text { font-size: 13px; color: #475569; margin-top: 2px; }
+    .sheet { max-width: 680px; margin: 0 auto; border-top: 3px solid ${accentHex}; padding-top: 28px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; }
+    .brand-wrap { display: flex; align-items: flex-start; gap: 14px; }
+    .logo { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 3px; background: #fff; flex-shrink: 0; }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+    .sub { font-size: 12px; color: #64748b; margin-top: 2px; line-height: 1.45; }
+    .gst { font-size: 11px; font-weight: 600; color: #334155; margin-top: 3px; }
+    .inv-meta { text-align: right; flex-shrink: 0; }
+    .inv-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: ${accentHex}; }
+    .inv-no { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+    .inv-date { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .stamp { display: inline-block; margin-top: 8px; padding: 2px 9px; border: 1px solid ${accentHex}; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: ${accentHex}; }
+    .info-row { display: flex; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid #e2e8f0; }
+    .label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 5px; }
+    .name { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .text { font-size: 12.5px; color: #64748b; margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-    th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
-    td { padding: 14px 12px; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+    th { text-align: left; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 14px 0; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+    .sub-note { font-size: 11.5px; color: #64748b; margin-top: 3px; }
     .right { text-align: right; }
-    .summary { display: flex; justify-content: flex-end; margin-top: 24px; }
+    .summary { display: flex; justify-content: flex-end; margin-top: 20px; }
     .summary-box { width: 260px; }
-    .sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; color: #475569; }
-    .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; margin-top: 8px; border-top: 2px solid #0f172a; }
-    .sum-total-label { font-size: 13px; font-weight: 700; }
-    .sum-total-val { font-size: 20px; font-weight: 800; color: #059669; }
-    .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 0; color: #64748b; }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; margin-top: 8px; border-top: 1.5px solid #0f172a; }
+    .sum-total-label { font-size: 12.5px; font-weight: 700; color: #0f172a; }
+    .sum-total-val { font-size: 19px; font-weight: 800; color: ${accentHex}; }
+    .terms { margin-top: 32px; font-size: 11px; color: #64748b; line-height: 1.5; }
+    .footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; color: #94a3b8; }
+    .sig { text-align: right; color: #475569; font-weight: 600; }
+    .sig-line { width: 140px; border-top: 1px solid #cbd5e1; margin-bottom: 6px; margin-left: auto; }
   </style>
 </head>
 <body>
-  <div class="invoice">
+  <div class="sheet">
     <div class="header">
-      <div>
-        <div class="brand">${gym}</div>
-        <div class="sub">Official Payment Receipt</div>
+      <div class="brand-wrap">
+        ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="${gym}" />` : ""}
+        <div>
+          <div class="brand">${gym}</div>
+          <div class="sub">${heading}</div>
+          ${address || gymPhone ? `<div class="sub">${[address, gymPhone ? `Ph: ${gymPhone}` : ""].filter(Boolean).join(" • ")}</div>` : ""}
+          ${gstin ? `<div class="gst">GSTIN: ${gstin}</div>` : ""}
+        </div>
       </div>
       <div class="inv-meta">
         <div class="inv-tag">Receipt</div>
         <div class="inv-no">${inv}</div>
-        <div class="sub">Date: ${date}</div>
+        <div class="inv-date">${date}</div>
+        ${showPaidStamp ? `<div class="stamp">${stampLabel}</div>` : ""}
       </div>
     </div>
 
-    <div class="grid">
+    <div class="info-row">
       <div>
         <div class="label">Billed To</div>
         <div class="name">${member}</div>
         <div class="text">${phone}</div>
       </div>
       <div style="text-align:right">
-        <div class="label">Payment Details</div>
+        <div class="label">Payment</div>
         <div class="name">${mode}</div>
         <div class="text">${balanceText}</div>
       </div>
@@ -114,7 +148,7 @@ export function printInvoiceReceipt(params: {
         <tr>
           <td>
             <strong>${plan}</strong>
-            ${notes ? `<div class="sub">${notes}</div>` : ""}
+            ${notes ? `<div class="sub-note">${notes}</div>` : ""}
           </td>
           <td>${mode}</td>
           <td class="right"><strong>${formattedAmount}</strong></td>
@@ -125,7 +159,7 @@ export function printInvoiceReceipt(params: {
     <div class="summary">
       <div class="summary-box">
         <div class="sum-row">
-          <span>Total Fee</span>
+          <span>Total Plan Fee</span>
           <span>₹${params.totalFeeInr.toLocaleString("en-IN")}</span>
         </div>
         <div class="sum-row">
@@ -133,7 +167,7 @@ export function printInvoiceReceipt(params: {
           <span>₹${params.totalPaidInr.toLocaleString("en-IN")}</span>
         </div>
         <div class="sum-row">
-          <span>Remaining Balance</span>
+          <span>Balance Due</span>
           <span>${isPaidFull ? "₹0" : `₹${params.balanceDue.toLocaleString("en-IN")}`}</span>
         </div>
         <div class="sum-total">
@@ -143,9 +177,14 @@ export function printInvoiceReceipt(params: {
       </div>
     </div>
 
+    ${terms ? `<div class="terms"><strong>Note:</strong> ${terms}</div>` : ""}
+
     <div class="footer">
       <span>Powered by <strong style="color:#0f172a">DumbleBee</strong></span>
-      <span>Thank you for training with ${gym} • No signature required</span>
+      <div class="sig">
+        <div class="sig-line"></div>
+        <span>${signatory}</span>
+      </div>
     </div>
   </div>
 </body>
