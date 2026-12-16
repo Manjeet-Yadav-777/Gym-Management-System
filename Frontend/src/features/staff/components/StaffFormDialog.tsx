@@ -1,11 +1,11 @@
-import { useState } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,52 +13,55 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateStaff } from "../hooks/useStaff"
-import type { CreateStaffInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreateStaff } from "../hooks/useStaff";
+import type { CreateStaffInput } from "../types";
 
 const schema = yup.object({
-  name: yup.string().min(2, "Minimum 2 characters").required("Name is required"),
-  email: yup.string().email("Enter a valid email").required("Email is required"),
+  name: yup
+    .string()
+    .min(2, "Minimum 2 characters")
+    .required("Name is required"),
+  email: yup
+    .string()
+    .email("Enter a valid email")
+    .required("Email is required"),
   password: yup
     .string()
     .min(6, "Minimum 6 characters")
     .required("Password is required"),
-  role: yup
-    .string()
-    .oneOf(["MANAGER", "TRAINER"])
-    .required("Role is required"),
+  role: yup.string().oneOf(["MANAGER", "TRAINER"]).required("Role is required"),
   salaryInr: yup
     .number()
     .typeError("Enter valid salary")
     .min(0, "Cannot be negative")
     .integer("Must be a whole number")
     .required("Salary is required"),
-})
+});
 
-const validate = yupValidate<CreateStaffInput>(schema)
+const validate = yupValidate<CreateStaffInput>(schema);
 
 const roleOptions = [
   { value: "MANAGER", label: "Manager / Receptionist" },
   { value: "TRAINER", label: "Trainer" },
-]
+];
 
 export function StaffFormDialog() {
-  const [open, setOpen] = useState(false)
-  const { trigger, isMutating, error } = useCreateStaff()
+  const [open, setOpen] = useState(false);
+  const { trigger, isMutating, error } = useCreateStaff();
 
   const onSubmit = async (values: CreateStaffInput) => {
     try {
       await trigger({
         ...values,
         salaryInr: Number(values.salaryInr || 0),
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -131,5 +134,5 @@ export function StaffFormDialog() {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

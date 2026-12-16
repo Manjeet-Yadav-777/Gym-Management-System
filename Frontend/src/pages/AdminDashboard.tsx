@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState } from "react";
 import {
   Building2,
   Clock,
@@ -9,30 +9,30 @@ import {
   TrendingUp,
   Users,
   Wallet,
-} from "lucide-react"
-import { Link } from "react-router-dom"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { Button } from "@/components/ui/button"
-import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog"
-import { useAdminOverview } from "@/features/admin/hooks/useAdmin"
-import type { AdminPeriod } from "@/features/admin/types"
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { Button } from "@/components/ui/button";
+import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog";
+import { useAdminOverview } from "@/features/admin/hooks/useAdmin";
+import type { AdminPeriod } from "@/features/admin/types";
 
 const PERIOD_LABELS: Record<AdminPeriod, string> = {
   daily: "Today",
   monthly: "This Month",
   overall: "Overall",
-}
+};
 
 export default function AdminDashboard() {
-  const [period, setPeriod] = useState<AdminPeriod>("overall")
-  const { data } = useAdminOverview(period)
-  const stats = data?.stats
-  const netProfit = stats?.netProfitInr ?? 0
-  const collected = stats?.totalSaasCollectedInr ?? 0
-  const expenses = stats?.platformExpensesInr ?? 0
-  const periodLabel = PERIOD_LABELS[period]
+  const [period, setPeriod] = useState<AdminPeriod>("overall");
+  const { data } = useAdminOverview(period);
+  const stats = data?.stats;
+  const netProfit = stats?.netProfitInr ?? 0;
+  const collected = stats?.totalSaasCollectedInr ?? 0;
+  const expenses = stats?.platformExpensesInr ?? 0;
+  const periodLabel = PERIOD_LABELS[period];
 
   return (
     <div className="space-y-6">
@@ -92,8 +92,14 @@ export default function AdminDashboard() {
           tone="success"
         />
         <StatCard
-          title={period === "overall" ? "Total Gyms" : `New Gyms (${periodLabel})`}
-          value={period === "overall" ? (stats?.totalGyms ?? 0) : (stats?.newGymsCount ?? 0)}
+          title={
+            period === "overall" ? "Total Gyms" : `New Gyms (${periodLabel})`
+          }
+          value={
+            period === "overall"
+              ? (stats?.totalGyms ?? 0)
+              : (stats?.newGymsCount ?? 0)
+          }
           subtitle={`${stats?.activeGyms ?? 0} active of ${stats?.totalGyms ?? 0} total`}
           icon={Building2}
           tone="default"
@@ -157,12 +163,15 @@ export default function AdminDashboard() {
             <span>
               {netProfit >= 0 ? "Net Profit" : "Net Loss"} ({periodLabel})
             </span>
-            <span className={netProfit >= 0 ? "text-emerald-500" : "text-rose-500"}>
-              {netProfit < 0 ? "-" : ""}₹{Math.abs(netProfit).toLocaleString("en-IN")}
+            <span
+              className={netProfit >= 0 ? "text-emerald-500" : "text-rose-500"}
+            >
+              {netProfit < 0 ? "-" : ""}₹
+              {Math.abs(netProfit).toLocaleString("en-IN")}
             </span>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

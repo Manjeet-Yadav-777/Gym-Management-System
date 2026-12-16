@@ -1,25 +1,33 @@
-import { ArrowLeft, Building2, IndianRupee, LogIn, ShieldCheck, Trash2, Users } from "lucide-react"
-import { Link, useNavigate, useParams } from "react-router-dom"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+import {
+  ArrowLeft,
+  Building2,
+  IndianRupee,
+  LogIn,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   useDeleteTenantAdmin,
   useImpersonateTenant,
   useSaasPlans,
   useTenantDetails,
   useUpdateTenantAdmin,
-} from "@/features/admin/hooks/useAdmin"
-import type { FeatureKey } from "@/features/auth/types"
+} from "@/features/admin/hooks/useAdmin";
+import type { FeatureKey } from "@/features/auth/types";
 
 const FEATURE_META: {
-  key: FeatureKey
-  label: string
-  description: string
+  key: FeatureKey;
+  label: string;
+  description: string;
 }[] = [
   {
     key: "staffAndSalaries",
@@ -44,28 +52,29 @@ const FEATURE_META: {
   {
     key: "leadsCrm",
     label: "Leads & Enquiries CRM",
-    description: "Track walk-in, ad, and referral leads and convert to members.",
+    description:
+      "Track walk-in, ad, and referral leads and convert to members.",
   },
-]
+];
 
 export default function AdminGymDetails() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const { data, isLoading } = useTenantDetails(id ?? null)
-  const { data: saasPlans = [] } = useSaasPlans()
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data, isLoading } = useTenantDetails(id ?? null);
+  const { data: saasPlans = [] } = useSaasPlans();
   const { trigger: updateTenant, isMutating: isUpdating } =
-    useUpdateTenantAdmin()
+    useUpdateTenantAdmin();
   const { trigger: impersonate, isMutating: isImpersonating } =
-    useImpersonateTenant()
+    useImpersonateTenant();
   const { trigger: deleteTenant, isMutating: isDeleting } =
-    useDeleteTenantAdmin()
+    useDeleteTenantAdmin();
 
   if (isLoading) {
     return (
       <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
         Loading gym details...
       </div>
-    )
+    );
   }
 
   if (!data) {
@@ -81,11 +90,11 @@ export default function AdminGymDetails() {
           Gym workspace not found.
         </div>
       </div>
-    )
+    );
   }
 
-  const { tenant, owner, metrics, staff } = data
-  const balanceDue = Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr)
+  const { tenant, owner, metrics, staff } = data;
+  const balanceDue = Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr);
 
   const toggleFeature = (key: FeatureKey) => {
     updateTenant({
@@ -96,13 +105,13 @@ export default function AdminGymDetails() {
           [key]: !tenant.features[key],
         },
       },
-    })
-  }
+    });
+  };
 
   const handleDelete = async () => {
-    await deleteTenant(tenant.id)
-    navigate("/admin/gyms")
-  }
+    await deleteTenant(tenant.id);
+    navigate("/admin/gyms");
+  };
 
   return (
     <div className="space-y-6">
@@ -247,11 +256,14 @@ export default function AdminGymDetails() {
               <span className="text-muted-foreground">Next Billing Date</span>
               <span className="font-medium">
                 {tenant.nextBillingDate
-                  ? new Date(tenant.nextBillingDate).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })
+                  ? new Date(tenant.nextBillingDate).toLocaleDateString(
+                      "en-IN",
+                      {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      }
+                    )
                   : "—"}
               </span>
             </div>
@@ -268,7 +280,7 @@ export default function AdminGymDetails() {
 
           <div className="divide-y divide-border/60">
             {FEATURE_META.map((item) => {
-              const enabled = tenant.features[item.key]
+              const enabled = tenant.features[item.key];
               return (
                 <div
                   key={item.key}
@@ -287,14 +299,16 @@ export default function AdminGymDetails() {
                     onCheckedChange={() => toggleFeature(item.key)}
                   />
                 </div>
-              )
+              );
             })}
           </div>
         </div>
       </div>
 
       <div className="rounded-lg border bg-card p-5 space-y-3">
-        <h2 className="text-sm font-semibold">Staff Accounts ({staff.length})</h2>
+        <h2 className="text-sm font-semibold">
+          Staff Accounts ({staff.length})
+        </h2>
         {staff.length === 0 ? (
           <p className="text-xs text-muted-foreground">No staff accounts.</p>
         ) : (
@@ -324,7 +338,8 @@ export default function AdminGymDetails() {
             Delete Gym Workspace
           </p>
           <p className="text-xs text-muted-foreground">
-            Permanently removes this gym, members, and staff. Collected SaaS payment records stay preserved.
+            Permanently removes this gym, members, and staff. Collected SaaS
+            payment records stay preserved.
           </p>
         </div>
         <ConfirmDialog
@@ -343,5 +358,5 @@ export default function AdminGymDetails() {
         />
       </div>
     </div>
-  )
+  );
 }

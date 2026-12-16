@@ -1,11 +1,11 @@
-import { useState, type ReactElement } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactElement } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,18 +13,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { usePlans } from "@/features/plans/hooks/usePlans"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateMember, useUpdateMember } from "../hooks/useMembers"
+} from "@/components/ui/dialog";
+import { usePlans } from "@/features/plans/hooks/usePlans";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreateMember, useUpdateMember } from "../hooks/useMembers";
 import type {
   CreateMemberInput,
   Member,
   MemberStatus,
   UpdateMemberInput,
-} from "../types"
+} from "../types";
 
-type MemberFormValues = CreateMemberInput & { status?: MemberStatus }
+type MemberFormValues = CreateMemberInput & { status?: MemberStatus };
 
 const baseMemberFields = {
   fullName: yup
@@ -43,54 +43,54 @@ const baseMemberFields = {
     .optional(),
   status: yup.string().oneOf(["ACTIVE", "FROZEN", "EXPIRED"]).optional(),
   notes: yup.string().optional(),
-}
+};
 
 const createMemberSchema = yup.object({
   ...baseMemberFields,
   planId: yup.string().required("Membership plan is required"),
-})
+});
 
 const editMemberSchema = yup.object({
   ...baseMemberFields,
   planId: yup.string().optional(),
-})
+});
 
-const validateCreate = yupValidate<MemberFormValues>(createMemberSchema)
-const validateEdit = yupValidate<MemberFormValues>(editMemberSchema)
+const validateCreate = yupValidate<MemberFormValues>(createMemberSchema);
+const validateEdit = yupValidate<MemberFormValues>(editMemberSchema);
 
 const statusOptions = [
   { value: "ACTIVE", label: "Active" },
   { value: "FROZEN", label: "Frozen (Paused)" },
   { value: "EXPIRED", label: "Expired" },
-]
+];
 
 type MemberFormDialogProps = {
-  member?: Member
-  trigger?: ReactElement
-}
+  member?: Member;
+  trigger?: ReactElement;
+};
 
 export function MemberFormDialog({ member, trigger }: MemberFormDialogProps) {
-  const [open, setOpen] = useState(false)
-  const isEdit = Boolean(member)
-  const { data: plans = [] } = usePlans()
+  const [open, setOpen] = useState(false);
+  const isEdit = Boolean(member);
+  const { data: plans = [] } = usePlans();
   const {
     trigger: createMember,
     isMutating: isCreating,
     error: createError,
-  } = useCreateMember()
+  } = useCreateMember();
   const {
     trigger: updateMember,
     isMutating: isUpdating,
     error: updateError,
-  } = useUpdateMember()
+  } = useUpdateMember();
 
-  const isMutating = isCreating || isUpdating
-  const error = isEdit ? updateError : createError
+  const isMutating = isCreating || isUpdating;
+  const error = isEdit ? updateError : createError;
 
   const planOptions = plans.map((p) => ({
     value: p.id,
     label: `${p.name} (₹${p.priceInr} / ${p.durationDays}d)`,
-  }))
+  }));
 
   const onSubmit = async (values: MemberFormValues) => {
     try {
@@ -101,22 +101,23 @@ export function MemberFormDialog({ member, trigger }: MemberFormDialogProps) {
           email: values.email || "",
           status: values.status ?? member.status,
           notes: values.notes ?? "",
-        }
-        await updateMember({ id: member.id, payload })
+        };
+        await updateMember({ id: member.id, payload });
       } else {
         await createMember({
           ...values,
           totalFeeInr:
-            values.totalFeeInr !== undefined && String(values.totalFeeInr) !== ""
+            values.totalFeeInr !== undefined &&
+            String(values.totalFeeInr) !== ""
               ? Number(values.totalFeeInr)
               : undefined,
-        })
+        });
       }
-      setOpen(false)
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -226,5 +227,5 @@ export function MemberFormDialog({ member, trigger }: MemberFormDialogProps) {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

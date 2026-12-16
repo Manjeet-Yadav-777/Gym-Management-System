@@ -1,11 +1,11 @@
-import { useState, type ReactElement } from "react"
-import { IndianRupee } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactElement } from "react";
+import { IndianRupee } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useRecordSaasPayment } from "../hooks/useAdmin"
-import type { AdminTenantRow, RecordSaasPaymentInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useRecordSaasPayment } from "../hooks/useAdmin";
+import type { AdminTenantRow, RecordSaasPaymentInput } from "../types";
 
 const schema = yup.object({
   amountInr: yup
@@ -30,41 +30,39 @@ const schema = yup.object({
     .oneOf(["UPI", "CASH", "CARD"])
     .required("Payment mode is required"),
   notes: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<Omit<RecordSaasPaymentInput, "tenantId">>(schema)
+const validate = yupValidate<Omit<RecordSaasPaymentInput, "tenantId">>(schema);
 
 const modeOptions = [
   { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
   { value: "CARD", label: "Card" },
-]
+];
 
 export function LogSaasPaymentDialog({
   tenant,
   trigger,
 }: {
-  tenant: AdminTenantRow
-  trigger?: ReactElement
+  tenant: AdminTenantRow;
+  trigger?: ReactElement;
 }) {
-  const [open, setOpen] = useState(false)
-  const { trigger: submitPayment, isMutating, error } = useRecordSaasPayment()
-  const due = Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr)
+  const [open, setOpen] = useState(false);
+  const { trigger: submitPayment, isMutating, error } = useRecordSaasPayment();
+  const due = Math.max(0, tenant.totalBilledInr - tenant.paidAmountInr);
 
-  const onSubmit = async (
-    values: Omit<RecordSaasPaymentInput, "tenantId">
-  ) => {
+  const onSubmit = async (values: Omit<RecordSaasPaymentInput, "tenantId">) => {
     try {
       await submitPayment({
         ...values,
         tenantId: tenant.id,
         amountInr: Number(values.amountInr),
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -131,5 +129,5 @@ export function LogSaasPaymentDialog({
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

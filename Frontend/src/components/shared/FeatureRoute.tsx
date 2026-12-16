@@ -1,17 +1,17 @@
-import { Lock } from "lucide-react"
-import { Link, Outlet } from "react-router-dom"
-import { Button } from "@/components/ui/button"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import type { FeatureKey } from "@/features/auth/types"
+import { Lock } from "lucide-react";
+import { Link, Outlet } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import type { FeatureKey } from "@/features/auth/types";
 
 export function FeatureRoute({ feature }: { feature: FeatureKey }) {
-  const { data: me, isLoading } = useCurrentUser()
+  const { data: me, isLoading } = useCurrentUser();
 
   if (isLoading || !me?.user) {
-    return null
+    return null;
   }
 
-  const enabled = me.tenant?.features?.[feature] !== false
+  const enabled = me.tenant?.features?.[feature] !== false;
 
   if (!enabled) {
     return (
@@ -39,8 +39,8 @@ export function FeatureRoute({ feature }: { feature: FeatureKey }) {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
-  return <Outlet />
+  return <Outlet />;
 }

@@ -29,7 +29,7 @@ async function main() {
       });
     }
     console.log(
-      `Super Admin ready: ${SUPER_ADMIN_EMAIL} / ${SUPER_ADMIN_PASS}`,
+      `Super Admin ready: ${SUPER_ADMIN_EMAIL} / ${SUPER_ADMIN_PASS}`
     );
     process.exit(0);
   }
@@ -45,7 +45,7 @@ async function main() {
   });
 
   console.log(
-    `Super Admin created: ${SUPER_ADMIN_EMAIL} / ${SUPER_ADMIN_PASS}`,
+    `Super Admin created: ${SUPER_ADMIN_EMAIL} / ${SUPER_ADMIN_PASS}`
   );
   process.exit(0);
 }

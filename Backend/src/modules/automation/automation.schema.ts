@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const RULE_TYPES = [
   "WELCOME",
@@ -7,9 +7,9 @@ export const RULE_TYPES = [
   "FEE_REMINDER",
   "LEAD_FOLLOWUP",
   "MEMBER_CARD",
-] as const
+] as const;
 
-export type RuleType = (typeof RULE_TYPES)[number]
+export type RuleType = (typeof RULE_TYPES)[number];
 
 export const updateConfigSchema = z.object({
   body: z.object({
@@ -35,7 +35,7 @@ export const updateConfigSchema = z.object({
       })
       .optional(),
   }),
-})
+});
 
 export const SUPPORTED_LANGUAGE_CODES = [
   "en",
@@ -51,7 +51,7 @@ export const SUPPORTED_LANGUAGE_CODES = [
   "kn",
   "ml",
   "ur",
-] as const
+] as const;
 
 export const ALLOWED_TEMPLATE_VARS = new Set([
   "member_name",
@@ -63,7 +63,7 @@ export const ALLOWED_TEMPLATE_VARS = new Set([
   "invoice_no",
   "member_id",
   "status",
-])
+]);
 
 export const upsertTemplateSchema = z.object({
   params: z.object({
@@ -92,15 +92,19 @@ export const upsertTemplateSchema = z.object({
       isActive: z.boolean().optional(),
     })
     .superRefine((data, ctx) => {
-      const matches = data.bodyText.matchAll(/\{\{(\w+)\}\}/g)
+      const matches = data.bodyText.matchAll(/\{\{(\w+)\}\}/g);
       for (const m of matches) {
         if (!ALLOWED_TEMPLATE_VARS.has(m[1])) {
           ctx.addIssue({
             code: "custom",
             path: ["bodyText"],
-            message: `Unknown variable "{{${m[1]}}}". Allowed: ${Array.from(ALLOWED_TEMPLATE_VARS).map((v) => `{{${v}}}`).join(", ")}`,
-          })
-          break
+            message: `Unknown variable "{{${m[1]}}}". Allowed: ${Array.from(
+              ALLOWED_TEMPLATE_VARS
+            )
+              .map((v) => `{{${v}}}`)
+              .join(", ")}`,
+          });
+          break;
         }
       }
 
@@ -113,18 +117,20 @@ export const upsertTemplateSchema = z.object({
           path: ["languageCode"],
           message:
             "Message contains non-English script while an English language code is selected",
-        })
+        });
       }
     }),
-})
+});
 
 export const sendTestMessageSchema = z.object({
   body: z.object({
     phone: z.string().trim().min(10, "Valid phone number is required"),
     ruleType: z.enum(RULE_TYPES).optional(),
   }),
-})
+});
 
-export type UpdateConfigInput = z.infer<typeof updateConfigSchema>["body"]
-export type UpsertTemplateInput = z.infer<typeof upsertTemplateSchema>["body"]
-export type SendTestMessageInput = z.infer<typeof sendTestMessageSchema>["body"]
+export type UpdateConfigInput = z.infer<typeof updateConfigSchema>["body"];
+export type UpsertTemplateInput = z.infer<typeof upsertTemplateSchema>["body"];
+export type SendTestMessageInput = z.infer<
+  typeof sendTestMessageSchema
+>["body"];

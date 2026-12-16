@@ -1,27 +1,34 @@
-import { useState } from "react"
-import { Download, IndianRupee, Printer, Receipt, TrendingUp, Wallet } from "lucide-react"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { Button } from "@/components/ui/button"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { useProfitLossReport } from "@/features/payments/hooks/usePayments"
-import { downloadCsv, printProfitLossReport } from "@/lib/exportUtils"
+import { useState } from "react";
+import {
+  Download,
+  IndianRupee,
+  Printer,
+  Receipt,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { useProfitLossReport } from "@/features/payments/hooks/usePayments";
+import { downloadCsv, printProfitLossReport } from "@/lib/exportUtils";
 
-type ReportPeriod = "month" | "overall"
+type ReportPeriod = "month" | "overall";
 
 export default function Reports() {
-  const [period, setPeriod] = useState<ReportPeriod>("month")
-  const { data: me } = useCurrentUser()
-  const { data: report, isLoading } = useProfitLossReport()
+  const [period, setPeriod] = useState<ReportPeriod>("month");
+  const { data: me } = useCurrentUser();
+  const { data: report, isLoading } = useProfitLossReport();
 
-  const gymName = me?.tenant?.name ?? "DumbleBee"
-  const showSalaries = me?.tenant?.features?.staffAndSalaries !== false
-  const summary = period === "month" ? report?.month : report?.overall
-  const netProfit = summary?.netProfit ?? 0
+  const gymName = me?.tenant?.name ?? "DumbleBee";
+  const showSalaries = me?.tenant?.features?.staffAndSalaries !== false;
+  const summary = period === "month" ? report?.month : report?.overall;
+  const netProfit = summary?.netProfit ?? 0;
 
   const handleExportCsv = () => {
-    if (!report || !summary) return
+    if (!report || !summary) return;
     downloadCsv(
       `profit-loss-${period}.csv`,
       ["Metric", "Amount (INR)"],
@@ -38,11 +45,11 @@ export default function Reports() {
         ["Cash Revenue (Month)", report.revenueByMode.CASH],
         ["Card Revenue (Month)", report.revenueByMode.CARD],
       ]
-    )
-  }
+    );
+  };
 
   const handlePrintPdf = () => {
-    if (!report || !summary) return
+    if (!report || !summary) return;
     printProfitLossReport({
       gymName,
       periodLabel: period === "month" ? "This Month" : "All Time",
@@ -52,8 +59,8 @@ export default function Reports() {
       netProfit: summary.netProfit,
       revenueByMode: report.revenueByMode,
       expenseByCategory: report.expenseByCategory,
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -151,10 +158,15 @@ export default function Reports() {
                 This Month Expenses by Category
               </h2>
               <div className="divide-y pt-2 text-sm">
-                {(
-                  showSalaries
-                    ? (["SALARY", "RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const)
-                    : (["RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const)
+                {(showSalaries
+                  ? ([
+                      "SALARY",
+                      "RENT",
+                      "UTILITIES",
+                      "MAINTENANCE",
+                      "OTHER",
+                    ] as const)
+                  : (["RENT", "UTILITIES", "MAINTENANCE", "OTHER"] as const)
                 ).map((cat) => (
                   <div
                     key={cat}
@@ -175,5 +187,5 @@ export default function Reports() {
         </>
       )}
     </div>
-  )
+  );
 }

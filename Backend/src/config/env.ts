@@ -1,7 +1,7 @@
-import dotenv from "dotenv"
-import { z } from "zod"
+import dotenv from "dotenv";
+import { z } from "zod";
 
-dotenv.config()
+dotenv.config();
 
 const envSchema = z.object({
   PORT: z.coerce.number().default(8000),
@@ -12,13 +12,16 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
   JWT_EXPIRES_IN: z.string().default("7d"),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
-})
+});
 
-const parsed = envSchema.safeParse(process.env)
+const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error("Invalid environment variables:", parsed.error.flatten().fieldErrors)
-  process.exit(1)
+  console.error(
+    "Invalid environment variables:",
+    parsed.error.flatten().fieldErrors
+  );
+  process.exit(1);
 }
 
-export const env = parsed.data
+export const env = parsed.data;

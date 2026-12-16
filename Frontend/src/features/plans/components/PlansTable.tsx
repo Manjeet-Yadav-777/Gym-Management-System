@@ -1,14 +1,14 @@
-import { Trash2 } from "lucide-react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Button } from "@/components/ui/button"
-import { useDeletePlan, usePlans } from "../hooks/usePlans"
-import type { Plan } from "../types"
+import { Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { useDeletePlan, usePlans } from "../hooks/usePlans";
+import type { Plan } from "../types";
 
 export function PlansTable() {
-  const { data = [], isLoading } = usePlans()
-  const { trigger: deletePlan, isMutating: isDeleting } = useDeletePlan()
+  const { data = [], isLoading } = usePlans();
+  const { trigger: deletePlan, isMutating: isDeleting } = useDeletePlan();
 
   const columns: Column<Plan>[] = [
     {
@@ -42,7 +42,8 @@ export function PlansTable() {
       header: "Members",
       render: (plan) => (
         <span className="text-xs font-medium text-muted-foreground">
-          {plan.memberCount ?? 0} {(plan.memberCount ?? 0) === 1 ? "member" : "members"}
+          {plan.memberCount ?? 0}{" "}
+          {(plan.memberCount ?? 0) === 1 ? "member" : "members"}
         </span>
       ),
     },
@@ -78,7 +79,7 @@ export function PlansTable() {
         />
       ),
     },
-  ]
+  ];
 
   return (
     <DataTable
@@ -146,5 +147,5 @@ export function PlansTable() {
         </div>
       )}
     />
-  )
+  );
 }

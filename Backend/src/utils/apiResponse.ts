@@ -1,4 +1,4 @@
-import type { Response } from "express"
+import type { Response } from "express";
 
 export function sendSuccess<T>(
   res: Response,
@@ -10,5 +10,5 @@ export function sendSuccess<T>(
     success: true,
     message,
     data,
-  })
+  });
 }

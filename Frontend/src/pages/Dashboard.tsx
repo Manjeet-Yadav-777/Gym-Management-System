@@ -5,35 +5,35 @@ import {
   IndianRupee,
   Users,
   Wallet,
-} from "lucide-react"
-import { Link } from "react-router-dom"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
-import { Button } from "@/components/ui/button"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { MemberFormDialog } from "@/features/members/components/MemberFormDialog"
-import { useMembers } from "@/features/members/hooks/useMembers"
-import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
-import { useDashboardStats } from "@/features/payments/hooks/usePayments"
-import { getRenewalWhatsAppUrl } from "@/lib/whatsapp"
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { MemberFormDialog } from "@/features/members/components/MemberFormDialog";
+import { useMembers } from "@/features/members/hooks/useMembers";
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog";
+import { useDashboardStats } from "@/features/payments/hooks/usePayments";
+import { getRenewalWhatsAppUrl } from "@/lib/whatsapp";
 
 export default function Dashboard() {
-  const { data: me } = useCurrentUser()
-  const { data: stats } = useDashboardStats()
-  const { data: membersData } = useMembers({ limit: 100 })
-  const members = membersData?.items ?? []
+  const { data: me } = useCurrentUser();
+  const { data: stats } = useDashboardStats();
+  const { data: membersData } = useMembers({ limit: 100 });
+  const members = membersData?.items ?? [];
 
-  const now = new Date()
-  const in7Days = new Date(now)
-  in7Days.setDate(in7Days.getDate() + 7)
+  const now = new Date();
+  const in7Days = new Date(now);
+  in7Days.setDate(in7Days.getDate() + 7);
 
   const expiringSoon = members.filter((m) => {
-    if (!m.expiryDate || m.status !== "ACTIVE") return false
-    const exp = new Date(m.expiryDate)
-    return exp >= now && exp <= in7Days
-  })
+    if (!m.expiryDate || m.status !== "ACTIVE") return false;
+    const exp = new Date(m.expiryDate);
+    return exp >= now && exp <= in7Days;
+  });
 
   return (
     <div className="space-y-6">
@@ -191,5 +191,5 @@ export default function Dashboard() {
         </div>
       </div>
     </div>
-  )
+  );
 }

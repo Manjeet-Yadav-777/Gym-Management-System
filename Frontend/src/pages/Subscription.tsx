@@ -5,30 +5,30 @@ import {
   Printer,
   Users,
   Wallet,
-} from "lucide-react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "lucide-react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   useCurrentUser,
   useTenantSubscription,
-} from "@/features/auth/hooks/useAuth"
-import type { TenantSubscriptionResponse } from "@/features/auth/types"
-import { printInvoiceReceipt } from "@/lib/printInvoice"
+} from "@/features/auth/hooks/useAuth";
+import type { TenantSubscriptionResponse } from "@/features/auth/types";
+import { printInvoiceReceipt } from "@/lib/printInvoice";
 
-type SubPayment = TenantSubscriptionResponse["payments"][number]
+type SubPayment = TenantSubscriptionResponse["payments"][number];
 
 export default function Subscription() {
-  const { data: me } = useCurrentUser()
-  const { data, isLoading } = useTenantSubscription()
+  const { data: me } = useCurrentUser();
+  const { data, isLoading } = useTenantSubscription();
 
-  const plan = data?.plan
-  const usage = data?.usage
-  const billing = data?.billing
-  const payments = data?.payments ?? []
+  const plan = data?.plan;
+  const usage = data?.usage;
+  const billing = data?.billing;
+  const payments = data?.payments ?? [];
 
   const columns: Column<SubPayment>[] = [
     {
@@ -106,7 +106,7 @@ export default function Subscription() {
         </Button>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -280,5 +280,5 @@ export default function Subscription() {
         />
       </div>
     </div>
-  )
+  );
 }

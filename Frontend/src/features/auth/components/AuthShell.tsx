@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
-import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo"
+import type { ReactNode } from "react";
+import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -21,5 +21,5 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </p>
       </div>
     </div>
-  )
+  );
 }

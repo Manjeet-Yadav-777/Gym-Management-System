@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const renewMemberSchema = z.object({
   body: z.object({
@@ -8,7 +8,7 @@ export const renewMemberSchema = z.object({
     amountPaid: z.coerce.number().int().nonnegative().optional(),
     notes: z.string().optional(),
   }),
-})
+});
 
 export const recordPaymentSchema = z.object({
   body: z.object({
@@ -17,7 +17,7 @@ export const recordPaymentSchema = z.object({
     paymentMode: z.enum(["CASH", "UPI", "CARD"]).default("UPI"),
     notes: z.string().optional(),
   }),
-})
+});
 
-export type RenewMemberInput = z.infer<typeof renewMemberSchema>["body"]
-export type RecordPaymentInput = z.infer<typeof recordPaymentSchema>["body"]
+export type RenewMemberInput = z.infer<typeof renewMemberSchema>["body"];
+export type RecordPaymentInput = z.infer<typeof recordPaymentSchema>["body"];

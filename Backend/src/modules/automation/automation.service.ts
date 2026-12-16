@@ -1,37 +1,41 @@
-import QRCode from "qrcode"
-import { db } from "../../prisma/db.js"
-import { AppError } from "../../utils/apiError.js"
-import { decryptSecret, encryptSecret, maskSecret } from "../../utils/crypto.js"
+import QRCode from "qrcode";
+import { db } from "../../prisma/db.js";
+import { AppError } from "../../utils/apiError.js";
+import {
+  decryptSecret,
+  encryptSecret,
+  maskSecret,
+} from "../../utils/crypto.js";
 import {
   resolveInvoiceBranding,
   resolveTenantFeatures,
-} from "../../utils/featureFlags.js"
-import { generateBrandedInvoicePdfBuffer } from "../../utils/invoicePdf.js"
-import { paginate } from "../../utils/pagination.js"
+} from "../../utils/featureFlags.js";
+import { generateBrandedInvoicePdfBuffer } from "../../utils/invoicePdf.js";
+import { paginate } from "../../utils/pagination.js";
 import {
   RULE_TYPES,
   type RuleType,
   type SendTestMessageInput,
   type UpdateConfigInput,
   type UpsertTemplateInput,
-} from "./automation.schema.js"
+} from "./automation.schema.js";
 import {
   sendMetaWhatsappDocument,
   sendMetaWhatsappImage,
   sendMetaWhatsappMessage,
-} from "./providers/metaCloud.provider.js"
+} from "./providers/metaCloud.provider.js";
 
 export type AutomationRulesConfig = {
-  [key: string]: boolean | number
-  welcome: boolean
-  paymentReceipt: boolean
-  memberCard: boolean
-  expiryReminder: boolean
-  expiryDaysBefore: number
-  feeReminder: boolean
-  feeReminderCooldownDays: number
-  leadFollowup: boolean
-}
+  [key: string]: boolean | number;
+  welcome: boolean;
+  paymentReceipt: boolean;
+  memberCard: boolean;
+  expiryReminder: boolean;
+  expiryDaysBefore: number;
+  feeReminder: boolean;
+  feeReminderCooldownDays: number;
+  leadFollowup: boolean;
+};
 
 export const DEFAULT_RULES: AutomationRulesConfig = {
   welcome: true,
@@ -42,7 +46,7 @@ export const DEFAULT_RULES: AutomationRulesConfig = {
   feeReminder: true,
   feeReminderCooldownDays: 7,
   leadFollowup: true,
-}
+};
 
 export const DEFAULT_TEMPLATES: Record<
   RuleType,
@@ -84,13 +88,13 @@ export const DEFAULT_TEMPLATES: Record<
     bodyText:
       "{{gym_name}} Digital Member Pass — {{member_name}} | ID: {{member_id}} | Status: {{status}} | Valid Till: {{expiry_date}} | Powered by DumbleBee",
   },
-}
+};
 
 function resolveRules(raw: unknown): AutomationRulesConfig {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return { ...DEFAULT_RULES }
+    return { ...DEFAULT_RULES };
   }
-  const o = raw as Record<string, unknown>
+  const o = raw as Record<string, unknown>;
   return {
     welcome: typeof o.welcome === "boolean" ? o.welcome : DEFAULT_RULES.welcome,
     paymentReceipt:
@@ -122,7 +126,7 @@ function resolveRules(raw: unknown): AutomationRulesConfig {
       typeof o.leadFollowup === "boolean"
         ? o.leadFollowup
         : DEFAULT_RULES.leadFollowup,
-  }
+  };
 }
 
 function renderTemplate(
@@ -130,18 +134,18 @@ function renderTemplate(
   vars: Record<string, string | number | undefined | null>
 ): string {
   return bodyText.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
-    const val = vars[key]
-    return val !== undefined && val !== null ? String(val) : ""
-  })
+    const val = vars[key];
+    return val !== undefined && val !== null ? String(val) : "";
+  });
 }
 
 function formatDate(d: Date | string | null | undefined): string {
-  if (!d) return "—"
+  if (!d) return "—";
   return new Date(d).toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  })
+  });
 }
 
 export async function getAutomationState(tenantId: string) {
@@ -150,17 +154,17 @@ export async function getAutomationState(tenantId: string) {
     db.orm.public.WhatsappConfig.where({ tenantId }).first(),
     db.orm.public.WhatsappTemplate.where({ tenantId }).all(),
     db.orm.public.AutomationLog.where({ tenantId }).all(),
-  ])
+  ]);
 
-  const features = resolveTenantFeatures(tenant?.features)
-  const templateMap = new Map(customTemplates.map((t) => [t.ruleType, t]))
+  const features = resolveTenantFeatures(tenant?.features);
+  const templateMap = new Map(customTemplates.map((t) => [t.ruleType, t]));
   const templates = RULE_TYPES.filter((ruleType) => {
-    if (ruleType === "MEMBER_CARD") return features.idCards
-    if (ruleType === "LEAD_FOLLOWUP") return features.leadsCrm
-    return true
+    if (ruleType === "MEMBER_CARD") return features.idCards;
+    if (ruleType === "LEAD_FOLLOWUP") return features.leadsCrm;
+    return true;
   }).map((ruleType) => {
-    const custom = templateMap.get(ruleType)
-    const fallback = DEFAULT_TEMPLATES[ruleType]
+    const custom = templateMap.get(ruleType);
+    const fallback = DEFAULT_TEMPLATES[ruleType];
     return {
       ruleType,
       metaTemplateName: custom?.metaTemplateName ?? fallback.metaTemplateName,
@@ -168,8 +172,8 @@ export async function getAutomationState(tenantId: string) {
       bodyText: custom?.bodyText ?? fallback.bodyText,
       isActive: custom?.isActive ?? true,
       isCustom: Boolean(custom),
-    }
-  })
+    };
+  });
 
   return {
     config: {
@@ -187,7 +191,7 @@ export async function getAutomationState(tenantId: string) {
         (a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime()
       )
       .slice(0, 20),
-  }
+  };
 }
 
 export async function updateWhatsappConfig(
@@ -196,26 +200,29 @@ export async function updateWhatsappConfig(
 ) {
   const existing = await db.orm.public.WhatsappConfig.where({
     tenantId,
-  }).first()
+  }).first();
 
   const nextRules = input.rules
     ? { ...resolveRules(existing?.rules), ...input.rules }
-    : resolveRules(existing?.rules)
+    : resolveRules(existing?.rules);
 
   const encryptedAccessToken = input.accessToken?.trim()
     ? encryptSecret(input.accessToken.trim())
-    : existing?.encryptedAccessToken ?? null
+    : (existing?.encryptedAccessToken ?? null);
 
   const effectivePhoneNumberId =
     input.phoneNumberId !== undefined
       ? input.phoneNumberId.trim() || null
-      : existing?.phoneNumberId ?? null
+      : (existing?.phoneNumberId ?? null);
 
-  if (input.isEnabled === true && (!effectivePhoneNumberId || !encryptedAccessToken)) {
+  if (
+    input.isEnabled === true &&
+    (!effectivePhoneNumberId || !encryptedAccessToken)
+  ) {
     throw new AppError(
       "Please configure Meta Phone Number ID and Access Token before enabling automation",
       400
-    )
+    );
   }
 
   if (!existing) {
@@ -226,7 +233,7 @@ export async function updateWhatsappConfig(
       wabaId: input.wabaId?.trim() || null,
       encryptedAccessToken,
       rules: nextRules,
-    })
+    });
   } else {
     await db.orm.public.WhatsappConfig.where({ tenantId }).update({
       ...(input.isEnabled !== undefined ? { isEnabled: input.isEnabled } : {}),
@@ -238,10 +245,10 @@ export async function updateWhatsappConfig(
         : {}),
       ...(input.accessToken?.trim() ? { encryptedAccessToken } : {}),
       rules: nextRules,
-    })
+    });
   }
 
-  return getAutomationState(tenantId)
+  return getAutomationState(tenantId);
 }
 
 export async function upsertWhatsappTemplate(
@@ -249,25 +256,25 @@ export async function upsertWhatsappTemplate(
   ruleType: RuleType,
   input: UpsertTemplateInput
 ) {
-  const normalizedName = input.metaTemplateName.trim().toLowerCase()
+  const normalizedName = input.metaTemplateName.trim().toLowerCase();
   const tenantTemplates = await db.orm.public.WhatsappTemplate.where({
     tenantId,
-  }).all()
+  }).all();
 
   const duplicate = tenantTemplates.find(
     (t) =>
       t.ruleType !== ruleType &&
       t.metaTemplateName?.toLowerCase() === normalizedName
-  )
+  );
 
   if (duplicate) {
     throw new AppError(
       `Meta template name "${normalizedName}" is already used by ${duplicate.ruleType}. Please use a unique template name.`,
       409
-    )
+    );
   }
 
-  const existing = tenantTemplates.find((t) => t.ruleType === ruleType)
+  const existing = tenantTemplates.find((t) => t.ruleType === ruleType);
 
   if (!existing) {
     return db.orm.public.WhatsappTemplate.create({
@@ -277,7 +284,7 @@ export async function upsertWhatsappTemplate(
       languageCode: input.languageCode || "en",
       bodyText: input.bodyText.trim(),
       isActive: input.isActive ?? true,
-    })
+    });
   }
 
   return db.orm.public.WhatsappTemplate.where({
@@ -288,16 +295,16 @@ export async function upsertWhatsappTemplate(
     languageCode: input.languageCode || existing.languageCode,
     bodyText: input.bodyText.trim(),
     ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
-  })
+  });
 }
 
 async function resolveAndSendForTenant(params: {
-  tenantId: string
-  ruleType: RuleType
-  memberId?: string | null
-  phone: string
-  vars: Record<string, string | number | undefined | null>
-  skipEnabledCheck?: boolean
+  tenantId: string;
+  ruleType: RuleType;
+  memberId?: string | null;
+  phone: string;
+  vars: Record<string, string | number | undefined | null>;
+  skipEnabledCheck?: boolean;
 }) {
   const [config, customTemplate] = await Promise.all([
     db.orm.public.WhatsappConfig.where({ tenantId: params.tenantId }).first(),
@@ -305,28 +312,28 @@ async function resolveAndSendForTenant(params: {
       tenantId: params.tenantId,
       ruleType: params.ruleType,
     }).first(),
-  ])
+  ]);
 
   if (!config?.phoneNumberId || !config.encryptedAccessToken) {
     return {
       ok: false,
       error: "WhatsApp Phone Number ID or Access Token is not configured",
-    }
+    };
   }
 
   if (!params.skipEnabledCheck && !config.isEnabled) {
-    return { ok: false, error: "Automation is turned off" }
+    return { ok: false, error: "Automation is turned off" };
   }
 
-  let accessToken: string
+  let accessToken: string;
   try {
-    accessToken = decryptSecret(config.encryptedAccessToken)
+    accessToken = decryptSecret(config.encryptedAccessToken);
   } catch {
-    return { ok: false, error: "Failed to decrypt WhatsApp access token" }
+    return { ok: false, error: "Failed to decrypt WhatsApp access token" };
   }
 
-  const template = customTemplate ?? DEFAULT_TEMPLATES[params.ruleType]
-  const bodyText = renderTemplate(template.bodyText, params.vars)
+  const template = customTemplate ?? DEFAULT_TEMPLATES[params.ruleType];
+  const bodyText = renderTemplate(template.bodyText, params.vars);
 
   const result = await sendMetaWhatsappMessage({
     phoneNumberId: config.phoneNumberId,
@@ -335,7 +342,7 @@ async function resolveAndSendForTenant(params: {
     bodyText,
     metaTemplateName: template.metaTemplateName,
     languageCode: template.languageCode,
-  })
+  });
 
   await db.orm.public.AutomationLog.create({
     tenantId: params.tenantId,
@@ -346,21 +353,21 @@ async function resolveAndSendForTenant(params: {
     status: result.ok ? "SENT" : "FAILED",
     providerMessageId: result.messageId ?? null,
     errorMessage: result.error ?? null,
-  })
+  });
 
-  return result
+  return result;
 }
 
 export async function sendTestWhatsapp(
   tenantId: string,
   input: SendTestMessageInput
 ) {
-  const tenant = await db.orm.public.Tenant.where({ id: tenantId }).first()
+  const tenant = await db.orm.public.Tenant.where({ id: tenantId }).first();
   if (!tenant) {
-    throw new AppError("Gym workspace not found", 404)
+    throw new AppError("Gym workspace not found", 404);
   }
 
-  const ruleType: RuleType = input.ruleType ?? "FEE_REMINDER"
+  const ruleType: RuleType = input.ruleType ?? "FEE_REMINDER";
   const result = await resolveAndSendForTenant({
     tenantId,
     ruleType,
@@ -375,66 +382,66 @@ export async function sendTestWhatsapp(
       expiry_date: formatDate(new Date(Date.now() + 3 * 86400000)),
       invoice_no: "INV-TEST01",
     },
-  })
+  });
 
   if (!result.ok) {
-    throw new AppError(result.error || "Failed to send test message", 400)
+    throw new AppError(result.error || "Failed to send test message", 400);
   }
 
   await db.orm.public.WhatsappConfig.where({ tenantId }).update({
     lastTestedAt: new Date(),
-  })
+  });
 
-  return { sent: true, messageId: result.messageId }
+  return { sent: true, messageId: result.messageId };
 }
 
 export async function triggerMemberEventAutomation(params: {
-  tenantId: string
-  ruleType: "WELCOME" | "PAYMENT_RECEIPT"
+  tenantId: string;
+  ruleType: "WELCOME" | "PAYMENT_RECEIPT";
   member: {
-    id: string
-    fullName: string
-    phone: string
-    planId: string | null
-    qrCode?: string | null
-    status?: string
-    totalFeeInr: number
-    paidAmountInr: number
-    expiryDate: Date | string | null
-  }
-  amountPaid?: number
-  invoiceNo?: string
-  planName?: string | null
-  paymentMode?: string
-  paymentNotes?: string | null
+    id: string;
+    fullName: string;
+    phone: string;
+    planId: string | null;
+    qrCode?: string | null;
+    status?: string;
+    totalFeeInr: number;
+    paidAmountInr: number;
+    expiryDate: Date | string | null;
+  };
+  amountPaid?: number;
+  invoiceNo?: string;
+  planName?: string | null;
+  paymentMode?: string;
+  paymentNotes?: string | null;
 }) {
   try {
     const [tenant, config] = await Promise.all([
       db.orm.public.Tenant.where({ id: params.tenantId }).first(),
       db.orm.public.WhatsappConfig.where({ tenantId: params.tenantId }).first(),
-    ])
+    ]);
 
-    if (!tenant || !tenant.isActive || !config?.isEnabled) return
-    const features = resolveTenantFeatures(tenant.features)
-    if (!features.whatsappReminders) return
+    if (!tenant || !tenant.isActive || !config?.isEnabled) return;
+    const features = resolveTenantFeatures(tenant.features);
+    if (!features.whatsappReminders) return;
 
-    const rules = resolveRules(config.rules)
-    if (params.ruleType === "WELCOME" && !rules.welcome) return
-    if (params.ruleType === "PAYMENT_RECEIPT" && !rules.paymentReceipt) return
+    const rules = resolveRules(config.rules);
+    if (params.ruleType === "WELCOME" && !rules.welcome) return;
+    if (params.ruleType === "PAYMENT_RECEIPT" && !rules.paymentReceipt) return;
 
-    let resolvedPlanName = params.planName ?? "Membership"
+    let resolvedPlanName = params.planName ?? "Membership";
     if (!params.planName && params.member.planId) {
       const plan = await db.orm.public.Plan.where({
         id: params.member.planId,
         tenantId: params.tenantId,
-      }).first()
-      if (plan) resolvedPlanName = plan.name
+      }).first();
+      if (plan) resolvedPlanName = plan.name;
     }
 
     const due = Math.max(
       0,
       params.member.totalFeeInr - params.member.paidAmountInr
-    )
+    );
 
     await resolveAndSendForTenant({
       tenantId: params.tenantId,
@@ -450,7 +457,7 @@ export async function triggerMemberEventAutomation(params: {
         expiry_date: formatDate(params.member.expiryDate),
         invoice_no: params.invoiceNo ?? "",
       },
-    })
+    });
 
     if (
       params.ruleType === "PAYMENT_RECEIPT" &&
@@ -458,9 +465,10 @@ export async function triggerMemberEventAutomation(params: {
       config.encryptedAccessToken
     ) {
       try {
-        const accessToken = decryptSecret(config.encryptedAccessToken)
-        const branding = resolveInvoiceBranding(tenant.features)
-        const invoiceNo = params.invoiceNo || `INV-${Date.now().toString().slice(-6)}`
+        const accessToken = decryptSecret(config.encryptedAccessToken);
+        const branding = resolveInvoiceBranding(tenant.features);
+        const invoiceNo =
+          params.invoiceNo || `INV-${Date.now().toString().slice(-6)}`;
         const pdfBuffer = await generateBrandedInvoicePdfBuffer({
           gymName: tenant.name,
           gymPhone: tenant.phone,
@@ -476,7 +484,7 @@ export async function triggerMemberEventAutomation(params: {
           totalPaidInr: params.member.paidAmountInr,
           balanceDue: due,
           branding,
-        })
+        });
 
         const pdfResult = await sendMetaWhatsappDocument({
           phoneNumberId: config.phoneNumberId,
@@ -485,7 +493,7 @@ export async function triggerMemberEventAutomation(params: {
           pdfBuffer,
           caption: `${branding.heading} — ${invoiceNo} (${tenant.name})`,
           filename: `${invoiceNo}.pdf`,
-        })
+        });
 
         await db.orm.public.AutomationLog.create({
           tenantId: params.tenantId,
@@ -496,9 +504,9 @@ export async function triggerMemberEventAutomation(params: {
           status: pdfResult.ok ? "SENT" : "FAILED",
           providerMessageId: pdfResult.messageId ?? null,
           errorMessage: pdfResult.error ?? null,
-        })
+        });
       } catch (err) {
-        console.error("Failed to send branded PDF invoice via WhatsApp:", err)
+        console.error("Failed to send branded PDF invoice via WhatsApp:", err);
       }
     }
 
@@ -511,17 +519,17 @@ export async function triggerMemberEventAutomation(params: {
       config.encryptedAccessToken
     ) {
       try {
-        const accessToken = decryptSecret(config.encryptedAccessToken)
+        const accessToken = decryptSecret(config.encryptedAccessToken);
         const qrBuffer = await QRCode.toBuffer(params.member.qrCode, {
           width: 420,
           margin: 2,
           color: { dark: "#071012", light: "#ffffff" },
-        })
+        });
         const cardTemplate =
           (await db.orm.public.WhatsappTemplate.where({
             tenantId: params.tenantId,
             ruleType: "MEMBER_CARD",
-          }).first()) ?? DEFAULT_TEMPLATES.MEMBER_CARD
+          }).first()) ?? DEFAULT_TEMPLATES.MEMBER_CARD;
 
         const caption = renderTemplate(cardTemplate.bodyText, {
           member_name: params.member.fullName,
@@ -530,7 +538,7 @@ export async function triggerMemberEventAutomation(params: {
           member_id: params.member.qrCode,
           status: params.member.status ?? "ACTIVE",
           expiry_date: formatDate(params.member.expiryDate),
-        })
+        });
 
         const cardResult = await sendMetaWhatsappImage({
           phoneNumberId: config.phoneNumberId,
@@ -541,7 +549,7 @@ export async function triggerMemberEventAutomation(params: {
           filename: `${params.member.qrCode}.png`,
           metaTemplateName: cardTemplate.metaTemplateName,
           languageCode: cardTemplate.languageCode,
-        })
+        });
 
         await db.orm.public.AutomationLog.create({
           tenantId: params.tenantId,
@@ -552,13 +560,13 @@ export async function triggerMemberEventAutomation(params: {
           status: cardResult.ok ? "SENT" : "FAILED",
           providerMessageId: cardResult.messageId ?? null,
           errorMessage: cardResult.error ?? null,
-        })
+        });
       } catch (cardErr) {
-        console.error("Failed to send member card on WhatsApp:", cardErr)
+        console.error("Failed to send member card on WhatsApp:", cardErr);
       }
     }
   } catch (err) {
-    console.error("Automation event error:", err)
+    console.error("Automation event error:", err);
   }
 }
 
@@ -569,57 +577,59 @@ export async function runDueRemindersForTenant(tenantId: string) {
     db.orm.public.Member.where({ tenantId }).all(),
     db.orm.public.Plan.where({ tenantId }).all(),
     db.orm.public.AutomationLog.where({ tenantId }).all(),
-  ])
+  ]);
 
   if (!tenant || !tenant.isActive) {
-    return { sent: 0, failed: 0, skipped: 0 }
+    return { sent: 0, failed: 0, skipped: 0 };
   }
 
-  if (!config?.isEnabled || !config.phoneNumberId || !config.encryptedAccessToken) {
+  if (
+    !config?.isEnabled ||
+    !config.phoneNumberId ||
+    !config.encryptedAccessToken
+  ) {
     throw new AppError(
       "Enable WhatsApp Automation and configure credentials first",
       400
-    )
+    );
   }
 
-  const rules = resolveRules(config.rules)
-  const planMap = new Map(plans.map((p) => [p.id, p]))
-  const now = new Date()
+  const rules = resolveRules(config.rules);
+  const planMap = new Map(plans.map((p) => [p.id, p]));
+  const now = new Date();
   const expiryCutoff = new Date(
     now.getTime() + rules.expiryDaysBefore * 86400000
-  )
+  );
   const cooldownCutoff = new Date(
     now.getTime() - rules.feeReminderCooldownDays * 86400000
-  )
-  const expiryCooldown = new Date(now.getTime() - 24 * 3600 * 1000)
+  );
+  const expiryCooldown = new Date(now.getTime() - 24 * 3600 * 1000);
 
-  const wasSentRecently = (
-    memberId: string,
-    ruleType: RuleType,
-    since: Date
-  ) =>
+  const wasSentRecently = (memberId: string, ruleType: RuleType, since: Date) =>
     logs.some(
       (l) =>
         l.memberId === memberId &&
         l.ruleType === ruleType &&
         l.status === "SENT" &&
         new Date(l.sentAt) >= since
-    )
+    );
 
-  let sent = 0
-  let failed = 0
-  let skipped = 0
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
 
   for (const m of members) {
-    if (m.status !== "ACTIVE") continue
-    const planName = m.planId ? (planMap.get(m.planId)?.name ?? "Membership") : "Membership"
-    const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+    if (m.status !== "ACTIVE") continue;
+    const planName = m.planId
+      ? (planMap.get(m.planId)?.name ?? "Membership")
+      : "Membership";
+    const due = Math.max(0, m.totalFeeInr - m.paidAmountInr);
 
     if (rules.expiryReminder && m.expiryDate) {
-      const exp = new Date(m.expiryDate)
+      const exp = new Date(m.expiryDate);
       if (exp >= now && exp <= expiryCutoff) {
         if (wasSentRecently(m.id, "EXPIRY_REMINDER", expiryCooldown)) {
-          skipped++
+          skipped++;
         } else {
           const res = await resolveAndSendForTenant({
             tenantId,
@@ -633,18 +643,18 @@ export async function runDueRemindersForTenant(tenantId: string) {
               amount_due: due.toLocaleString("en-IN"),
               expiry_date: formatDate(m.expiryDate),
             },
-          })
-          if (res.ok) sent++
-          else failed++
+          });
+          if (res.ok) sent++;
+          else failed++;
         }
       }
     }
 
     if (rules.feeReminder && due > 0) {
-      const isDue = !m.nextDueDate || new Date(m.nextDueDate) <= now
+      const isDue = !m.nextDueDate || new Date(m.nextDueDate) <= now;
       if (isDue) {
         if (wasSentRecently(m.id, "FEE_REMINDER", cooldownCutoff)) {
-          skipped++
+          skipped++;
         } else {
           const res = await resolveAndSendForTenant({
             tenantId,
@@ -658,26 +668,26 @@ export async function runDueRemindersForTenant(tenantId: string) {
               amount_due: due.toLocaleString("en-IN"),
               expiry_date: formatDate(m.expiryDate),
             },
-          })
-          if (res.ok) sent++
-          else failed++
+          });
+          if (res.ok) sent++;
+          else failed++;
         }
       }
     }
   }
 
-  const features = resolveTenantFeatures(tenant.features)
+  const features = resolveTenantFeatures(tenant.features);
   if (features.leadsCrm && rules.leadFollowup) {
-    const leads = await db.orm.public.Lead.where({ tenantId }).all()
+    const leads = await db.orm.public.Lead.where({ tenantId }).all();
     for (const lead of leads) {
       if (
         lead.status === "CONVERTED" ||
         lead.status === "LOST" ||
         !lead.followUpDate
       ) {
-        continue
+        continue;
       }
-      if (new Date(lead.followUpDate) > now) continue
+      if (new Date(lead.followUpDate) > now) continue;
 
       const sentRecently = logs.some(
         (l) =>
@@ -685,10 +695,10 @@ export async function runDueRemindersForTenant(tenantId: string) {
           l.ruleType === "LEAD_FOLLOWUP" &&
           l.status === "SENT" &&
           new Date(l.sentAt) >= expiryCooldown
-      )
+      );
       if (sentRecently) {
-        skipped++
-        continue
+        skipped++;
+        continue;
       }
 
       const res = await resolveAndSendForTenant({
@@ -700,39 +710,37 @@ export async function runDueRemindersForTenant(tenantId: string) {
           gym_name: tenant.name,
           plan_name: lead.interestedPlan || "Gym Membership",
         },
-      })
-      if (res.ok) sent++
-      else failed++
+      });
+      if (res.ok) sent++;
+      else failed++;
     }
   }
 
-  return { sent, failed, skipped }
+  return { sent, failed, skipped };
 }
 
 export async function runScheduledRemindersForAllTenants() {
   const [tenants, configs] = await Promise.all([
     db.orm.public.Tenant.all(),
     db.orm.public.WhatsappConfig.all(),
-  ])
+  ]);
 
   const enabledTenantIds = new Set(
     configs
-      .filter(
-        (c) => c.isEnabled && c.phoneNumberId && c.encryptedAccessToken
-      )
+      .filter((c) => c.isEnabled && c.phoneNumberId && c.encryptedAccessToken)
       .map((c) => c.tenantId)
-  )
+  );
 
   for (const t of tenants) {
-    if (!t.isActive || t.slug === "gymms-platform") continue
-    if (!enabledTenantIds.has(t.id)) continue
-    const features = resolveTenantFeatures(t.features)
-    if (!features.whatsappReminders) continue
+    if (!t.isActive || t.slug === "gymms-platform") continue;
+    if (!enabledTenantIds.has(t.id)) continue;
+    const features = resolveTenantFeatures(t.features);
+    if (!features.whatsappReminders) continue;
 
     try {
-      await runDueRemindersForTenant(t.id)
+      await runDueRemindersForTenant(t.id);
     } catch (err) {
-      console.error(`Scheduled WA reminders failed for tenant ${t.id}:`, err)
+      console.error(`Scheduled WA reminders failed for tenant ${t.id}:`, err);
     }
   }
 }
@@ -742,9 +750,9 @@ export async function listAutomationLogs(
   page = 1,
   limit = 10
 ) {
-  const logs = await db.orm.public.AutomationLog.where({ tenantId }).all()
+  const logs = await db.orm.public.AutomationLog.where({ tenantId }).all();
   const sorted = logs.sort(
     (a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime()
-  )
-  return paginate(sorted, page, limit)
+  );
+  return paginate(sorted, page, limit);
 }

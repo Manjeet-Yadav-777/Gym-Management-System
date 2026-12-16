@@ -1,47 +1,47 @@
-import type { InvoiceBranding } from "@/features/auth/types"
-import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
-import { escapeHtml } from "./htmlEscape"
+import type { InvoiceBranding } from "@/features/auth/types";
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors";
+import { escapeHtml } from "./htmlEscape";
 
 export function printSalarySlip(params: {
-  gymName: string
-  slipNo: string
-  paidDate: string
-  salaryMonth: string
-  staffTitle: string
-  mode: string
-  amountInr: number
-  notes: string | null
-  branding?: InvoiceBranding
+  gymName: string;
+  slipNo: string;
+  paidDate: string;
+  salaryMonth: string;
+  staffTitle: string;
+  mode: string;
+  amountInr: number;
+  notes: string | null;
+  branding?: InvoiceBranding;
 }) {
-  const iframe = document.createElement("iframe")
-  iframe.style.position = "fixed"
-  iframe.style.right = "0"
-  iframe.style.bottom = "0"
-  iframe.style.width = "0"
-  iframe.style.height = "0"
-  iframe.style.border = "0"
-  document.body.appendChild(iframe)
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
-  const doc = iframe.contentWindow?.document
-  if (!doc) return
+  const doc = iframe.contentWindow?.document;
+  if (!doc) return;
 
-  const accentHex = getAccentHex(params.branding?.accentColor)
-  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl)
-  const address = escapeHtml(params.branding?.address || "")
+  const accentHex = getAccentHex(params.branding?.accentColor);
+  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl);
+  const address = escapeHtml(params.branding?.address || "");
   const signatory = escapeHtml(
     params.branding?.signatory || "Authorized Signatory"
-  )
-  const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`
+  );
+  const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`;
 
-  const gym = escapeHtml(params.gymName)
-  const slip = escapeHtml(params.slipNo)
-  const date = escapeHtml(params.paidDate)
-  const month = escapeHtml(params.salaryMonth)
-  const title = escapeHtml(params.staffTitle)
-  const mode = escapeHtml(params.mode)
-  const notes = escapeHtml(params.notes)
+  const gym = escapeHtml(params.gymName);
+  const slip = escapeHtml(params.slipNo);
+  const date = escapeHtml(params.paidDate);
+  const month = escapeHtml(params.salaryMonth);
+  const title = escapeHtml(params.staffTitle);
+  const mode = escapeHtml(params.mode);
+  const notes = escapeHtml(params.notes);
 
-  doc.open()
+  doc.open();
   doc.write(`<!doctype html>
 <html>
 <head>
@@ -141,12 +141,12 @@ export function printSalarySlip(params: {
     </div>
   </div>
 </body>
-</html>`)
-  doc.close()
+</html>`);
+  doc.close();
 
   iframe.onload = () => {
-    iframe.contentWindow?.focus()
-    iframe.contentWindow?.print()
-    setTimeout(() => document.body.removeChild(iframe), 1000)
-  }
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
 }

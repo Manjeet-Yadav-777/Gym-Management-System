@@ -36,26 +36,26 @@ export const postChangePassword = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await changePassword(req.user!.userId, req.body);
     return sendSuccess(res, result, "Password updated successfully");
-  },
+  }
 );
 
 export const postForgotPassword = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await forgotPassword(req.body);
     return sendSuccess(res, result);
-  },
+  }
 );
 
 export const postResetPassword = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await resetPassword(req.body);
     return sendSuccess(res, result, "Password reset successfully");
-  },
+  }
 );
 
 export const getSubscription = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await getTenantSubscription(req.tenantId!);
     return sendSuccess(res, result);
-  },
+  }
 );

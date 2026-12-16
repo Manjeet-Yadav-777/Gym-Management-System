@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from "react"
-import { AlertTriangle, Trash2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { getApiErrorMessage } from "@/lib/apiClient"
+import { useState, type ReactElement } from "react";
+import { AlertTriangle, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/apiClient";
 import {
   Dialog,
   DialogContent,
@@ -10,20 +10,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 type ConfirmDialogProps = {
-  trigger?: ReactElement
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  title: string
-  description: string
-  confirmLabel?: string
-  cancelLabel?: string
-  variant?: "danger" | "warning" | "default"
-  isLoading?: boolean
-  onConfirm: () => Promise<unknown> | void
-}
+  trigger?: ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  variant?: "danger" | "warning" | "default";
+  isLoading?: boolean;
+  onConfirm: () => Promise<unknown> | void;
+};
 
 export function ConfirmDialog({
   trigger,
@@ -37,32 +37,32 @@ export function ConfirmDialog({
   isLoading = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  const [internalOpen, setInternalOpen] = useState(false)
-  const open = controlledOpen ?? internalOpen
-  const setOpen = controlledOnOpenChange ?? setInternalOpen
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleOpenChange = (next: boolean) => {
-    if (!next) setErrorMsg(null)
-    setOpen(next)
-  }
+    if (!next) setErrorMsg(null);
+    setOpen(next);
+  };
 
   const handleConfirm = async () => {
-    setErrorMsg(null)
+    setErrorMsg(null);
     try {
-      await onConfirm()
-      setOpen(false)
+      await onConfirm();
+      setOpen(false);
     } catch (err) {
-      setErrorMsg(getApiErrorMessage(err))
+      setErrorMsg(getApiErrorMessage(err));
     }
-  }
+  };
 
   const iconBg =
     variant === "danger"
       ? "bg-rose-500/10 text-rose-500"
       : variant === "warning"
         ? "bg-amber-500/10 text-amber-500"
-        : "bg-primary/10 text-primary"
+        : "bg-primary/10 text-primary";
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -117,5 +117,5 @@ export function ConfirmDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

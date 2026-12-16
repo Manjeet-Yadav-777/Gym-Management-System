@@ -5,34 +5,34 @@ import {
   Database,
   Gauge,
   RefreshCw,
-} from "lucide-react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { useAdminHealth } from "@/features/admin/hooks/useAdmin"
-import type { AdminSystemHealthResponse } from "@/features/admin/types"
+} from "lucide-react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useAdminHealth } from "@/features/admin/hooks/useAdmin";
+import type { AdminSystemHealthResponse } from "@/features/admin/types";
 
-type EndpointRow = AdminSystemHealthResponse["api"]["endpointStats"][number]
-type ErrorRow = AdminSystemHealthResponse["api"]["recentErrors"][number]
+type EndpointRow = AdminSystemHealthResponse["api"]["endpointStats"][number];
+type ErrorRow = AdminSystemHealthResponse["api"]["recentErrors"][number];
 
 function formatUptime(seconds: number): string {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
-  if (h > 0) return `${h}h ${m}m`
-  if (m > 0) return `${m}m ${s}s`
-  return `${s}s`
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s}s`;
+  return `${s}s`;
 }
 
 export default function AdminHealth() {
-  const { data, isLoading, isValidating, mutate } = useAdminHealth()
+  const { data, isLoading, isValidating, mutate } = useAdminHealth();
 
-  const db = data?.database
-  const server = data?.server
-  const api = data?.api
-  const product = data?.product
+  const db = data?.database;
+  const server = data?.server;
+  const api = data?.api;
+  const product = data?.product;
 
   const endpointColumns: Column<EndpointRow>[] = [
     {
@@ -89,7 +89,7 @@ export default function AdminHealth() {
         <span className="text-xs text-muted-foreground">{e.maxMs} ms</span>
       ),
     },
-  ]
+  ];
 
   const errorColumns: Column<ErrorRow>[] = [
     {
@@ -141,7 +141,7 @@ export default function AdminHealth() {
         </span>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -222,7 +222,8 @@ export default function AdminHealth() {
                 Database Storage & Tables
               </h2>
               <p className="text-xs text-muted-foreground">
-                Live PostgreSQL size breakdown ({db?.connected ? "Connected" : "Disconnected"}).
+                Live PostgreSQL size breakdown (
+                {db?.connected ? "Connected" : "Disconnected"}).
               </p>
             </div>
             <span className="text-xs font-semibold">
@@ -276,29 +277,44 @@ export default function AdminHealth() {
 
           <div className="divide-y divide-border/50 text-xs">
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-muted-foreground">Gyms (Active / Suspended)</span>
+              <span className="text-muted-foreground">
+                Gyms (Active / Suspended)
+              </span>
               <span className="font-medium">
-                {product?.activeGyms ?? 0} active · {product?.suspendedGyms ?? 0} suspended
+                {product?.activeGyms ?? 0} active ·{" "}
+                {product?.suspendedGyms ?? 0} suspended
               </span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-muted-foreground">Paid SaaS Conversion</span>
+              <span className="text-muted-foreground">
+                Paid SaaS Conversion
+              </span>
               <span className="font-semibold text-emerald-500">
-                {product?.conversionRatePct ?? 0}% ({product?.paidGyms ?? 0}/{product?.totalGyms ?? 0})
+                {product?.conversionRatePct ?? 0}% ({product?.paidGyms ?? 0}/
+                {product?.totalGyms ?? 0})
               </span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-muted-foreground">Total Platform Members</span>
+              <span className="text-muted-foreground">
+                Total Platform Members
+              </span>
               <span className="font-medium">{product?.totalMembers ?? 0}</span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-muted-foreground">Member Payments Logged</span>
-              <span className="font-medium">{product?.totalMemberPayments ?? 0}</span>
+              <span className="text-muted-foreground">
+                Member Payments Logged
+              </span>
+              <span className="font-medium">
+                {product?.totalMemberPayments ?? 0}
+              </span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-muted-foreground">SaaS Payments & Expenses</span>
+              <span className="text-muted-foreground">
+                SaaS Payments & Expenses
+              </span>
               <span className="font-medium">
-                {product?.totalSaasPayments ?? 0} SaaS · {product?.totalExpenses ?? 0} expenses
+                {product?.totalSaasPayments ?? 0} SaaS ·{" "}
+                {product?.totalExpenses ?? 0} expenses
               </span>
             </div>
           </div>
@@ -333,5 +349,5 @@ export default function AdminHealth() {
         />
       </div>
     </div>
-  )
+  );
 }

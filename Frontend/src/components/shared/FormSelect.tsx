@@ -1,18 +1,18 @@
-import { Field } from "react-final-form"
-import { Label } from "@/components/ui/label"
+import { Field } from "react-final-form";
+import { Label } from "@/components/ui/label";
 
 export type SelectOption = {
-  value: string
-  label: string
-}
+  value: string;
+  label: string;
+};
 
 type FormSelectProps = {
-  name: string
-  label: string
-  options: SelectOption[]
-  placeholder?: string
-  validate?: (value: string | undefined) => string | undefined
-}
+  name: string;
+  label: string;
+  options: SelectOption[];
+  placeholder?: string;
+  validate?: (value: string | undefined) => string | undefined;
+};
 
 export function FormSelect({
   name,
@@ -44,5 +44,5 @@ export function FormSelect({
         </div>
       )}
     </Field>
-  )
+  );
 }

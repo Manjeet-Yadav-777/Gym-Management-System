@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const createExpenseSchema = z.object({
   body: z.object({
@@ -11,6 +11,6 @@ export const createExpenseSchema = z.object({
     staffUserId: z.string().optional(),
     notes: z.string().optional(),
   }),
-})
+});
 
-export type CreateExpenseInput = z.infer<typeof createExpenseSchema>["body"]
+export type CreateExpenseInput = z.infer<typeof createExpenseSchema>["body"];

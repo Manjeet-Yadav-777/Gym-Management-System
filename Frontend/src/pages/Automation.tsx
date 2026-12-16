@@ -71,7 +71,7 @@ const VARIABLES = [
   "{{invoice_no}}",
   "{{member_id}}",
   "{{status}}",
-]
+];
 
 const META_LANGUAGES = [
   { code: "en", label: "English (en)" },
@@ -140,7 +140,7 @@ export default function Automation() {
   const { data: overview, isLoading } = useAutomationOverview();
   const { data: logsData, isLoading: logsLoading } = useAutomationLogs(
     logsPage,
-    10,
+    10
   );
 
   const {
@@ -268,7 +268,7 @@ export default function Automation() {
     setRunSummary(null);
     const res = await runReminders();
     setRunSummary(
-      `Processed reminders: ${res.sent} sent, ${res.failed} failed, ${res.skipped} skipped.`,
+      `Processed reminders: ${res.sent} sent, ${res.failed} failed, ${res.skipped} skipped.`
     );
   };
 

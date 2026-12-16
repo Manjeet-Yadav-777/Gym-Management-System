@@ -1,11 +1,11 @@
-import { useState } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,17 +13,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateSaasPlan } from "../hooks/useAdmin"
-import type { CreateSaasPlanInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreateSaasPlan } from "../hooks/useAdmin";
+import type { CreateSaasPlanInput } from "../types";
 
 const schema = yup.object({
   name: yup.string().min(2, "Minimum 2 characters").required("Required"),
-  billingType: yup
-    .string()
-    .oneOf(["FIXED", "PER_MEMBER"])
-    .required("Required"),
+  billingType: yup.string().oneOf(["FIXED", "PER_MEMBER"]).required("Required"),
   priceInr: yup
     .number()
     .typeError("Enter valid amount")
@@ -43,18 +40,18 @@ const schema = yup.object({
     .integer("Must be whole number")
     .optional(),
   description: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<CreateSaasPlanInput>(schema)
+const validate = yupValidate<CreateSaasPlanInput>(schema);
 
 const billingTypeOptions = [
   { value: "FIXED", label: "Fixed Monthly Price" },
   { value: "PER_MEMBER", label: "Per User (Members + Staff)" },
-]
+];
 
 export function CreateSaasPlanDialog() {
-  const [open, setOpen] = useState(false)
-  const { trigger, isMutating, error } = useCreateSaasPlan()
+  const [open, setOpen] = useState(false);
+  const { trigger, isMutating, error } = useCreateSaasPlan();
 
   const onSubmit = async (values: CreateSaasPlanInput) => {
     try {
@@ -66,12 +63,12 @@ export function CreateSaasPlanDialog() {
           values.maxMembers !== undefined && String(values.maxMembers) !== ""
             ? Number(values.maxMembers)
             : undefined,
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -98,7 +95,7 @@ export function CreateSaasPlanDialog() {
           onSubmit={onSubmit}
           validate={validate}
           render={({ handleSubmit, values }) => {
-            const isPerMember = values.billingType === "PER_MEMBER"
+            const isPerMember = values.billingType === "PER_MEMBER";
             return (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -159,10 +156,10 @@ export function CreateSaasPlanDialog() {
                   </Button>
                 </div>
               </form>
-            )
+            );
           }}
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

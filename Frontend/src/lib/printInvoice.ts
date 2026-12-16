@@ -1,66 +1,66 @@
-import type { InvoiceBranding } from "@/features/auth/types"
-import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
-import { escapeHtml } from "./htmlEscape"
+import type { InvoiceBranding } from "@/features/auth/types";
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors";
+import { escapeHtml } from "./htmlEscape";
 
 export function printInvoiceReceipt(params: {
-  gymName: string
-  gymPhone?: string | null
-  invoiceNo: string
-  paidDate: string
-  memberName: string
-  memberPhone: string
-  planName: string
-  notes: string | null
-  mode: string
-  amountInr: number
-  totalFeeInr: number
-  totalPaidInr: number
-  balanceDue: number
-  branding?: InvoiceBranding
+  gymName: string;
+  gymPhone?: string | null;
+  invoiceNo: string;
+  paidDate: string;
+  memberName: string;
+  memberPhone: string;
+  planName: string;
+  notes: string | null;
+  mode: string;
+  amountInr: number;
+  totalFeeInr: number;
+  totalPaidInr: number;
+  balanceDue: number;
+  branding?: InvoiceBranding;
 }) {
-  const iframe = document.createElement("iframe")
-  iframe.style.position = "fixed"
-  iframe.style.right = "0"
-  iframe.style.bottom = "0"
-  iframe.style.width = "0"
-  iframe.style.height = "0"
-  iframe.style.border = "0"
-  document.body.appendChild(iframe)
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
-  const doc = iframe.contentWindow?.document
-  if (!doc) return
+  const doc = iframe.contentWindow?.document;
+  if (!doc) return;
 
-  const branding = params.branding
-  const accentHex = getAccentHex(branding?.accentColor)
-  const logoUrl = sanitizeLogoUrl(branding?.logoDataUrl)
-  const heading = escapeHtml(branding?.heading || "Official Payment Receipt")
-  const address = escapeHtml(branding?.address || "")
-  const gstin = escapeHtml(branding?.gstin || "")
-  const gymPhone = escapeHtml(params.gymPhone || "")
+  const branding = params.branding;
+  const accentHex = getAccentHex(branding?.accentColor);
+  const logoUrl = sanitizeLogoUrl(branding?.logoDataUrl);
+  const heading = escapeHtml(branding?.heading || "Official Payment Receipt");
+  const address = escapeHtml(branding?.address || "");
+  const gstin = escapeHtml(branding?.gstin || "");
+  const gymPhone = escapeHtml(params.gymPhone || "");
   const terms = escapeHtml(
     branding?.terms ??
       "Fees once paid are non-refundable. Thank you for training with us!"
-  )
-  const signatory = escapeHtml(branding?.signatory || "Authorized Signatory")
-  const showPaidStamp = branding?.showPaidStamp ?? true
+  );
+  const signatory = escapeHtml(branding?.signatory || "Authorized Signatory");
+  const showPaidStamp = branding?.showPaidStamp ?? true;
 
-  const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`
-  const isPaidFull = params.balanceDue <= 0
+  const formattedAmount = `₹${params.amountInr.toLocaleString("en-IN")}`;
+  const isPaidFull = params.balanceDue <= 0;
   const balanceText = isPaidFull
     ? "Fully Paid"
-    : `₹${params.balanceDue.toLocaleString("en-IN")} Pending`
-  const stampLabel = isPaidFull ? "PAID" : "PARTIAL"
+    : `₹${params.balanceDue.toLocaleString("en-IN")} Pending`;
+  const stampLabel = isPaidFull ? "PAID" : "PARTIAL";
 
-  const gym = escapeHtml(params.gymName)
-  const inv = escapeHtml(params.invoiceNo)
-  const date = escapeHtml(params.paidDate)
-  const member = escapeHtml(params.memberName)
-  const phone = escapeHtml(params.memberPhone)
-  const plan = escapeHtml(params.planName)
-  const notes = escapeHtml(params.notes)
-  const mode = escapeHtml(params.mode)
+  const gym = escapeHtml(params.gymName);
+  const inv = escapeHtml(params.invoiceNo);
+  const date = escapeHtml(params.paidDate);
+  const member = escapeHtml(params.memberName);
+  const phone = escapeHtml(params.memberPhone);
+  const plan = escapeHtml(params.planName);
+  const notes = escapeHtml(params.notes);
+  const mode = escapeHtml(params.mode);
 
-  doc.open()
+  doc.open();
   doc.write(`<!doctype html>
 <html>
 <head>
@@ -188,12 +188,12 @@ export function printInvoiceReceipt(params: {
     </div>
   </div>
 </body>
-</html>`)
-  doc.close()
+</html>`);
+  doc.close();
 
   iframe.onload = () => {
-    iframe.contentWindow?.focus()
-    iframe.contentWindow?.print()
-    setTimeout(() => document.body.removeChild(iframe), 1000)
-  }
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
 }

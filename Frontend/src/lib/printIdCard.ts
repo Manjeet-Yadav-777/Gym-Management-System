@@ -1,49 +1,49 @@
-import type { InvoiceBranding } from "@/features/auth/types"
-import { getAccentHex, sanitizeLogoUrl } from "./brandingColors"
-import { escapeHtml } from "./htmlEscape"
+import type { InvoiceBranding } from "@/features/auth/types";
+import { getAccentHex, sanitizeLogoUrl } from "./brandingColors";
+import { escapeHtml } from "./htmlEscape";
 
 function getInitials(name: string) {
   return name
     .split(" ")
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase())
-    .join("")
+    .join("");
 }
 
 export function printMemberIdCard(params: {
-  gymName: string
-  memberName: string
-  memberPhone: string
-  qrCode: string
-  status: string
-  validTill: string
-  qrSvgMarkup: string
-  branding?: InvoiceBranding
+  gymName: string;
+  memberName: string;
+  memberPhone: string;
+  qrCode: string;
+  status: string;
+  validTill: string;
+  qrSvgMarkup: string;
+  branding?: InvoiceBranding;
 }) {
-  const iframe = document.createElement("iframe")
-  iframe.style.position = "fixed"
-  iframe.style.right = "0"
-  iframe.style.bottom = "0"
-  iframe.style.width = "0"
-  iframe.style.height = "0"
-  iframe.style.border = "0"
-  document.body.appendChild(iframe)
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
-  const doc = iframe.contentWindow?.document
-  if (!doc) return
+  const doc = iframe.contentWindow?.document;
+  if (!doc) return;
 
-  const accentHex = getAccentHex(params.branding?.accentColor)
-  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl)
-  const gym = escapeHtml(params.gymName)
-  const name = escapeHtml(params.memberName)
-  const initials = escapeHtml(getInitials(params.memberName))
-  const phone = escapeHtml(params.memberPhone)
-  const qr = escapeHtml(params.qrCode)
-  const status = escapeHtml(params.status)
-  const valid = escapeHtml(params.validTill)
-  const isActive = params.status === "ACTIVE"
+  const accentHex = getAccentHex(params.branding?.accentColor);
+  const logoUrl = sanitizeLogoUrl(params.branding?.logoDataUrl);
+  const gym = escapeHtml(params.gymName);
+  const name = escapeHtml(params.memberName);
+  const initials = escapeHtml(getInitials(params.memberName));
+  const phone = escapeHtml(params.memberPhone);
+  const qr = escapeHtml(params.qrCode);
+  const status = escapeHtml(params.status);
+  const valid = escapeHtml(params.validTill);
+  const isActive = params.status === "ACTIVE";
 
-  doc.open()
+  doc.open();
   doc.write(`<!doctype html>
 <html>
 <head>
@@ -125,12 +125,12 @@ export function printMemberIdCard(params: {
     </div>
   </div>
 </body>
-</html>`)
-  doc.close()
+</html>`);
+  doc.close();
 
   iframe.onload = () => {
-    iframe.contentWindow?.focus()
-    iframe.contentWindow?.print()
-    setTimeout(() => document.body.removeChild(iframe), 1000)
-  }
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
 }

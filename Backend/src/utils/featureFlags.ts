@@ -34,7 +34,8 @@ export function resolveTenantFeatures(raw: unknown): TenantFeatures {
   };
 }
 
-export type InvoiceAccentColor = "emerald" | "amber" | "blue" | "slate" | "rose";
+export type InvoiceAccentColor =
+  "emerald" | "amber" | "blue" | "slate" | "rose";
 
 export interface InvoiceBranding {
   heading: string;

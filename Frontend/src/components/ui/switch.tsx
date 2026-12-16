@@ -1,10 +1,10 @@
 type SwitchProps = {
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-  disabled?: boolean
-  ariaLabel?: string
-  className?: string
-}
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  disabled?: boolean;
+  ariaLabel?: string;
+  className?: string;
+};
 
 export function Switch({
   checked,
@@ -31,5 +31,5 @@ export function Switch({
         }`}
       />
     </button>
-  )
+  );
 }

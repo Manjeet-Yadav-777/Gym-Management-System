@@ -1,71 +1,71 @@
-import { useState } from "react"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ExpenseFormDialog } from "@/features/expenses/components/ExpenseFormDialog"
-import { useExpenses } from "@/features/expenses/hooks/useExpenses"
-import type { Expense } from "@/features/expenses/types"
-import { SalarySlipDialog } from "@/features/staff/components/SalarySlipDialog"
-import { useStaff } from "@/features/staff/hooks/useStaff"
-import type { StaffUser } from "@/features/staff/types"
-import { getPayableSalaryInfo } from "@/lib/salaryUtils"
+import { useState } from "react";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ExpenseFormDialog } from "@/features/expenses/components/ExpenseFormDialog";
+import { useExpenses } from "@/features/expenses/hooks/useExpenses";
+import type { Expense } from "@/features/expenses/types";
+import { SalarySlipDialog } from "@/features/staff/components/SalarySlipDialog";
+import { useStaff } from "@/features/staff/hooks/useStaff";
+import type { StaffUser } from "@/features/staff/types";
+import { getPayableSalaryInfo } from "@/lib/salaryUtils";
 
-type SalariesTab = "pending" | "history"
+type SalariesTab = "pending" | "history";
 
 type PendingSalaryRow = StaffUser & {
-  payableThisMonth: number
-  isProRata: boolean
-  activeDays: number
-  paidThisMonth: number
-  remainingSalary: number
-}
+  payableThisMonth: number;
+  isProRata: boolean;
+  activeDays: number;
+  paidThisMonth: number;
+  remainingSalary: number;
+};
 
 export default function Salaries() {
-  const [activeTab, setActiveTab] = useState<SalariesTab>("pending")
-  const [pendingPage, setPendingPage] = useState(1)
-  const [historyPage, setHistoryPage] = useState(1)
+  const [activeTab, setActiveTab] = useState<SalariesTab>("pending");
+  const [pendingPage, setPendingPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
   const { data: staffData, isLoading: staffLoading } = useStaff({
     page: pendingPage,
     limit: 10,
     activeOnly: true,
-  })
-  const staff = staffData?.items ?? []
-  const staffMeta = staffData?.meta
+  });
+  const staff = staffData?.items ?? [];
+  const staffMeta = staffData?.meta;
   const { data: salaryData, isLoading: salariesLoading } = useExpenses({
     category: "SALARY",
     page: historyPage,
     limit: 10,
-  })
+  });
   const { data: monthSalaryData } = useExpenses({
     category: "SALARY",
     limit: 100,
-  })
+  });
 
-  const salaryPayouts = salaryData?.items ?? []
-  const salaryMeta = salaryData?.meta
+  const salaryPayouts = salaryData?.items ?? [];
+  const salaryMeta = salaryData?.meta;
 
-  const now = new Date()
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const paidByStaff = new Map<string, number>()
+  const paidByStaff = new Map<string, number>();
   for (const e of monthSalaryData?.items ?? []) {
     if (e.staffUserId && new Date(e.paidAt) >= monthStart) {
       paidByStaff.set(
         e.staffUserId,
         (paidByStaff.get(e.staffUserId) ?? 0) + e.amountInr
-      )
+      );
     }
   }
 
   const pendingSalaries: PendingSalaryRow[] = staff
     .filter((u) => u.role !== "OWNER" && u.isActive && u.salaryInr > 0)
     .map((u) => {
-      const info = getPayableSalaryInfo(u.salaryInr, u.createdAt, now)
-      const paidThisMonth = paidByStaff.get(u.id) ?? 0
-      const remainingSalary = Math.max(0, info.payable - paidThisMonth)
+      const info = getPayableSalaryInfo(u.salaryInr, u.createdAt, now);
+      const paidThisMonth = paidByStaff.get(u.id) ?? 0;
+      const remainingSalary = Math.max(0, info.payable - paidThisMonth);
       return {
         ...u,
         payableThisMonth: info.payable,
@@ -73,9 +73,9 @@ export default function Salaries() {
         activeDays: info.activeDays,
         paidThisMonth,
         remainingSalary,
-      }
+      };
     })
-    .filter((u) => u.remainingSalary > 0)
+    .filter((u) => u.remainingSalary > 0);
 
   const pendingColumns: Column<PendingSalaryRow>[] = [
     {
@@ -99,7 +99,8 @@ export default function Salaries() {
           </span>
           {u.isProRata && (
             <p className="text-[11px] text-muted-foreground">
-              Pro-rata ({u.activeDays}d of ₹{u.salaryInr.toLocaleString("en-IN")})
+              Pro-rata ({u.activeDays}d of ₹
+              {u.salaryInr.toLocaleString("en-IN")})
             </p>
           )}
         </div>
@@ -142,7 +143,7 @@ export default function Salaries() {
         />
       ),
     },
-  ]
+  ];
 
   const historyColumns: Column<Expense>[] = [
     {
@@ -190,7 +191,7 @@ export default function Salaries() {
       className: "text-right",
       render: (e) => <SalarySlipDialog payout={e} />,
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -248,5 +249,5 @@ export default function Salaries() {
         />
       )}
     </div>
-  )
+  );
 }

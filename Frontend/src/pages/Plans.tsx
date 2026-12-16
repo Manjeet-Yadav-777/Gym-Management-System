@@ -1,6 +1,6 @@
-import { PageHeader } from "@/components/shared/PageHeader"
-import { PlanFormDialog } from "@/features/plans/components/PlanFormDialog"
-import { PlansTable } from "@/features/plans/components/PlansTable"
+import { PageHeader } from "@/components/shared/PageHeader";
+import { PlanFormDialog } from "@/features/plans/components/PlanFormDialog";
+import { PlansTable } from "@/features/plans/components/PlansTable";
 
 export default function Plans() {
   return (
@@ -12,5 +12,5 @@ export default function Plans() {
       />
       <PlansTable />
     </div>
-  )
+  );
 }

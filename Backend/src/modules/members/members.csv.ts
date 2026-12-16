@@ -41,7 +41,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * 1-based physical line numbers for accurate error reporting.
  */
 export function parseCsvRecords(
-  rawText: string,
+  rawText: string
 ): Array<{ lineNumber: number; cells: string[] }> {
   const text = rawText.replace(/^\uFEFF/, "");
   const records: Array<{ lineNumber: number; cells: string[] }> = [];

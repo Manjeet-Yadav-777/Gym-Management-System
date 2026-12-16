@@ -1,22 +1,22 @@
-import { useEffect, useRef, useState } from "react"
-import { Check, ChevronDown, Search } from "lucide-react"
-import { Field } from "react-final-form"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useDebounce } from "@/hooks/useDebounce"
-import type { SelectOption } from "./FormSelect"
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
+import { Field } from "react-final-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useDebounce } from "@/hooks/useDebounce";
+import type { SelectOption } from "./FormSelect";
 
 type FormSearchableSelectProps = {
-  name: string
-  label: string
-  options: SelectOption[]
-  placeholder?: string
-  searchPlaceholder?: string
-  isLoading?: boolean
-  emptyMessage?: string
-  onSearchChange?: (debouncedQuery: string) => void
-  validate?: (value: string | undefined) => string | undefined
-}
+  name: string;
+  label: string;
+  options: SelectOption[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  isLoading?: boolean;
+  emptyMessage?: string;
+  onSearchChange?: (debouncedQuery: string) => void;
+  validate?: (value: string | undefined) => string | undefined;
+};
 
 export function FormSearchableSelect({
   name,
@@ -29,14 +29,14 @@ export function FormSearchableSelect({
   onSearchChange,
   validate,
 }: FormSearchableSelectProps) {
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState("")
-  const debouncedQuery = useDebounce(query, 300)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 300);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    onSearchChange?.(debouncedQuery.trim())
-  }, [debouncedQuery, onSearchChange])
+    onSearchChange?.(debouncedQuery.trim());
+  }, [debouncedQuery, onSearchChange]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -44,23 +44,23 @@ export function FormSearchableSelect({
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
-        setOpen(false)
+        setOpen(false);
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const filtered = onSearchChange
     ? options
     : options.filter((opt) =>
         opt.label.toLowerCase().includes(debouncedQuery.toLowerCase())
-      )
+      );
 
   return (
     <Field name={name} validate={validate}>
       {({ input, meta }) => {
-        const selected = options.find((opt) => opt.value === input.value)
+        const selected = options.find((opt) => opt.value === input.value);
 
         return (
           <div className="space-y-1.5" ref={containerRef}>
@@ -74,7 +74,9 @@ export function FormSearchableSelect({
               >
                 <span
                   className={
-                    selected ? "truncate text-foreground" : "text-muted-foreground"
+                    selected
+                      ? "truncate text-foreground"
+                      : "text-muted-foreground"
                   }
                 >
                   {selected ? selected.label : placeholder}
@@ -106,15 +108,15 @@ export function FormSearchableSelect({
                       </p>
                     ) : (
                       filtered.map((opt) => {
-                        const isSelected = opt.value === input.value
+                        const isSelected = opt.value === input.value;
                         return (
                           <button
                             key={opt.value}
                             type="button"
                             onClick={() => {
-                              input.onChange(opt.value)
-                              input.onBlur()
-                              setOpen(false)
+                              input.onChange(opt.value);
+                              input.onBlur();
+                              setOpen(false);
                             }}
                             className={`flex w-full items-center justify-between rounded-sm px-2.5 py-2 text-left text-xs transition-colors hover:bg-muted ${
                               isSelected ? "bg-muted font-medium" : ""
@@ -125,7 +127,7 @@ export function FormSearchableSelect({
                               <Check className="size-3.5 shrink-0 text-primary" />
                             )}
                           </button>
-                        )
+                        );
                       })
                     )}
                   </div>
@@ -136,8 +138,8 @@ export function FormSearchableSelect({
               <p className="text-xs text-destructive">{meta.error}</p>
             )}
           </div>
-        )
+        );
       }}
     </Field>
-  )
+  );
 }

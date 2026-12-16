@@ -1,11 +1,11 @@
-import { useState } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateTenantAdmin, useSaasPlans } from "../hooks/useAdmin"
-import type { CreateTenantAdminInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreateTenantAdmin, useSaasPlans } from "../hooks/useAdmin";
+import type { CreateTenantAdminInput } from "../types";
 
 const schema = yup.object({
   gymName: yup.string().min(2, "Minimum 2 characters").required("Required"),
@@ -26,14 +26,14 @@ const schema = yup.object({
   ownerName: yup.string().min(2, "Minimum 2 characters").required("Required"),
   email: yup.string().email("Enter a valid email").required("Required"),
   password: yup.string().min(6, "Minimum 6 characters").required("Required"),
-})
+});
 
-const validate = yupValidate<CreateTenantAdminInput>(schema)
+const validate = yupValidate<CreateTenantAdminInput>(schema);
 
 export function CreateTenantDialog() {
-  const [open, setOpen] = useState(false)
-  const { data: plans = [] } = useSaasPlans()
-  const { trigger, isMutating, error } = useCreateTenantAdmin()
+  const [open, setOpen] = useState(false);
+  const { data: plans = [] } = useSaasPlans();
+  const { trigger, isMutating, error } = useCreateTenantAdmin();
 
   const planOptions = plans.map((p) => ({
     value: p.id,
@@ -41,19 +41,19 @@ export function CreateTenantDialog() {
       p.billingType === "PER_MEMBER"
         ? `${p.name} (₹${p.priceInr}/user)`
         : `${p.name} (₹${p.priceInr.toLocaleString("en-IN")}/${p.durationDays}d)`,
-  }))
+  }));
 
   const onSubmit = async (values: CreateTenantAdminInput) => {
     try {
       await trigger({
         ...values,
         saasPlanId: values.saasPlanId || undefined,
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -137,5 +137,5 @@ export function CreateTenantDialog() {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

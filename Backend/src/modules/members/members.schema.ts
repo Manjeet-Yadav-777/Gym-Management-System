@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const createMemberSchema = z.object({
   body: z.object({
@@ -9,7 +9,7 @@ export const createMemberSchema = z.object({
     totalFeeInr: z.coerce.number().int().nonnegative().optional(),
     notes: z.string().optional(),
   }),
-})
+});
 
 export const updateMemberSchema = z.object({
   params: z.object({
@@ -23,7 +23,7 @@ export const updateMemberSchema = z.object({
     status: z.enum(["ACTIVE", "EXPIRED", "FROZEN"]).optional(),
     notes: z.string().optional(),
   }),
-})
+});
 
 export const bulkUploadMembersSchema = z.object({
   body: z.object({
@@ -32,8 +32,10 @@ export const bulkUploadMembersSchema = z.object({
       .min(1, "CSV file content is required")
       .max(2_000_000, "CSV file is too large (max 2MB)"),
   }),
-})
+});
 
-export type CreateMemberInput = z.infer<typeof createMemberSchema>["body"]
-export type UpdateMemberInput = z.infer<typeof updateMemberSchema>["body"]
-export type BulkUploadMembersInput = z.infer<typeof bulkUploadMembersSchema>["body"]
+export type CreateMemberInput = z.infer<typeof createMemberSchema>["body"];
+export type UpdateMemberInput = z.infer<typeof updateMemberSchema>["body"];
+export type BulkUploadMembersInput = z.infer<
+  typeof bulkUploadMembersSchema
+>["body"];

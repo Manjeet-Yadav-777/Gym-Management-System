@@ -1,19 +1,19 @@
-import type { LucideIcon } from "lucide-react"
+import type { LucideIcon } from "lucide-react";
 
 type StatCardProps = {
-  title: string
-  value: string | number
-  subtitle?: string
-  icon: LucideIcon
-  tone?: "default" | "success" | "warning" | "danger"
-}
+  title: string;
+  value: string | number;
+  subtitle?: string;
+  icon: LucideIcon;
+  tone?: "default" | "success" | "warning" | "danger";
+};
 
 const toneClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
   default: "bg-primary/10 text-primary",
   success: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   warning: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   danger: "bg-destructive/10 text-destructive",
-}
+};
 
 export function StatCard({
   title,
@@ -39,5 +39,5 @@ export function StatCard({
         )}
       </div>
     </div>
-  )
+  );
 }

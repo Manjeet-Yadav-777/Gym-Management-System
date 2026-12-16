@@ -4,57 +4,57 @@ export function downloadCsv(
   rows: (string | number | null | undefined)[][]
 ) {
   const escape = (val: string | number | null | undefined) => {
-    const str = val === null || val === undefined ? "" : String(val)
-    return `"${str.replace(/"/g, '""')}"`
-  }
+    const str = val === null || val === undefined ? "" : String(val);
+    return `"${str.replace(/"/g, '""')}"`;
+  };
 
   const csvContent = [
     headers.map(escape).join(","),
     ...rows.map((row) => row.map(escape).join(",")),
-  ].join("\n")
+  ].join("\n");
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export function printProfitLossReport(params: {
-  gymName: string
-  periodLabel: string
-  revenue: number
-  salaries: number
-  otherExpenses: number
-  netProfit: number
-  revenueByMode: { UPI: number; CASH: number; CARD: number }
+  gymName: string;
+  periodLabel: string;
+  revenue: number;
+  salaries: number;
+  otherExpenses: number;
+  netProfit: number;
+  revenueByMode: { UPI: number; CASH: number; CARD: number };
   expenseByCategory: {
-    SALARY: number
-    RENT: number
-    UTILITIES: number
-    MAINTENANCE: number
-    OTHER: number
-  }
+    SALARY: number;
+    RENT: number;
+    UTILITIES: number;
+    MAINTENANCE: number;
+    OTHER: number;
+  };
 }) {
-  const iframe = document.createElement("iframe")
-  iframe.style.position = "fixed"
-  iframe.style.right = "0"
-  iframe.style.bottom = "0"
-  iframe.style.width = "0"
-  iframe.style.height = "0"
-  iframe.style.border = "0"
-  document.body.appendChild(iframe)
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  document.body.appendChild(iframe);
 
-  const doc = iframe.contentWindow?.document
-  if (!doc) return
+  const doc = iframe.contentWindow?.document;
+  if (!doc) return;
 
-  const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`
+  const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-  doc.open()
+  doc.open();
   doc.write(`<!doctype html>
 <html>
 <head>
@@ -123,12 +123,12 @@ export function printProfitLossReport(params: {
     </div>
   </div>
 </body>
-</html>`)
-  doc.close()
+</html>`);
+  doc.close();
 
   iframe.onload = () => {
-    iframe.contentWindow?.focus()
-    iframe.contentWindow?.print()
-    setTimeout(() => document.body.removeChild(iframe), 1000)
-  }
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
 }

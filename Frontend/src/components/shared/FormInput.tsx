@@ -1,14 +1,14 @@
-import { Field } from "react-final-form"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "react-final-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type FormInputProps = {
-  name: string
-  label: string
-  type?: string
-  placeholder?: string
-  validate?: (value: string | undefined) => string | undefined
-}
+  name: string;
+  label: string;
+  type?: string;
+  placeholder?: string;
+  validate?: (value: string | undefined) => string | undefined;
+};
 
 export function FormInput({
   name,
@@ -37,5 +37,5 @@ export function FormInput({
         </div>
       )}
     </Field>
-  )
+  );
 }

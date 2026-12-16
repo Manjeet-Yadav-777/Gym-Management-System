@@ -177,7 +177,8 @@ export function InvoiceDialog({ payment }: { payment: PaymentRecord }) {
             </div>
             {branding?.terms && (
               <p className="pt-2 text-[11px] text-slate-500">
-                <strong className="text-slate-700">Note:</strong> {branding.terms}
+                <strong className="text-slate-700">Note:</strong>{" "}
+                {branding.terms}
               </p>
             )}
             <div className="flex items-end justify-between border-t border-slate-200 pt-3 text-[11px] text-slate-400">

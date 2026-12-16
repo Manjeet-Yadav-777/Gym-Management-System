@@ -1,34 +1,34 @@
-import { useRef, useState } from "react"
-import { IdCard, Printer } from "lucide-react"
-import { QRCodeSVG } from "qrcode.react"
-import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Button } from "@/components/ui/button"
+import { useRef, useState } from "react";
+import { IdCard, Printer } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { DumbleBeeLogo } from "@/components/shared/DumbleBeeLogo";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { printMemberIdCard } from "@/lib/printIdCard"
-import type { Member } from "../types"
+} from "@/components/ui/dialog";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { printMemberIdCard } from "@/lib/printIdCard";
+import type { Member } from "../types";
 
 function getInitials(name: string) {
   return name
     .split(" ")
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase())
-    .join("")
+    .join("");
 }
 
 export function MemberIdCardDialog({ member }: { member: Member }) {
-  const [open, setOpen] = useState(false)
-  const qrRef = useRef<HTMLDivElement>(null)
-  const { data: me } = useCurrentUser()
-  const gymName = me?.tenant?.name ?? "DumbleBee"
-  const qrCode = member.qrCode ?? member.id.slice(0, 10).toUpperCase()
+  const [open, setOpen] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
+  const { data: me } = useCurrentUser();
+  const gymName = me?.tenant?.name ?? "DumbleBee";
+  const qrCode = member.qrCode ?? member.id.slice(0, 10).toUpperCase();
 
   const validTill = member.expiryDate
     ? new Date(member.expiryDate).toLocaleDateString("en-IN", {
@@ -36,10 +36,10 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
         month: "short",
         year: "numeric",
       })
-    : "No Expiry"
+    : "No Expiry";
 
   const handlePrint = () => {
-    const svgMarkup = qrRef.current?.innerHTML ?? ""
+    const svgMarkup = qrRef.current?.innerHTML ?? "";
     printMemberIdCard({
       gymName,
       memberName: member.fullName,
@@ -49,8 +49,8 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
       validTill,
       qrSvgMarkup: svgMarkup,
       branding: me?.tenant?.invoiceBranding,
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -133,7 +133,8 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
             </div>
 
             <p className="text-left text-[10px] text-zinc-500">
-              Powered by <span className="font-semibold text-zinc-300">DumbleBee</span>
+              Powered by{" "}
+              <span className="font-semibold text-zinc-300">DumbleBee</span>
             </p>
           </div>
         </div>
@@ -146,5 +147,5 @@ export function MemberIdCardDialog({ member }: { member: Member }) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

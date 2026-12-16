@@ -1,20 +1,20 @@
-import { useState } from "react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { StaffFormDialog } from "@/features/staff/components/StaffFormDialog"
-import { useStaff, useUpdateStaff } from "@/features/staff/hooks/useStaff"
-import type { StaffUser } from "@/features/staff/types"
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { StaffFormDialog } from "@/features/staff/components/StaffFormDialog";
+import { useStaff, useUpdateStaff } from "@/features/staff/hooks/useStaff";
+import type { StaffUser } from "@/features/staff/types";
 
 export default function Staff() {
-  const [page, setPage] = useState(1)
-  const { data: staffData, isLoading } = useStaff({ page, limit: 10 })
-  const data = staffData?.items ?? []
-  const meta = staffData?.meta
-  const { trigger: updateStaff, isMutating } = useUpdateStaff()
+  const [page, setPage] = useState(1);
+  const { data: staffData, isLoading } = useStaff({ page, limit: 10 });
+  const data = staffData?.items ?? [];
+  const meta = staffData?.meta;
+  const { trigger: updateStaff, isMutating } = useUpdateStaff();
 
   const columns: Column<StaffUser>[] = [
     {
@@ -37,18 +37,14 @@ export default function Staff() {
       header: "Monthly Salary",
       render: (u) => (
         <span className="font-medium">
-          {u.role === "OWNER"
-            ? "—"
-            : `₹${u.salaryInr.toLocaleString("en-IN")}`}
+          {u.role === "OWNER" ? "—" : `₹${u.salaryInr.toLocaleString("en-IN")}`}
         </span>
       ),
     },
     {
       key: "status",
       header: "Status",
-      render: (u) => (
-        <StatusBadge status={u.isActive ? "ACTIVE" : "EXPIRED"} />
-      ),
+      render: (u) => <StatusBadge status={u.isActive ? "ACTIVE" : "EXPIRED"} />,
     },
     {
       key: "action",
@@ -79,7 +75,7 @@ export default function Staff() {
           />
         ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -108,5 +104,5 @@ export default function Staff() {
         }
       />
     </div>
-  )
+  );
 }

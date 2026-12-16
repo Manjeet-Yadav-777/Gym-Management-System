@@ -34,7 +34,7 @@ export default function AdminPayments() {
     });
   const { data: paymentsData, isLoading: paymentsLoading } = useSaasPayments(
     historyPage,
-    10,
+    10
   );
 
   const pendingTenants = pendingTenantsData?.items ?? [];
@@ -54,7 +54,7 @@ export default function AdminPayments() {
         p.mode,
         p.amountInr,
         new Date(p.paidAt).toLocaleDateString("en-IN"),
-      ]),
+      ])
     );
   };
 
@@ -115,7 +115,7 @@ export default function AdminPayments() {
                   t.phone,
                   t.name,
                   t.nextBillingDate,
-                  due,
+                  due
                 )}
                 target="_blank"
                 rel="noreferrer"

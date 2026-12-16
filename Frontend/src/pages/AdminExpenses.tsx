@@ -1,38 +1,38 @@
-import { useState } from "react"
-import { Download, Trash2 } from "lucide-react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { PlatformExpenseDialog } from "@/features/admin/components/PlatformExpenseDialog"
+import { useState } from "react";
+import { Download, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { PlatformExpenseDialog } from "@/features/admin/components/PlatformExpenseDialog";
 import {
   useAdminExpenses,
   useDeletePlatformExpense,
-} from "@/features/admin/hooks/useAdmin"
-import type { PlatformExpense } from "@/features/admin/types"
-import { downloadCsv } from "@/lib/exportUtils"
+} from "@/features/admin/hooks/useAdmin";
+import type { PlatformExpense } from "@/features/admin/types";
+import { downloadCsv } from "@/lib/exportUtils";
 
 const CATEGORY_LABELS: Record<string, string> = {
   UTILITIES: "Cloud / Utilities",
   MAINTENANCE: "Maintenance",
   RENT: "Office / Infra",
   OTHER: "Marketing / Other",
-}
+};
 
 export default function AdminExpenses() {
-  const [page, setPage] = useState(1)
-  const [category, setCategory] = useState("")
+  const [page, setPage] = useState(1);
+  const [category, setCategory] = useState("");
   const { data, isLoading } = useAdminExpenses({
     page,
     limit: 10,
     category: category || undefined,
-  })
+  });
   const { trigger: deleteExpense, isMutating: isDeleting } =
-    useDeletePlatformExpense()
+    useDeletePlatformExpense();
 
-  const expenses = data?.items ?? []
-  const meta = data?.meta
+  const expenses = data?.items ?? [];
+  const meta = data?.meta;
 
   const columns: Column<PlatformExpense>[] = [
     {
@@ -108,7 +108,7 @@ export default function AdminExpenses() {
         />
       ),
     },
-  ]
+  ];
 
   const handleExport = () => {
     downloadCsv(
@@ -122,8 +122,8 @@ export default function AdminExpenses() {
         e.notes ?? "",
         new Date(e.paidAt).toLocaleDateString("en-IN"),
       ])
-    )
-  }
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -147,8 +147,8 @@ export default function AdminExpenses() {
         <select
           value={category}
           onChange={(e) => {
-            setCategory(e.target.value)
-            setPage(1)
+            setCategory(e.target.value);
+            setPage(1);
           }}
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
@@ -240,5 +240,5 @@ export default function AdminExpenses() {
         }
       />
     </div>
-  )
+  );
 }

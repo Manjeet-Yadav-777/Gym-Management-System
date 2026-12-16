@@ -1,32 +1,32 @@
-import { useState, type ReactNode } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export type Column<T> = {
-  key: string
-  header: string
-  className?: string
-  render: (row: T) => ReactNode
-}
+  key: string;
+  header: string;
+  className?: string;
+  render: (row: T) => ReactNode;
+};
 
 export type ServerPaginationProps = {
-  page: number
-  totalPages: number
-  total: number
-  pageSize: number
-  onPageChange: (page: number) => void
-}
+  page: number;
+  totalPages: number;
+  total: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+};
 
 type DataTableProps<T> = {
-  columns: Column<T>[]
-  data: T[]
-  getRowKey: (row: T) => string
-  isLoading?: boolean
-  emptyMessage?: string
-  pageSize?: number
-  pagination?: ServerPaginationProps
-  renderMobileCard?: (row: T) => ReactNode
-}
+  columns: Column<T>[];
+  data: T[];
+  getRowKey: (row: T) => string;
+  isLoading?: boolean;
+  emptyMessage?: string;
+  pageSize?: number;
+  pagination?: ServerPaginationProps;
+  renderMobileCard?: (row: T) => ReactNode;
+};
 
 export function DataTable<T>({
   columns,
@@ -38,12 +38,12 @@ export function DataTable<T>({
   pagination,
   renderMobileCard,
 }: DataTableProps<T>) {
-  const [clientPage, setClientPage] = useState(1)
-  const [prevDataLength, setPrevDataLength] = useState(data.length)
+  const [clientPage, setClientPage] = useState(1);
+  const [prevDataLength, setPrevDataLength] = useState(data.length);
 
   if (prevDataLength !== data.length) {
-    setPrevDataLength(data.length)
-    setClientPage(1)
+    setPrevDataLength(data.length);
+    setClientPage(1);
   }
 
   if (isLoading) {
@@ -51,7 +51,7 @@ export function DataTable<T>({
       <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
         Loading...
       </div>
-    )
+    );
   }
 
   if (data.length === 0) {
@@ -59,40 +59,42 @@ export function DataTable<T>({
       <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
         {emptyMessage}
       </div>
-    )
+    );
   }
 
-  const isServer = Boolean(pagination)
+  const isServer = Boolean(pagination);
   const activePage = pagination
     ? pagination.page
-    : Math.min(clientPage, Math.max(1, Math.ceil(data.length / pageSize)))
-  const activeLimit = pagination ? pagination.pageSize : pageSize
-  const totalItems = pagination ? pagination.total : data.length
+    : Math.min(clientPage, Math.max(1, Math.ceil(data.length / pageSize)));
+  const activeLimit = pagination ? pagination.pageSize : pageSize;
+  const totalItems = pagination ? pagination.total : data.length;
   const totalPages = pagination
     ? pagination.totalPages
-    : Math.max(1, Math.ceil(data.length / pageSize))
-  const startIdx = (activePage - 1) * activeLimit
+    : Math.max(1, Math.ceil(data.length / pageSize));
+  const startIdx = (activePage - 1) * activeLimit;
 
   const visibleData = isServer
     ? data
-    : data.slice(startIdx, startIdx + activeLimit)
+    : data.slice(startIdx, startIdx + activeLimit);
 
   const handlePageChange = (nextPage: number) => {
     if (pagination) {
-      pagination.onPageChange(nextPage)
+      pagination.onPageChange(nextPage);
     } else {
-      setClientPage(nextPage)
+      setClientPage(nextPage);
     }
-  }
+  };
 
-  const primaryCol = columns[0]
+  const primaryCol = columns[0];
   const statusCol = columns
     .slice(1)
-    .find((c) => c.key === "status" || c.header.trim().toLowerCase() === "status")
+    .find(
+      (c) => c.key === "status" || c.header.trim().toLowerCase() === "status"
+    );
   const detailCols = columns
     .slice(1)
-    .filter((c) => c.header.trim() !== "" && c !== statusCol)
-  const actionCols = columns.slice(1).filter((c) => c.header.trim() === "")
+    .filter((c) => c.header.trim() !== "" && c !== statusCol);
+  const actionCols = columns.slice(1).filter((c) => c.header.trim() === "");
 
   return (
     <div className="space-y-3">
@@ -115,7 +117,9 @@ export function DataTable<T>({
                 <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
                   <div className="min-w-0 flex-1">{primaryCol.render(row)}</div>
                   {statusCol && (
-                    <div className="shrink-0 pt-0.5">{statusCol.render(row)}</div>
+                    <div className="shrink-0 pt-0.5">
+                      {statusCol.render(row)}
+                    </div>
                   )}
                 </div>
               )}
@@ -146,7 +150,7 @@ export function DataTable<T>({
                 </div>
               )}
             </div>
-          ),
+          )
         )}
       </div>
 
@@ -190,8 +194,8 @@ export function DataTable<T>({
       {totalItems > activeLimit && (
         <div className="flex flex-col gap-2 rounded-lg border bg-card px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>
-            Showing {startIdx + 1}–{Math.min(startIdx + activeLimit, totalItems)}{" "}
-            of {totalItems}
+            Showing {startIdx + 1}–
+            {Math.min(startIdx + activeLimit, totalItems)} of {totalItems}
           </span>
           <div className="flex items-center justify-between gap-2 sm:justify-end">
             <Button
@@ -221,5 +225,5 @@ export function DataTable<T>({
         </div>
       )}
     </div>
-  )
+  );
 }

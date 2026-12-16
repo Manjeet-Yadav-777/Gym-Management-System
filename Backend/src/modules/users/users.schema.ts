@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const createUserSchema = z.object({
   body: z.object({
@@ -8,7 +8,7 @@ export const createUserSchema = z.object({
     role: z.enum(["MANAGER", "TRAINER"]),
     salaryInr: z.coerce.number().int().nonnegative().default(0),
   }),
-})
+});
 
 export const updateUserSchema = z.object({
   params: z.object({
@@ -19,7 +19,7 @@ export const updateUserSchema = z.object({
     salaryInr: z.coerce.number().int().nonnegative().optional(),
     isActive: z.boolean().optional(),
   }),
-})
+});
 
-export type CreateUserInput = z.infer<typeof createUserSchema>["body"]
-export type UpdateUserInput = z.infer<typeof updateUserSchema>["body"]
+export type CreateUserInput = z.infer<typeof createUserSchema>["body"];
+export type UpdateUserInput = z.infer<typeof updateUserSchema>["body"];

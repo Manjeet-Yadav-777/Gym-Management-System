@@ -1,26 +1,26 @@
-import { useState } from "react"
-import { Eye } from "lucide-react"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Eye } from "lucide-react";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { useTenantDetails } from "../hooks/useAdmin"
+} from "@/components/ui/dialog";
+import { useTenantDetails } from "../hooks/useAdmin";
 
 export function TenantDetailsDialog({
   tenantId,
   tenantName,
 }: {
-  tenantId: string
-  tenantName: string
+  tenantId: string;
+  tenantName: string;
 }) {
-  const [open, setOpen] = useState(false)
-  const { data, isLoading } = useTenantDetails(open ? tenantId : null)
+  const [open, setOpen] = useState(false);
+  const { data, isLoading } = useTenantDetails(open ? tenantId : null);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -108,5 +108,5 @@ export function TenantDetailsDialog({
         )}
       </DialogContent>
     </Dialog>
-  )
+  );
 }

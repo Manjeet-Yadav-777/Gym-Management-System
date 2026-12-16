@@ -189,7 +189,7 @@ export async function getCurrentUser(userId: string, tenantId: string) {
           planTier: tenant.planTier,
           saasBalanceDueInr: Math.max(
             0,
-            tenant.totalBilledInr - tenant.paidAmountInr,
+            tenant.totalBilledInr - tenant.paidAmountInr
           ),
           maxMembers,
           memberCount,
@@ -202,7 +202,7 @@ export async function getCurrentUser(userId: string, tenantId: string) {
 
 export async function updateTenantProfile(
   tenantId: string,
-  input: UpdateTenantInput,
+  input: UpdateTenantInput
 ) {
   const existing = await db.orm.public.Tenant.where({ id: tenantId }).first();
   if (!existing) {
@@ -244,14 +244,17 @@ export async function updateTenantProfile(
 
 export async function changePassword(
   userId: string,
-  input: ChangePasswordInput,
+  input: ChangePasswordInput
 ) {
   const user = await db.orm.public.User.where({ id: userId }).first();
   if (!user) {
     throw new AppError("User not found", 404);
   }
 
-  const isMatch = await bcrypt.compare(input.currentPassword, user.passwordHash);
+  const isMatch = await bcrypt.compare(
+    input.currentPassword,
+    user.passwordHash
+  );
   if (!isMatch) {
     throw new AppError("Current password is incorrect", 400);
   }
@@ -278,18 +281,20 @@ export async function forgotPassword(input: ForgotPasswordInput) {
   const resetToken = jwt.sign(
     { userId: user.id, purpose: "password_reset" },
     env.JWT_SECRET,
-    { expiresIn: "15m" },
+    { expiresIn: "15m" }
   );
 
   console.info(
-    `[DumbleBee Password Reset] Token for ${user.email}: ${resetToken}`,
+    `[DumbleBee Password Reset] Token for ${user.email}: ${resetToken}`
   );
 
   return {
     sent: true,
     message:
       "Password reset token generated. Check your email or ask your administrator.",
-    ...(process.env.NODE_ENV !== "production" ? { devResetToken: resetToken } : {}),
+    ...(process.env.NODE_ENV !== "production"
+      ? { devResetToken: resetToken }
+      : {}),
   };
 }
 
@@ -381,7 +386,9 @@ export async function getTenantSubscription(tenantId: string) {
       nextBillingDate: tenant.nextBillingDate,
     },
     payments: saasPayments
-      .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())
+      .sort(
+        (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
+      )
       .map((p) => ({
         id: p.id,
         invoiceNo: `SAAS-${p.id.slice(-6).toUpperCase()}`,

@@ -1,55 +1,55 @@
-import { apiClient } from "@/lib/apiClient"
+import { apiClient } from "@/lib/apiClient";
 import type {
   AutomationOverviewResponse,
   AutomationRuleType,
   AutomationRulesConfig,
-} from "../types"
+} from "../types";
 
 export async function updateAutomationConfigApi(payload: {
-  isEnabled?: boolean
-  phoneNumberId?: string
-  wabaId?: string
-  accessToken?: string
-  rules?: Partial<AutomationRulesConfig>
+  isEnabled?: boolean;
+  phoneNumberId?: string;
+  wabaId?: string;
+  accessToken?: string;
+  rules?: Partial<AutomationRulesConfig>;
 }): Promise<AutomationOverviewResponse> {
   const { data } = await apiClient.put<{ data: AutomationOverviewResponse }>(
     "/automation/config",
     payload
-  )
-  return data.data
+  );
+  return data.data;
 }
 
 export async function upsertAutomationTemplateApi(
   ruleType: AutomationRuleType,
   payload: {
-    metaTemplateName?: string
-    languageCode: string
-    bodyText: string
-    isActive?: boolean
+    metaTemplateName?: string;
+    languageCode: string;
+    bodyText: string;
+    isActive?: boolean;
   }
 ) {
   const { data } = await apiClient.put(
     `/automation/templates/${ruleType}`,
     payload
-  )
-  return data.data
+  );
+  return data.data;
 }
 
 export async function sendTestWhatsappApi(payload: {
-  phone: string
-  ruleType?: AutomationRuleType
+  phone: string;
+  ruleType?: AutomationRuleType;
 }) {
-  const { data } = await apiClient.post("/automation/test", payload)
-  return data.data
+  const { data } = await apiClient.post("/automation/test", payload);
+  return data.data;
 }
 
 export async function runDueRemindersApi(): Promise<{
-  sent: number
-  failed: number
-  skipped: number
+  sent: number;
+  failed: number;
+  skipped: number;
 }> {
   const { data } = await apiClient.post<{
-    data: { sent: number; failed: number; skipped: number }
-  }>("/automation/run-reminders")
-  return data.data
+    data: { sent: number; failed: number; skipped: number };
+  }>("/automation/run-reminders");
+  return data.data;
 }

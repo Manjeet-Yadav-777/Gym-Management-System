@@ -1,5 +1,5 @@
-import { apiClient } from "@/lib/apiClient"
-import type { CreateExpenseInput, Expense } from "../types"
+import { apiClient } from "@/lib/apiClient";
+import type { CreateExpenseInput, Expense } from "../types";
 
 export async function createExpenseApi(
   payload: CreateExpenseInput
@@ -7,10 +7,10 @@ export async function createExpenseApi(
   const { data } = await apiClient.post<{ data: Expense }>(
     "/expenses",
     payload
-  )
-  return data.data
+  );
+  return data.data;
 }
 
 export async function deleteExpenseApi(id: string): Promise<void> {
-  await apiClient.delete(`/expenses/${id}`)
+  await apiClient.delete(`/expenses/${id}`);
 }

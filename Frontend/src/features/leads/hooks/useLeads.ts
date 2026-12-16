@@ -47,7 +47,7 @@ export function useCreateLead() {
     {
       onSuccess: () =>
         mutate((key) => typeof key === "string" && key.startsWith(LEADS_KEY)),
-    },
+    }
   );
 }
 
@@ -60,7 +60,7 @@ export function useUpdateLead() {
     {
       onSuccess: () =>
         mutate((key) => typeof key === "string" && key.startsWith(LEADS_KEY)),
-    },
+    }
   );
 }
 
@@ -72,7 +72,7 @@ export function useDeleteLead() {
     {
       onSuccess: () =>
         mutate((key) => typeof key === "string" && key.startsWith(LEADS_KEY)),
-    },
+    }
   );
 }
 
@@ -87,6 +87,6 @@ export function useConvertLead() {
         mutate((key) => typeof key === "string" && key.startsWith(LEADS_KEY));
         mutate((key) => typeof key === "string" && key.startsWith(MEMBERS_KEY));
       },
-    },
+    }
   );
 }

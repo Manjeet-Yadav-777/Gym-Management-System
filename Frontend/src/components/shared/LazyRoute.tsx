@@ -1,9 +1,9 @@
-import { Suspense, type ComponentType } from "react"
+import { Suspense, type ComponentType } from "react";
 
 export function LazyRoute({
   component: Component,
 }: {
-  component: ComponentType
+  component: ComponentType;
 }) {
   return (
     <Suspense
@@ -15,5 +15,5 @@ export function LazyRoute({
     >
       <Component />
     </Suspense>
-  )
+  );
 }

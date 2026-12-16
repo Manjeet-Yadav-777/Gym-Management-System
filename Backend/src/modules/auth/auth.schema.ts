@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const signupSchema = z.object({
   body: z.object({
@@ -9,14 +9,14 @@ export const signupSchema = z.object({
     email: z.string().email("Valid email is required"),
     password: z.string().min(6, "Password must be at least 6 characters"),
   }),
-})
+});
 
 export const loginSchema = z.object({
   body: z.object({
     email: z.string().email("Valid email is required"),
     password: z.string().min(1, "Password is required"),
   }),
-})
+});
 
 export const updateTenantSchema = z.object({
   body: z.object({
@@ -41,7 +41,7 @@ export const updateTenantSchema = z.object({
       })
       .optional(),
   }),
-})
+});
 
 export const changePasswordSchema = z.object({
   body: z.object({
@@ -50,13 +50,13 @@ export const changePasswordSchema = z.object({
       .string()
       .min(6, "New password must be at least 6 characters"),
   }),
-})
+});
 
 export const forgotPasswordSchema = z.object({
   body: z.object({
     email: z.string().email("Valid email is required"),
   }),
-})
+});
 
 export const resetPasswordSchema = z.object({
   body: z.object({
@@ -65,11 +65,11 @@ export const resetPasswordSchema = z.object({
       .string()
       .min(6, "New password must be at least 6 characters"),
   }),
-})
+});
 
-export type SignupInput = z.infer<typeof signupSchema>["body"]
-export type LoginInput = z.infer<typeof loginSchema>["body"]
-export type UpdateTenantInput = z.infer<typeof updateTenantSchema>["body"]
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>["body"]
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>["body"]
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>["body"]
+export type SignupInput = z.infer<typeof signupSchema>["body"];
+export type LoginInput = z.infer<typeof loginSchema>["body"];
+export type UpdateTenantInput = z.infer<typeof updateTenantSchema>["body"];
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>["body"];
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>["body"];
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>["body"];

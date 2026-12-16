@@ -1,11 +1,11 @@
-import { useState } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,18 +14,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreatePlatformExpense } from "../hooks/useAdmin"
-import type { CreatePlatformExpenseInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreatePlatformExpense } from "../hooks/useAdmin";
+import type { CreatePlatformExpenseInput } from "../types";
 
 type FormValues = {
-  title: string
-  category: "RENT" | "UTILITIES" | "MAINTENANCE" | "OTHER"
-  amountInr: string
-  paymentMode: "CASH" | "UPI" | "CARD"
-  notes: string
-}
+  title: string;
+  category: "RENT" | "UTILITIES" | "MAINTENANCE" | "OTHER";
+  amountInr: string;
+  paymentMode: "CASH" | "UPI" | "CARD";
+  notes: string;
+};
 
 const schema = yup.object({
   title: yup.string().trim().min(2, "Title is required").required("Required"),
@@ -40,13 +40,17 @@ const schema = yup.object({
     .required("Required"),
   paymentMode: yup.string().oneOf(["CASH", "UPI", "CARD"]).required("Required"),
   notes: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<FormValues>(schema)
+const validate = yupValidate<FormValues>(schema);
 
 export function PlatformExpenseDialog() {
-  const [open, setOpen] = useState(false)
-  const { trigger: createExpense, isMutating, error } = useCreatePlatformExpense()
+  const [open, setOpen] = useState(false);
+  const {
+    trigger: createExpense,
+    isMutating,
+    error,
+  } = useCreatePlatformExpense();
 
   const handleSubmit = async (values: FormValues) => {
     const payload: CreatePlatformExpenseInput = {
@@ -55,10 +59,10 @@ export function PlatformExpenseDialog() {
       amountInr: Number(values.amountInr),
       paymentMode: values.paymentMode,
       notes: values.notes.trim() || undefined,
-    }
-    await createExpense(payload)
-    setOpen(false)
-  }
+    };
+    await createExpense(payload);
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -74,7 +78,8 @@ export function PlatformExpenseDialog() {
         <DialogHeader>
           <DialogTitle>Log Platform Expense</DialogTitle>
           <DialogDescription>
-            Record server, cloud, marketing, or operational expenses for SaaS P&L.
+            Record server, cloud, marketing, or operational expenses for SaaS
+            P&L.
           </DialogDescription>
         </DialogHeader>
 
@@ -143,5 +148,5 @@ export function PlatformExpenseDialog() {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

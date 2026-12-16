@@ -4,37 +4,37 @@ export function getRenewalWhatsAppUrl(
   expiryDate: string | null,
   dueAmount?: number
 ): string {
-  const digits = phone.replace(/\D/g, "")
-  const normalized = digits.length === 10 ? `91${digits}` : digits
+  const digits = phone.replace(/\D/g, "");
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
   const dateLabel = expiryDate
     ? new Date(expiryDate).toLocaleDateString("en-IN", {
         day: "2-digit",
         month: "short",
       })
-    : "soon"
+    : "soon";
 
   const text =
     dueAmount && dueAmount > 0
       ? `Hi ${memberName}, your gym fee installment of ₹${dueAmount.toLocaleString("en-IN")} is pending (due ${dateLabel}). Please clear it at your earliest convenience!`
-      : `Hi ${memberName}, your gym membership is expiring on ${dateLabel}. Please renew to continue uninterrupted workouts!`
+      : `Hi ${memberName}, your gym membership is expiring on ${dateLabel}. Please renew to continue uninterrupted workouts!`;
 
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
 
 export function getInvoiceWhatsAppUrl(params: {
-  phone: string
-  memberName: string
-  gymName: string
-  invoiceNo: string
-  amountInr: number
-  mode: string
-  planName: string
-  totalFeeInr: number
-  totalPaidInr: number
-  balanceDue: number
+  phone: string;
+  memberName: string;
+  gymName: string;
+  invoiceNo: string;
+  amountInr: number;
+  mode: string;
+  planName: string;
+  totalFeeInr: number;
+  totalPaidInr: number;
+  balanceDue: number;
 }): string {
-  const digits = params.phone.replace(/\D/g, "")
-  const normalized = digits.length === 10 ? `91${digits}` : digits
+  const digits = params.phone.replace(/\D/g, "");
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
   const lines = [
     `*${params.gymName} — Payment Receipt*`,
     `Invoice: ${params.invoiceNo}`,
@@ -47,6 +47,6 @@ export function getInvoiceWhatsAppUrl(params: {
       ? `Remaining Due: ₹${params.balanceDue.toLocaleString("en-IN")}`
       : `Status: Fully Paid`,
     `Thank you!`,
-  ]
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(lines.join("\n"))}`
+  ];
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(lines.join("\n"))}`;
 }

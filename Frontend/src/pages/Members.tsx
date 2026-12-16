@@ -1,20 +1,20 @@
-import { Download, Upload } from "lucide-react"
-import { useNavigate } from "react-router-dom"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { Button } from "@/components/ui/button"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { MemberFormDialog } from "@/features/members/components/MemberFormDialog"
-import { MembersTable } from "@/features/members/components/MembersTable"
-import { useMembers } from "@/features/members/hooks/useMembers"
-import { downloadCsv } from "@/lib/exportUtils"
+import { Download, Upload } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { MemberFormDialog } from "@/features/members/components/MemberFormDialog";
+import { MembersTable } from "@/features/members/components/MembersTable";
+import { useMembers } from "@/features/members/hooks/useMembers";
+import { downloadCsv } from "@/lib/exportUtils";
 
 export default function Members() {
-  const navigate = useNavigate()
-  const { data: currentUser } = useCurrentUser()
-  const { data } = useMembers({ limit: 100 })
-  const members = data?.items ?? []
+  const navigate = useNavigate();
+  const { data: currentUser } = useCurrentUser();
+  const { data } = useMembers({ limit: 100 });
+  const members = data?.items ?? [];
   const canBulkUpload =
-    currentUser?.user.role === "OWNER" || currentUser?.user.role === "MANAGER"
+    currentUser?.user.role === "OWNER" || currentUser?.user.role === "MANAGER";
 
   const handleExport = () => {
     downloadCsv(
@@ -41,8 +41,8 @@ export default function Members() {
         Math.max(0, m.totalFeeInr - m.paidAmountInr),
         m.qrCode ?? "",
       ])
-    )
-  }
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -73,5 +73,5 @@ export default function Members() {
       />
       <MembersTable />
     </div>
-  )
+  );
 }

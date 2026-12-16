@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const createPlanSchema = z.object({
   body: z.object({
@@ -7,7 +7,7 @@ export const createPlanSchema = z.object({
     priceInr: z.coerce.number().int().nonnegative("Price must be >= 0"),
     description: z.string().optional(),
   }),
-})
+});
 
 export const updatePlanSchema = z.object({
   params: z.object({
@@ -20,7 +20,7 @@ export const updatePlanSchema = z.object({
     description: z.string().optional(),
     isActive: z.boolean().optional(),
   }),
-})
+});
 
-export type CreatePlanInput = z.infer<typeof createPlanSchema>["body"]
-export type UpdatePlanInput = z.infer<typeof updatePlanSchema>["body"]
+export type CreatePlanInput = z.infer<typeof createPlanSchema>["body"];
+export type UpdatePlanInput = z.infer<typeof updatePlanSchema>["body"];

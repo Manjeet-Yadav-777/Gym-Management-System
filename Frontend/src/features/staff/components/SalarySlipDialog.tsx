@@ -1,34 +1,34 @@
-import { useState } from "react"
-import { Dumbbell, FileText, Printer } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Dumbbell, FileText, Printer } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import type { Expense } from "@/features/expenses/types"
-import { printSalarySlip } from "@/lib/printSalarySlip"
+} from "@/components/ui/dialog";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import type { Expense } from "@/features/expenses/types";
+import { printSalarySlip } from "@/lib/printSalarySlip";
 
 export function SalarySlipDialog({ payout }: { payout: Expense }) {
-  const [open, setOpen] = useState(false)
-  const { data: me } = useCurrentUser()
-  const gymName = me?.tenant?.name ?? "DumbleBee"
-  const slipNo = `SAL-${payout.id.slice(-6).toUpperCase()}`
+  const [open, setOpen] = useState(false);
+  const { data: me } = useCurrentUser();
+  const gymName = me?.tenant?.name ?? "DumbleBee";
+  const slipNo = `SAL-${payout.id.slice(-6).toUpperCase()}`;
 
-  const paidDateObj = new Date(payout.paidAt)
+  const paidDateObj = new Date(payout.paidAt);
   const paidDate = paidDateObj.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  })
+  });
   const salaryMonth = paidDateObj.toLocaleDateString("en-IN", {
     month: "long",
     year: "numeric",
-  })
+  });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -101,7 +101,8 @@ export function SalarySlipDialog({ payout }: { payout: Expense }) {
             </span>
           </div>
           <p className="text-left text-[11px] text-muted-foreground">
-            Powered by <span className="font-semibold text-foreground">DumbleBee</span>
+            Powered by{" "}
+            <span className="font-semibold text-foreground">DumbleBee</span>
           </p>
         </div>
 
@@ -128,5 +129,5 @@ export function SalarySlipDialog({ payout }: { payout: Expense }) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,30 +1,30 @@
-import { useState } from "react"
-import { Download, Trash2 } from "lucide-react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ExpenseFormDialog } from "@/features/expenses/components/ExpenseFormDialog"
+import { useState } from "react";
+import { Download, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ExpenseFormDialog } from "@/features/expenses/components/ExpenseFormDialog";
 import {
   useDeleteExpense,
   useExpenses,
-} from "@/features/expenses/hooks/useExpenses"
-import type { Expense } from "@/features/expenses/types"
-import { downloadCsv } from "@/lib/exportUtils"
+} from "@/features/expenses/hooks/useExpenses";
+import type { Expense } from "@/features/expenses/types";
+import { downloadCsv } from "@/lib/exportUtils";
 
 export default function Expenses() {
-  const [category, setCategory] = useState("")
-  const [page, setPage] = useState(1)
+  const [category, setCategory] = useState("");
+  const [page, setPage] = useState(1);
   const { data, isLoading } = useExpenses({
     category: category || undefined,
     page,
     limit: 10,
-  })
-  const { trigger: deleteExpense, isMutating: isDeleting } = useDeleteExpense()
+  });
+  const { trigger: deleteExpense, isMutating: isDeleting } = useDeleteExpense();
 
-  const expenses = (data?.items ?? []).filter((e) => e.category !== "SALARY")
-  const meta = data?.meta
+  const expenses = (data?.items ?? []).filter((e) => e.category !== "SALARY");
+  const meta = data?.meta;
 
   const columns: Column<Expense>[] = [
     {
@@ -96,7 +96,7 @@ export default function Expenses() {
         />
       ),
     },
-  ]
+  ];
 
   const handleExport = () => {
     downloadCsv(
@@ -110,8 +110,8 @@ export default function Expenses() {
         e.notes ?? "",
         new Date(e.paidAt).toLocaleDateString("en-IN"),
       ])
-    )
-  }
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -135,8 +135,8 @@ export default function Expenses() {
         <select
           value={category}
           onChange={(e) => {
-            setCategory(e.target.value)
-            setPage(1)
+            setCategory(e.target.value);
+            setPage(1);
           }}
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
@@ -167,5 +167,5 @@ export default function Expenses() {
         }
       />
     </div>
-  )
+  );
 }

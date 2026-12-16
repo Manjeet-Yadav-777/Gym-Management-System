@@ -26,19 +26,19 @@ router.post(
   "/bulk-upload",
   requireRole("OWNER", "MANAGER"),
   validate(bulkUploadMembersSchema),
-  postBulkUploadMembers,
+  postBulkUploadMembers
 );
 router.post(
   "/",
   requireRole("OWNER", "MANAGER"),
   validate(createMemberSchema),
-  postMember,
+  postMember
 );
 router.patch(
   "/:id",
   requireRole("OWNER", "MANAGER"),
   validate(updateMemberSchema),
-  patchMember,
+  patchMember
 );
 router.delete("/:id", requireRole("OWNER"), removeMember);
 

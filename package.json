@@ -1,0 +1,29 @@
+{
+  "name": "dumblebee-gym-saas",
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "lint:be": "npm --prefix Backend run lint",
+    "lint:fe": "npm --prefix Frontend run lint",
+    "lint": "npm run lint:be && npm run lint:fe",
+    "format": "prettier --write \"Backend/src/**/*.ts\" \"Frontend/src/**/*.{ts,tsx}\""
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.0",
+    "prettier": "^3.5.3"
+  },
+  "lint-staged": {
+    "Backend/src/**/*.ts": [
+      "npm --prefix Backend exec -- eslint --fix",
+      "prettier --write"
+    ],
+    "Frontend/src/**/*.{ts,tsx}": [
+      "npm --prefix Frontend exec -- eslint --fix",
+      "prettier --write"
+    ],
+    "*.{css,json}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,10 +1,10 @@
-import { useState } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,10 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreatePlan } from "../hooks/usePlans"
-import type { CreatePlanInput } from "../types"
+} from "@/components/ui/dialog";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreatePlan } from "../hooks/usePlans";
+import type { CreatePlanInput } from "../types";
 
 const planSchema = yup.object({
   name: yup
@@ -35,13 +35,13 @@ const planSchema = yup.object({
     .integer("Must be a whole number")
     .required("Price is required"),
   description: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<CreatePlanInput>(planSchema)
+const validate = yupValidate<CreatePlanInput>(planSchema);
 
 export function PlanFormDialog() {
-  const [open, setOpen] = useState(false)
-  const { trigger, isMutating, error } = useCreatePlan()
+  const [open, setOpen] = useState(false);
+  const { trigger, isMutating, error } = useCreatePlan();
 
   const onSubmit = async (values: CreatePlanInput) => {
     try {
@@ -49,12 +49,12 @@ export function PlanFormDialog() {
         ...values,
         durationDays: Number(values.durationDays),
         priceInr: Number(values.priceInr),
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -122,5 +122,5 @@ export function PlanFormDialog() {
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

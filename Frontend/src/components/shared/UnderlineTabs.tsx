@@ -1,14 +1,14 @@
 export type TabItem<T extends string> = {
-  id: T
-  label: string
-  count?: number
-}
+  id: T;
+  label: string;
+  count?: number;
+};
 
 type UnderlineTabsProps<T extends string> = {
-  tabs: TabItem<T>[]
-  activeTab: T
-  onChange: (id: T) => void
-}
+  tabs: TabItem<T>[];
+  activeTab: T;
+  onChange: (id: T) => void;
+};
 
 export function UnderlineTabs<T extends string>({
   tabs,
@@ -18,7 +18,7 @@ export function UnderlineTabs<T extends string>({
   return (
     <div className="flex gap-6 overflow-x-auto border-b border-border">
       {tabs.map((tab) => {
-        const isActive = tab.id === activeTab
+        const isActive = tab.id === activeTab;
         return (
           <button
             key={tab.id}
@@ -46,8 +46,8 @@ export function UnderlineTabs<T extends string>({
               <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-primary" />
             )}
           </button>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

@@ -115,7 +115,7 @@ export default function MembersBulkUpload() {
       ],
       ["Rohan Mehta", "9988776655", "", samplePlanPrimary, "0", "Trial member"],
     ],
-    [samplePlanPrimary, samplePlanPrimaryPrice, samplePlanSecondary],
+    [samplePlanPrimary, samplePlanPrimaryPrice, samplePlanSecondary]
   );
 
   const tsvTemplate = useMemo(() => {
@@ -157,7 +157,7 @@ export default function MembersBulkUpload() {
       setSelectedFile(null);
       setCsvText("");
       setClientError(
-        "Only .csv files are accepted. Please export your sheet as CSV and try again.",
+        "Only .csv files are accepted. Please export your sheet as CSV and try again."
       );
       return;
     }
@@ -216,10 +216,9 @@ export default function MembersBulkUpload() {
     } catch (err) {
       if (isAxiosError(err)) {
         const data = err.response?.data as
-          | { message?: string; errors?: BulkCsvError[] }
-          | undefined;
+          { message?: string; errors?: BulkCsvError[] } | undefined;
         setServerError(
-          data?.message ?? "Failed to upload CSV. 0 members were imported.",
+          data?.message ?? "Failed to upload CSV. 0 members were imported."
         );
         if (Array.isArray(data?.errors)) {
           setRowErrors(data.errors);

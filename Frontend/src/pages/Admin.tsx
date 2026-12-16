@@ -1,29 +1,29 @@
-import { useState } from "react"
-import { ArrowRight, Search } from "lucide-react"
-import { Link } from "react-router-dom"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog"
-import { useAdminTenants } from "@/features/admin/hooks/useAdmin"
-import type { AdminTenantRow } from "@/features/admin/types"
-import { useDebounce } from "@/hooks/useDebounce"
+import { useState } from "react";
+import { ArrowRight, Search } from "lucide-react";
+import { Link } from "react-router-dom";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { CreateTenantDialog } from "@/features/admin/components/CreateTenantDialog";
+import { useAdminTenants } from "@/features/admin/hooks/useAdmin";
+import type { AdminTenantRow } from "@/features/admin/types";
+import { useDebounce } from "@/hooks/useDebounce";
 
 export default function Admin() {
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState("")
-  const debouncedSearch = useDebounce(search, 300)
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const { data, isLoading } = useAdminTenants({
     page,
     limit: 10,
     search: debouncedSearch.trim() || undefined,
-  })
+  });
 
-  const tenants = data?.items ?? []
-  const meta = data?.meta
+  const tenants = data?.items ?? [];
+  const meta = data?.meta;
 
   const columns: Column<AdminTenantRow>[] = [
     {
@@ -60,9 +60,7 @@ export default function Admin() {
     {
       key: "status",
       header: "Status",
-      render: (t) => (
-        <StatusBadge status={t.isActive ? "ACTIVE" : "EXPIRED"} />
-      ),
+      render: (t) => <StatusBadge status={t.isActive ? "ACTIVE" : "EXPIRED"} />,
     },
     {
       key: "action",
@@ -77,7 +75,7 @@ export default function Admin() {
         </Link>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -92,8 +90,8 @@ export default function Admin() {
         <Input
           value={search}
           onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
+            setSearch(e.target.value);
+            setPage(1);
           }}
           placeholder="Search gym, owner email, or city..."
           className="pl-8"
@@ -119,5 +117,5 @@ export default function Admin() {
         }
       />
     </div>
-  )
+  );
 }

@@ -1,9 +1,9 @@
-import { createBrowserRouter } from "react-router-dom"
-import Layout from "@/components/Layout"
-import { FeatureRoute } from "@/components/shared/FeatureRoute"
-import { LazyRoute } from "@/components/shared/LazyRoute"
-import { ProtectedRoute } from "@/components/shared/ProtectedRoute"
-import { RoleRoute } from "@/components/shared/RoleRoute"
+import { createBrowserRouter } from "react-router-dom";
+import Layout from "@/components/Layout";
+import { FeatureRoute } from "@/components/shared/FeatureRoute";
+import { LazyRoute } from "@/components/shared/LazyRoute";
+import { ProtectedRoute } from "@/components/shared/ProtectedRoute";
+import { RoleRoute } from "@/components/shared/RoleRoute";
 import {
   AdminDashboardPage,
   AdminExpensesPage,
@@ -27,7 +27,7 @@ import {
   SettingsPage,
   StaffPage,
   SubscriptionPage,
-} from "./pages"
+} from "./pages";
 
 export const router = createBrowserRouter([
   {
@@ -43,15 +43,24 @@ export const router = createBrowserRouter([
             ),
             children: [
               { index: true, element: <LazyRoute component={DashboardPage} /> },
-              { path: "members", element: <LazyRoute component={MembersPage} /> },
+              {
+                path: "members",
+                element: <LazyRoute component={MembersPage} />,
+              },
               {
                 element: <FeatureRoute feature="leadsCrm" />,
                 children: [
-                  { path: "leads", element: <LazyRoute component={LeadsPage} /> },
+                  {
+                    path: "leads",
+                    element: <LazyRoute component={LeadsPage} />,
+                  },
                 ],
               },
               { path: "plans", element: <LazyRoute component={PlansPage} /> },
-              { path: "payments", element: <LazyRoute component={PaymentsPage} /> },
+              {
+                path: "payments",
+                element: <LazyRoute component={PaymentsPage} />,
+              },
             ],
           },
           {
@@ -73,7 +82,10 @@ export const router = createBrowserRouter([
                     path: "salaries",
                     element: <LazyRoute component={SalariesPage} />,
                   },
-                  { path: "staff", element: <LazyRoute component={StaffPage} /> },
+                  {
+                    path: "staff",
+                    element: <LazyRoute component={StaffPage} />,
+                  },
                 ],
               },
               {
@@ -102,7 +114,10 @@ export const router = createBrowserRouter([
                 path: "subscription",
                 element: <LazyRoute component={SubscriptionPage} />,
               },
-              { path: "settings", element: <LazyRoute component={SettingsPage} /> },
+              {
+                path: "settings",
+                element: <LazyRoute component={SettingsPage} />,
+              },
             ],
           },
           {
@@ -150,4 +165,4 @@ export const router = createBrowserRouter([
     path: "*",
     element: <LazyRoute component={NotFoundPage} />,
   },
-])
+]);

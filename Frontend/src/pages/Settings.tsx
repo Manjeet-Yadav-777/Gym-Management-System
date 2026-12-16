@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react"
+import { useState, type ChangeEvent } from "react";
 import {
   Building2,
   Check,
@@ -8,41 +8,41 @@ import {
   Pencil,
   ShieldCheck,
   Trash2,
-} from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { UnderlineTabs } from "@/components/shared/UnderlineTabs"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { UnderlineTabs } from "@/components/shared/UnderlineTabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   useChangePassword,
   useCurrentUser,
   useUpdateTenant,
-} from "@/features/auth/hooks/useAuth"
+} from "@/features/auth/hooks/useAuth";
 import {
   DEFAULT_INVOICE_BRANDING,
   type ChangePasswordInput,
   type InvoiceAccentColor,
   type InvoiceBranding,
   type UpdateTenantInput,
-} from "@/features/auth/types"
-import { getAccentHex } from "@/lib/brandingColors"
-import { yupValidate } from "@/lib/yupAdapter"
+} from "@/features/auth/types";
+import { getAccentHex } from "@/lib/brandingColors";
+import { yupValidate } from "@/lib/yupAdapter";
 
-type SettingsTab = "profile" | "branding" | "security"
+type SettingsTab = "profile" | "branding" | "security";
 
 const profileSchema = yup.object({
   name: yup
@@ -51,15 +51,15 @@ const profileSchema = yup.object({
     .required("Gym name is required"),
   city: yup.string().optional(),
   phone: yup.string().optional(),
-})
+});
 
-const validateProfile = yupValidate<UpdateTenantInput>(profileSchema)
+const validateProfile = yupValidate<UpdateTenantInput>(profileSchema);
 
 type PasswordFormValues = {
-  currentPassword: string
-  newPassword: string
-  confirmPassword: string
-}
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
 
 const passwordSchema = yup.object({
   currentPassword: yup.string().required("Current password is required"),
@@ -71,30 +71,30 @@ const passwordSchema = yup.object({
     .string()
     .oneOf([yup.ref("newPassword")], "Passwords do not match")
     .required("Please confirm your new password"),
-})
+});
 
-const validatePassword = yupValidate<PasswordFormValues>(passwordSchema)
+const validatePassword = yupValidate<PasswordFormValues>(passwordSchema);
 
 const ACCENT_OPTIONS: Array<{
-  value: InvoiceAccentColor
-  label: string
-  hex: string
+  value: InvoiceAccentColor;
+  label: string;
+  hex: string;
 }> = [
   { value: "emerald", label: "Emerald", hex: "#059669" },
   { value: "amber", label: "Amber Gold", hex: "#d97706" },
   { value: "blue", label: "Royal Blue", hex: "#2563eb" },
   { value: "slate", label: "Charcoal", hex: "#0f172a" },
   { value: "rose", label: "Crimson", hex: "#e11d48" },
-]
+];
 
 function InfoRow({
   label,
   value,
   muted,
 }: {
-  label: string
-  value: string
-  muted?: boolean
+  label: string;
+  value: string;
+  muted?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3.5">
@@ -107,105 +107,105 @@ function InfoRow({
         {value}
       </span>
     </div>
-  )
+  );
 }
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profile")
-  const [profileModalOpen, setProfileModalOpen] = useState(false)
-  const [brandingModalOpen, setBrandingModalOpen] = useState(false)
-  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [brandingModalOpen, setBrandingModalOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
-  const [profileSaved, setProfileSaved] = useState(false)
-  const [brandingSaved, setBrandingSaved] = useState(false)
-  const [passwordSaved, setPasswordSaved] = useState(false)
-  const [logoError, setLogoError] = useState<string | null>(null)
+  const [profileSaved, setProfileSaved] = useState(false);
+  const [brandingSaved, setBrandingSaved] = useState(false);
+  const [passwordSaved, setPasswordSaved] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
 
-  const { data: me } = useCurrentUser()
-  const { trigger: updateTenant, isMutating, error } = useUpdateTenant()
+  const { data: me } = useCurrentUser();
+  const { trigger: updateTenant, isMutating, error } = useUpdateTenant();
   const {
     trigger: changePassword,
     isMutating: isChangingPassword,
     error: passwordError,
-  } = useChangePassword()
+  } = useChangePassword();
 
   const [draftBranding, setDraftBranding] = useState<InvoiceBranding | null>(
     null
-  )
+  );
   const savedBranding: InvoiceBranding =
-    me?.tenant?.invoiceBranding ?? DEFAULT_INVOICE_BRANDING
-  const branding: InvoiceBranding = draftBranding ?? savedBranding
+    me?.tenant?.invoiceBranding ?? DEFAULT_INVOICE_BRANDING;
+  const branding: InvoiceBranding = draftBranding ?? savedBranding;
 
   const updateBranding = (patch: Partial<InvoiceBranding>) => {
     setDraftBranding((prev) => ({
       ...(prev ?? savedBranding),
       ...patch,
-    }))
-  }
+    }));
+  };
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    setLogoError(null)
-    const file = e.target.files?.[0]
-    if (!file) return
+    setLogoError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setLogoError("Please select a PNG, JPG, or SVG image.")
-      return
+      setLogoError("Please select a PNG, JPG, or SVG image.");
+      return;
     }
     if (file.size > 200 * 1024) {
-      setLogoError("Logo image must be smaller than 200 KB.")
-      return
+      setLogoError("Logo image must be smaller than 200 KB.");
+      return;
     }
-    const reader = new FileReader()
+    const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        updateBranding({ logoDataUrl: reader.result })
+        updateBranding({ logoDataUrl: reader.result });
       }
-    }
-    reader.readAsDataURL(file)
-    e.target.value = ""
-  }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const onProfileSubmit = async (values: UpdateTenantInput) => {
-    setProfileSaved(false)
-    await updateTenant(values)
-    setProfileModalOpen(false)
-    setProfileSaved(true)
-  }
+    setProfileSaved(false);
+    await updateTenant(values);
+    setProfileModalOpen(false);
+    setProfileSaved(true);
+  };
 
   const onBrandingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!me?.tenant) return
-    setBrandingSaved(false)
+    e.preventDefault();
+    if (!me?.tenant) return;
+    setBrandingSaved(false);
     await updateTenant({
       name: me.tenant.name,
       city: me.tenant.city ?? "",
       phone: me.tenant.phone ?? "",
       invoiceBranding: branding,
-    })
-    setDraftBranding(null)
-    setBrandingModalOpen(false)
-    setBrandingSaved(true)
-  }
+    });
+    setDraftBranding(null);
+    setBrandingModalOpen(false);
+    setBrandingSaved(true);
+  };
 
   const onPasswordSubmit = async (
     values: PasswordFormValues,
     form: { restart: () => void }
   ) => {
-    setPasswordSaved(false)
+    setPasswordSaved(false);
     const payload: ChangePasswordInput = {
       currentPassword: values.currentPassword,
       newPassword: values.newPassword,
-    }
-    await changePassword(payload)
-    form.restart()
-    setPasswordModalOpen(false)
-    setPasswordSaved(true)
-  }
+    };
+    await changePassword(payload);
+    form.restart();
+    setPasswordModalOpen(false);
+    setPasswordSaved(true);
+  };
 
-  const accentHex = getAccentHex(savedBranding.accentColor)
+  const accentHex = getAccentHex(savedBranding.accentColor);
   const accentLabel =
     ACCENT_OPTIONS.find((a) => a.value === savedBranding.accentColor)?.label ??
-    "Emerald"
+    "Emerald";
 
   return (
     <div className="space-y-6">
@@ -244,8 +244,8 @@ export default function Settings() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setProfileSaved(false)
-                setProfileModalOpen(true)
+                setProfileSaved(false);
+                setProfileModalOpen(true);
               }}
             >
               <Pencil className="size-3.5" />
@@ -309,10 +309,10 @@ export default function Settings() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setBrandingSaved(false)
-                  setDraftBranding(savedBranding)
-                  setLogoError(null)
-                  setBrandingModalOpen(true)
+                  setBrandingSaved(false);
+                  setDraftBranding(savedBranding);
+                  setLogoError(null);
+                  setBrandingModalOpen(true);
                 }}
               >
                 <Pencil className="size-3.5" />
@@ -389,7 +389,7 @@ export default function Settings() {
             </div>
           </div>
 
-            <div className="rounded-xl border bg-card p-5 shadow-xs lg:col-span-5">
+          <div className="rounded-xl border bg-card p-5 shadow-xs lg:col-span-5">
             <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               PDF Preview
             </p>
@@ -522,7 +522,8 @@ export default function Settings() {
 
               <div className="mt-4 flex items-end justify-between border-t pt-2.5 text-[10px] text-slate-400">
                 <span>
-                  Powered by <strong className="text-slate-900">DumbleBee</strong>
+                  Powered by{" "}
+                  <strong className="text-slate-900">DumbleBee</strong>
                 </span>
                 <span className="font-semibold text-slate-600">
                   {savedBranding.signatory || "Authorized Signatory"}
@@ -555,8 +556,8 @@ export default function Settings() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setPasswordSaved(false)
-                setPasswordModalOpen(true)
+                setPasswordSaved(false);
+                setPasswordModalOpen(true);
               }}
             >
               <KeyRound className="size-3.5" />
@@ -640,10 +641,10 @@ export default function Settings() {
       <Dialog
         open={brandingModalOpen}
         onOpenChange={(next) => {
-          setBrandingModalOpen(next)
+          setBrandingModalOpen(next);
           if (!next) {
-            setDraftBranding(null)
-            setLogoError(null)
+            setDraftBranding(null);
+            setLogoError(null);
           }
         }}
       >
@@ -706,14 +707,16 @@ export default function Settings() {
               <Label className="text-xs">Accent Color</Label>
               <div className="flex flex-wrap gap-2">
                 {ACCENT_OPTIONS.map((opt) => {
-                  const active = branding.accentColor === opt.value
+                  const active = branding.accentColor === opt.value;
                   return (
                     <button
                       key={opt.value}
                       type="button"
                       onClick={() => updateBranding({ accentColor: opt.value })}
                       className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
-                        active ? "border-primary bg-primary/10" : "hover:bg-muted"
+                        active
+                          ? "border-primary bg-primary/10"
+                          : "hover:bg-muted"
                       }`}
                     >
                       <span
@@ -723,7 +726,7 @@ export default function Settings() {
                       <span>{opt.label}</span>
                       {active && <Check className="size-3 text-primary" />}
                     </button>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -769,7 +772,9 @@ export default function Settings() {
                 <Label className="text-xs">Authorized Signatory</Label>
                 <Input
                   value={branding.signatory}
-                  onChange={(e) => updateBranding({ signatory: e.target.value })}
+                  onChange={(e) =>
+                    updateBranding({ signatory: e.target.value })
+                  }
                   placeholder="Authorized Signatory"
                 />
               </div>
@@ -797,9 +802,9 @@ export default function Settings() {
                 variant="outline"
                 disabled={isMutating}
                 onClick={() => {
-                  setDraftBranding(null)
-                  setLogoError(null)
-                  setBrandingModalOpen(false)
+                  setDraftBranding(null);
+                  setLogoError(null);
+                  setBrandingModalOpen(false);
                 }}
               >
                 Cancel
@@ -864,5 +869,5 @@ export default function Settings() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

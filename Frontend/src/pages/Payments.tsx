@@ -40,7 +40,7 @@ export default function Payments() {
   });
   const { data: paymentsData, isLoading: paymentsLoading } = usePayments(
     historyPage,
-    10,
+    10
   );
 
   const installments = membersData?.items ?? [];
@@ -119,7 +119,7 @@ export default function Payments() {
                 m.phone,
                 m.fullName,
                 m.nextDueDate ?? m.expiryDate,
-                due,
+                due
               )}
               target="_blank"
               rel="noreferrer"
@@ -207,7 +207,7 @@ export default function Payments() {
         p.mode,
         p.amountInr,
         new Date(p.paidAt).toLocaleDateString("en-IN"),
-      ]),
+      ])
     );
   };
 
@@ -313,7 +313,7 @@ export default function Payments() {
                                 day: "2-digit",
                                 month: "short",
                                 year: "numeric",
-                              },
+                              }
                             )
                           : "—"}
                       </span>
@@ -326,7 +326,7 @@ export default function Payments() {
                         m.phone,
                         m.fullName,
                         m.nextDueDate ?? m.expiryDate,
-                        due,
+                        due
                       )}
                       target="_blank"
                       rel="noreferrer"

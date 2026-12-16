@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const createSaasPlanSchema = z.object({
   body: z.object({
@@ -9,7 +9,7 @@ export const createSaasPlanSchema = z.object({
     maxMembers: z.coerce.number().int().positive().optional(),
     description: z.string().optional(),
   }),
-})
+});
 
 export const createTenantAdminSchema = z.object({
   body: z.object({
@@ -21,7 +21,7 @@ export const createTenantAdminSchema = z.object({
     email: z.string().email("Valid email is required"),
     password: z.string().min(6, "Password must be at least 6 characters"),
   }),
-})
+});
 
 export const updateTenantAdminSchema = z.object({
   params: z.object({
@@ -40,7 +40,7 @@ export const updateTenantAdminSchema = z.object({
       })
       .optional(),
   }),
-})
+});
 
 export const recordSaasPaymentSchema = z.object({
   body: z.object({
@@ -49,15 +49,15 @@ export const recordSaasPaymentSchema = z.object({
     paymentMode: z.enum(["CASH", "UPI", "CARD"]).default("UPI"),
     notes: z.string().optional(),
   }),
-})
+});
 
-export type CreateSaasPlanInput = z.infer<typeof createSaasPlanSchema>["body"]
+export type CreateSaasPlanInput = z.infer<typeof createSaasPlanSchema>["body"];
 export type CreateTenantAdminInput = z.infer<
   typeof createTenantAdminSchema
->["body"]
+>["body"];
 export type UpdateTenantAdminInput = z.infer<
   typeof updateTenantAdminSchema
->["body"]
+>["body"];
 export type RecordSaasPaymentInput = z.infer<
   typeof recordSaasPaymentSchema
->["body"]
+>["body"];

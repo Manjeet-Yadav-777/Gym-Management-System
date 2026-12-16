@@ -1,12 +1,12 @@
-import { useState, type ReactElement } from "react"
-import { IndianRupee, Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSearchableSelect } from "@/components/shared/FormSearchableSelect"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactElement } from "react";
+import { IndianRupee, Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSearchableSelect } from "@/components/shared/FormSearchableSelect";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,12 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { useMembers } from "@/features/members/hooks/useMembers"
-import type { Member } from "@/features/members/types"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useRecordPayment } from "../hooks/usePayments"
-import type { RecordPaymentInput } from "../types"
+} from "@/components/ui/dialog";
+import { useMembers } from "@/features/members/hooks/useMembers";
+import type { Member } from "@/features/members/types";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useRecordPayment } from "../hooks/usePayments";
+import type { RecordPaymentInput } from "../types";
 
 const schema = yup.object({
   memberId: yup.string().required("Select a member with pending dues"),
@@ -34,48 +34,46 @@ const schema = yup.object({
     .oneOf(["UPI", "CASH", "CARD"])
     .required("Payment mode is required"),
   notes: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<RecordPaymentInput>(schema)
+const validate = yupValidate<RecordPaymentInput>(schema);
 
 const paymentModeOptions = [
   { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
   { value: "CARD", label: "Card" },
-]
+];
 
 type RecordPaymentDialogProps = {
-  member?: Member
-  trigger?: ReactElement
-}
+  member?: Member;
+  trigger?: ReactElement;
+};
 
 export function RecordPaymentDialog({
   member,
   trigger,
 }: RecordPaymentDialogProps) {
-  const [open, setOpen] = useState(false)
-  const [memberSearch, setMemberSearch] = useState("")
+  const [open, setOpen] = useState(false);
+  const [memberSearch, setMemberSearch] = useState("");
   const { data: membersData, isLoading } = useMembers(
     member ? undefined : { search: memberSearch || undefined, limit: 20 }
-  )
-  const members = membersData?.items ?? []
-  const { trigger: submitPayment, isMutating, error } = useRecordPayment()
+  );
+  const members = membersData?.items ?? [];
+  const { trigger: submitPayment, isMutating, error } = useRecordPayment();
 
-  const dueMembers = members.filter(
-    (m) => m.totalFeeInr - m.paidAmountInr > 0
-  )
+  const dueMembers = members.filter((m) => m.totalFeeInr - m.paidAmountInr > 0);
 
   const memberOptions = dueMembers.map((m) => {
-    const due = m.totalFeeInr - m.paidAmountInr
+    const due = m.totalFeeInr - m.paidAmountInr;
     return {
       value: m.id,
       label: `${m.fullName} (${m.phone}) — Due ₹${due.toLocaleString("en-IN")}`,
-    }
-  })
+    };
+  });
 
   const prefilledDue = member
     ? Math.max(0, member.totalFeeInr - member.paidAmountInr)
-    : undefined
+    : undefined;
 
   const onSubmit = async (values: RecordPaymentInput) => {
     try {
@@ -83,12 +81,12 @@ export function RecordPaymentDialog({
         ...values,
         memberId: member ? member.id : values.memberId,
         amountInr: Number(values.amountInr),
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -174,5 +172,5 @@ export function RecordPaymentDialog({
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

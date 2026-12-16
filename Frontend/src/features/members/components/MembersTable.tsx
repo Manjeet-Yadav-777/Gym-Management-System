@@ -1,24 +1,24 @@
-import { useState } from "react"
-import { Pencil, Search, Trash2 } from "lucide-react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { StatusBadge } from "@/components/shared/StatusBadge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { useDebounce } from "@/hooks/useDebounce"
-import { useDeleteMember, useMembers } from "../hooks/useMembers"
-import type { Member } from "../types"
-import { MemberFormDialog } from "./MemberFormDialog"
-import { MemberIdCardDialog } from "./MemberIdCardDialog"
+import { useState } from "react";
+import { Pencil, Search, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useDeleteMember, useMembers } from "../hooks/useMembers";
+import type { Member } from "../types";
+import { MemberFormDialog } from "./MemberFormDialog";
+import { MemberIdCardDialog } from "./MemberIdCardDialog";
 
 function formatDate(iso: string | null) {
-  if (!iso) return "—"
+  if (!iso) return "—";
   return new Date(iso).toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  })
+  });
 }
 
 function getInitials(name: string) {
@@ -26,25 +26,25 @@ function getInitials(name: string) {
     .split(" ")
     .slice(0, 2)
     .map((n) => n[0]?.toUpperCase())
-    .join("")
+    .join("");
 }
 
 export function MembersTable() {
-  const [search, setSearch] = useState("")
-  const [status, setStatus] = useState("")
-  const [page, setPage] = useState(1)
-  const debouncedSearch = useDebounce(search, 300)
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const debouncedSearch = useDebounce(search, 300);
   const { data, isLoading } = useMembers({
     search: debouncedSearch.trim() || undefined,
     status: status || undefined,
     page,
     limit: 10,
-  })
-  const members = data?.items ?? []
-  const meta = data?.meta
-  const { data: me } = useCurrentUser()
-  const showIdCards = me?.tenant?.features?.idCards !== false
-  const { trigger: deleteMember, isMutating: isDeleting } = useDeleteMember()
+  });
+  const members = data?.items ?? [];
+  const meta = data?.meta;
+  const { data: me } = useCurrentUser();
+  const showIdCards = me?.tenant?.features?.idCards !== false;
+  const { trigger: deleteMember, isMutating: isDeleting } = useDeleteMember();
 
   const columns: Column<Member>[] = [
     {
@@ -75,7 +75,7 @@ export function MembersTable() {
       key: "fee",
       header: "Fee / Balance",
       render: (m) => {
-        const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+        const due = Math.max(0, m.totalFeeInr - m.paidAmountInr);
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -91,14 +91,16 @@ export function MembersTable() {
               </p>
             )}
           </div>
-        )
+        );
       },
     },
     {
       key: "expiryDate",
       header: "Expiry",
       render: (m) => (
-        <span className="text-muted-foreground">{formatDate(m.expiryDate)}</span>
+        <span className="text-muted-foreground">
+          {formatDate(m.expiryDate)}
+        </span>
       ),
     },
     {
@@ -145,7 +147,7 @@ export function MembersTable() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-4">
@@ -155,8 +157,8 @@ export function MembersTable() {
           <Input
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
+              setSearch(e.target.value);
+              setPage(1);
             }}
             placeholder="Search member by name or phone..."
             className="pl-8"
@@ -165,8 +167,8 @@ export function MembersTable() {
         <select
           value={status}
           onChange={(e) => {
-            setStatus(e.target.value)
-            setPage(1)
+            setStatus(e.target.value);
+            setPage(1);
           }}
           className="h-8 rounded-lg border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
@@ -184,7 +186,7 @@ export function MembersTable() {
         isLoading={isLoading}
         emptyMessage="No members found. Click 'Add Member' to onboard your first member."
         renderMobileCard={(m) => {
-          const due = Math.max(0, m.totalFeeInr - m.paidAmountInr)
+          const due = Math.max(0, m.totalFeeInr - m.paidAmountInr);
           return (
             <div>
               <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
@@ -223,7 +225,9 @@ export function MembersTable() {
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <span className="text-muted-foreground">Expiry</span>
-                  <span className="font-medium">{formatDate(m.expiryDate)}</span>
+                  <span className="font-medium">
+                    {formatDate(m.expiryDate)}
+                  </span>
                 </div>
               </div>
 
@@ -233,7 +237,11 @@ export function MembersTable() {
                   <MemberFormDialog
                     member={m}
                     trigger={
-                      <Button variant="ghost" size="icon-sm" aria-label="Edit member">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Edit member"
+                      >
                         <Pencil className="size-4 text-muted-foreground" />
                       </Button>
                     }
@@ -263,7 +271,7 @@ export function MembersTable() {
                 </div>
               </div>
             </div>
-          )
+          );
         }}
         pagination={
           meta
@@ -278,5 +286,5 @@ export function MembersTable() {
         }
       />
     </div>
-  )
+  );
 }

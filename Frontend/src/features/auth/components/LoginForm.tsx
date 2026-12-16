@@ -1,28 +1,34 @@
-import { useState } from "react"
-import { ArrowLeft, CheckCircle2 } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { Button } from "@/components/ui/button"
-import { yupValidate } from "@/lib/yupAdapter"
+import { useState } from "react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { Button } from "@/components/ui/button";
+import { yupValidate } from "@/lib/yupAdapter";
 import {
   useForgotPassword,
   useLogin,
   useResetPassword,
-} from "../hooks/useAuth"
-import type { LoginInput } from "../types"
+} from "../hooks/useAuth";
+import type { LoginInput } from "../types";
 
-type AuthView = "login" | "forgot" | "reset"
+type AuthView = "login" | "forgot" | "reset";
 
 const loginSchema = yup.object({
-  email: yup.string().email("Enter a valid email").required("Email is required"),
+  email: yup
+    .string()
+    .email("Enter a valid email")
+    .required("Email is required"),
   password: yup.string().required("Password is required"),
-})
+});
 
 const forgotSchema = yup.object({
-  email: yup.string().email("Enter a valid email").required("Email is required"),
-})
+  email: yup
+    .string()
+    .email("Enter a valid email")
+    .required("Email is required"),
+});
 
 const resetSchema = yup.object({
   token: yup.string().required("Reset token is required"),
@@ -30,63 +36,69 @@ const resetSchema = yup.object({
     .string()
     .min(6, "Minimum 6 characters")
     .required("New password is required"),
-})
+});
 
-const validateLogin = yupValidate<LoginInput>(loginSchema)
-const validateForgot = yupValidate<{ email: string }>(forgotSchema)
+const validateLogin = yupValidate<LoginInput>(loginSchema);
+const validateForgot = yupValidate<{ email: string }>(forgotSchema);
 const validateReset = yupValidate<{ token: string; newPassword: string }>(
   resetSchema
-)
+);
 
 export function LoginForm() {
-  const [view, setView] = useState<AuthView>("login")
-  const [resetMessage, setResetMessage] = useState<string | null>(null)
-  const [prefilledToken, setPrefilledToken] = useState("")
+  const [view, setView] = useState<AuthView>("login");
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [prefilledToken, setPrefilledToken] = useState("");
 
-  const { trigger: login, isMutating: isLoggingIn, error: loginError } =
-    useLogin()
+  const {
+    trigger: login,
+    isMutating: isLoggingIn,
+    error: loginError,
+  } = useLogin();
   const {
     trigger: forgotPassword,
     isMutating: isSendingReset,
     error: forgotError,
-  } = useForgotPassword()
+  } = useForgotPassword();
   const {
     trigger: resetPassword,
     isMutating: isResetting,
     error: resetError,
-  } = useResetPassword()
+  } = useResetPassword();
 
   const handleLogin = async (values: LoginInput) => {
     try {
-      await login(values)
+      await login(values);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   const handleForgot = async (values: { email: string }) => {
     try {
-      const res = await forgotPassword(values)
-      setResetMessage(res.message)
+      const res = await forgotPassword(values);
+      setResetMessage(res.message);
       if (res.devResetToken) {
-        setPrefilledToken(res.devResetToken)
+        setPrefilledToken(res.devResetToken);
       }
-      setView("reset")
+      setView("reset");
     } catch {
-      return
+      return;
     }
-  }
+  };
 
-  const handleReset = async (values: { token: string; newPassword: string }) => {
+  const handleReset = async (values: {
+    token: string;
+    newPassword: string;
+  }) => {
     try {
-      await resetPassword(values)
-      setResetMessage("Password updated! Sign in with your new password.")
-      setPrefilledToken("")
-      setView("login")
+      await resetPassword(values);
+      setResetMessage("Password updated! Sign in with your new password.");
+      setPrefilledToken("");
+      setView("login");
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   if (view === "forgot") {
     return (
@@ -131,7 +143,7 @@ export function LoginForm() {
           Back to sign in
         </button>
       </div>
-    )
+    );
   }
 
   if (view === "reset") {
@@ -184,8 +196,8 @@ export function LoginForm() {
         <button
           type="button"
           onClick={() => {
-            setResetMessage(null)
-            setView("login")
+            setResetMessage(null);
+            setView("login");
           }}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
@@ -193,7 +205,7 @@ export function LoginForm() {
           Back to sign in
         </button>
       </div>
-    )
+    );
   }
 
   return (
@@ -236,8 +248,8 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => {
-                    setResetMessage(null)
-                    setView("forgot")
+                    setResetMessage(null);
+                    setView("forgot");
                   }}
                   className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
@@ -256,5 +268,5 @@ export function LoginForm() {
         )}
       />
     </div>
-  )
+  );
 }

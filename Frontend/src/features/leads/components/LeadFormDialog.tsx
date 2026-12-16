@@ -1,11 +1,11 @@
-import { useState, type ReactElement } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactElement } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,13 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { usePlans } from "@/features/plans/hooks/usePlans"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useCreateLead, useUpdateLead } from "../hooks/useLeads"
-import type { CreateLeadInput, Lead, LeadSource, LeadStatus } from "../types"
+} from "@/components/ui/dialog";
+import { usePlans } from "@/features/plans/hooks/usePlans";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useCreateLead, useUpdateLead } from "../hooks/useLeads";
+import type { CreateLeadInput, Lead, LeadSource, LeadStatus } from "../types";
 
-type LeadFormValues = CreateLeadInput
+type LeadFormValues = CreateLeadInput;
 
 const leadSchema = yup.object({
   fullName: yup
@@ -36,9 +36,9 @@ const leadSchema = yup.object({
   interestedPlan: yup.string().optional(),
   followUpDate: yup.string().optional(),
   notes: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<LeadFormValues>(leadSchema)
+const validate = yupValidate<LeadFormValues>(leadSchema);
 
 const sourceOptions: Array<{ value: LeadSource; label: string }> = [
   { value: "WALK_IN", label: "Walk-in" },
@@ -48,7 +48,7 @@ const sourceOptions: Array<{ value: LeadSource; label: string }> = [
   { value: "REFERRAL", label: "Referral" },
   { value: "WEBSITE", label: "Website" },
   { value: "OTHER", label: "Other" },
-]
+];
 
 const statusOptions: Array<{ value: LeadStatus; label: string }> = [
   { value: "NEW", label: "New" },
@@ -56,14 +56,14 @@ const statusOptions: Array<{ value: LeadStatus; label: string }> = [
   { value: "TRIAL", label: "In Trial" },
   { value: "CONVERTED", label: "Converted" },
   { value: "LOST", label: "Lost" },
-]
+];
 
 type LeadFormDialogProps = {
-  lead?: Lead
-  trigger?: ReactElement
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-}
+  lead?: Lead;
+  trigger?: ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
 
 export function LeadFormDialog({
   lead,
@@ -71,29 +71,29 @@ export function LeadFormDialog({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: LeadFormDialogProps) {
-  const [internalOpen, setInternalOpen] = useState(false)
-  const open = controlledOpen ?? internalOpen
-  const setOpen = controlledOnOpenChange ?? setInternalOpen
-  const isEdit = Boolean(lead)
-  const { data: plans = [] } = usePlans()
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
+  const isEdit = Boolean(lead);
+  const { data: plans = [] } = usePlans();
   const {
     trigger: createLead,
     isMutating: isCreating,
     error: createError,
-  } = useCreateLead()
+  } = useCreateLead();
   const {
     trigger: updateLead,
     isMutating: isUpdating,
     error: updateError,
-  } = useUpdateLead()
+  } = useUpdateLead();
 
-  const isMutating = isCreating || isUpdating
-  const error = isEdit ? updateError : createError
+  const isMutating = isCreating || isUpdating;
+  const error = isEdit ? updateError : createError;
 
   const planOptions = plans.map((p) => ({
     value: p.name,
     label: `${p.name} (₹${p.priceInr})`,
-  }))
+  }));
 
   const onSubmit = async (values: LeadFormValues) => {
     try {
@@ -110,17 +110,17 @@ export function LeadFormDialog({
             followUpDate: values.followUpDate || null,
             notes: values.notes ?? "",
           },
-        })
+        });
       } else {
-        await createLead(values)
+        await createLead(values);
       }
-      setOpen(false)
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
-  const isControlled = controlledOpen !== undefined
+  const isControlled = controlledOpen !== undefined;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -239,7 +239,11 @@ export function LeadFormDialog({
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isMutating}>
-                  {isMutating ? "Saving..." : isEdit ? "Save Changes" : "Add Lead"}
+                  {isMutating
+                    ? "Saving..."
+                    : isEdit
+                      ? "Save Changes"
+                      : "Add Lead"}
                 </Button>
               </div>
             </form>
@@ -247,5 +251,5 @@ export function LeadFormDialog({
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

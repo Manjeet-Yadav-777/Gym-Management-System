@@ -20,7 +20,7 @@ function addDays(base: Date, days: number): Date {
 
 export async function renewMembership(
   tenantId: string,
-  input: RenewMemberInput,
+  input: RenewMemberInput
 ) {
   const [member, plan] = await Promise.all([
     db.orm.public.Member.where({ id: input.memberId, tenantId }).first(),
@@ -43,7 +43,7 @@ export async function renewMembership(
   if (amountInr > newTotalFee - member.paidAmountInr) {
     throw new AppError(
       `Amount cannot exceed pending due of ₹${newTotalFee - member.paidAmountInr}`,
-      400,
+      400
     );
   }
 
@@ -94,7 +94,7 @@ export async function renewMembership(
 
 export async function recordPayment(
   tenantId: string,
-  input: RecordPaymentInput,
+  input: RecordPaymentInput
 ) {
   await syncMonthlyInstallments(tenantId, true);
 
@@ -113,7 +113,7 @@ export async function recordPayment(
   if (input.amountInr > remainingDue) {
     throw new AppError(
       `Amount cannot exceed remaining due of ₹${remainingDue}`,
-      400,
+      400
     );
   }
 
@@ -158,14 +158,11 @@ export async function recordPayment(
 }
 
 export async function listPayments(tenantId: string, page = 1, limit = 10) {
-  const [payments, members, plans, expenses, tenant] = await Promise.all([
+  const [payments, members, plans] = await Promise.all([
     db.orm.public.Payment.where({ tenantId }).all(),
     db.orm.public.Member.where({ tenantId }).all(),
     db.orm.public.Plan.where({ tenantId }).all(),
-    db.orm.public.Expense.where({ tenantId }).all(),
-    db.orm.public.Tenant.where({ id: tenantId }).first(),
   ]);
-  const features = resolveTenantFeatures(tenant?.features);
 
   const memberMap = new Map(members.map((m) => [m.id, m]));
   const planMap = new Map(plans.map((p) => [p.id, p]));
@@ -242,7 +239,7 @@ export async function getDashboardStats(tenantId: string) {
   const expiredMembers = members.filter((m) => m.status === "EXPIRED").length;
   const pendingDues = members.reduce(
     (sum, m) => sum + Math.max(0, m.totalFeeInr - m.paidAmountInr),
-    0,
+    0
   );
   const expiringSoon = members.filter((m) => {
     if (!m.expiryDate || m.status !== "ACTIVE") return false;

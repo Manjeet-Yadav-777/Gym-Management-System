@@ -1,7 +1,7 @@
-import { useState } from "react"
-import { SlidersHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -9,15 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import type { FeatureKey, TenantFeatures } from "@/features/auth/types"
-import { useUpdateTenantAdmin } from "../hooks/useAdmin"
-import type { AdminTenantRow } from "../types"
+} from "@/components/ui/dialog";
+import type { FeatureKey, TenantFeatures } from "@/features/auth/types";
+import { useUpdateTenantAdmin } from "../hooks/useAdmin";
+import type { AdminTenantRow } from "../types";
 
 const FEATURE_META: {
-  key: FeatureKey
-  label: string
-  description: string
+  key: FeatureKey;
+  label: string;
+  description: string;
 }[] = [
   {
     key: "staffAndSalaries",
@@ -42,13 +42,14 @@ const FEATURE_META: {
   {
     key: "leadsCrm",
     label: "Leads & Enquiries CRM",
-    description: "Track walk-in, ad, and referral leads and convert to members.",
+    description:
+      "Track walk-in, ad, and referral leads and convert to members.",
   },
-]
+];
 
 export function TenantFeaturesDialog({ tenant }: { tenant: AdminTenantRow }) {
-  const [open, setOpen] = useState(false)
-  const { trigger: updateTenant, isMutating } = useUpdateTenantAdmin()
+  const [open, setOpen] = useState(false);
+  const { trigger: updateTenant, isMutating } = useUpdateTenantAdmin();
 
   const features: TenantFeatures = tenant.features ?? {
     staffAndSalaries: true,
@@ -56,7 +57,7 @@ export function TenantFeaturesDialog({ tenant }: { tenant: AdminTenantRow }) {
     idCards: true,
     whatsappReminders: true,
     leadsCrm: true,
-  }
+  };
 
   const toggleFeature = (key: FeatureKey) => {
     updateTenant({
@@ -67,8 +68,8 @@ export function TenantFeaturesDialog({ tenant }: { tenant: AdminTenantRow }) {
           [key]: !features[key],
         },
       },
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -90,7 +91,7 @@ export function TenantFeaturesDialog({ tenant }: { tenant: AdminTenantRow }) {
 
         <div className="divide-y divide-border/60">
           {FEATURE_META.map((item) => {
-            const enabled = features[item.key]
+            const enabled = features[item.key];
             return (
               <div
                 key={item.key}
@@ -109,10 +110,10 @@ export function TenantFeaturesDialog({ tenant }: { tenant: AdminTenantRow }) {
                   onCheckedChange={() => toggleFeature(item.key)}
                 />
               </div>
-            )
+            );
           })}
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

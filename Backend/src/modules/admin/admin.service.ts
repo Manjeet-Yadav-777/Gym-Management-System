@@ -204,7 +204,7 @@ export async function deleteSaasPlan(planId: string) {
   if (assignedTenants.length > 0) {
     throw new AppError(
       `Cannot delete "${existing.name}" — ${assignedTenants.length} gym${assignedTenants.length > 1 ? "s are" : " is"} currently using this SaaS plan. Please change their plan first.`,
-      400,
+      400
     );
   }
 
@@ -290,7 +290,7 @@ export async function getAdminOverview(period: AdminPeriod = "overall") {
 
   const totalSaasCollectedInr = periodSaasPayments.reduce(
     (sum, p) => sum + p.amountInr,
-    0,
+    0
   );
 
   const newGymsCount = periodStart
@@ -300,7 +300,7 @@ export async function getAdminOverview(period: AdminPeriod = "overall") {
   const tenantList = gymTenants
     .sort(
       (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )
     .map((t) => {
       const owner = ownerMap.get(t.id);
@@ -347,7 +347,7 @@ export async function getAdminOverview(period: AdminPeriod = "overall") {
     : platformExpenses;
   const platformExpensesInr = periodExpenses.reduce(
     (sum, e) => sum + e.amountInr,
-    0,
+    0
   );
   const netProfitInr = totalSaasCollectedInr - platformExpensesInr;
 
@@ -366,7 +366,7 @@ export async function getAdminOverview(period: AdminPeriod = "overall") {
       totalMembers: members.length,
     },
     platformExpenses: platformExpenses.sort(
-      (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime(),
+      (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
     ),
     tenants: tenantList,
   };
@@ -451,7 +451,7 @@ export async function recordSaasPayment(input: RecordSaasPaymentInput) {
   if (input.amountInr > remainingDue) {
     throw new AppError(
       `Amount cannot exceed remaining due of ₹${remainingDue}`,
-      400,
+      400
     );
   }
 
@@ -602,7 +602,7 @@ export async function impersonateTenantOwner(tenantId: string) {
 
 export async function updateTenantByAdmin(
   tenantId: string,
-  input: UpdateTenantAdminInput,
+  input: UpdateTenantAdminInput
 ) {
   const existing = await db.orm.public.Tenant.where({ id: tenantId }).first();
   if (!existing) {
@@ -800,7 +800,9 @@ export async function listPlatformExpenses(filters?: {
 
   const filtered = expenses
     .filter((e) => !filters?.category || e.category === filters.category)
-    .sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime());
+    .sort(
+      (a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()
+    );
 
   return paginate(filtered, filters?.page ?? 1, filters?.limit ?? 10);
 }
@@ -818,14 +820,14 @@ export async function getSystemHealth() {
   try {
     const [sizeRes, tablesRes] = await Promise.all([
       healthPool.query<{ db_bytes: string }>(
-        "SELECT pg_database_size(current_database())::text AS db_bytes",
+        "SELECT pg_database_size(current_database())::text AS db_bytes"
       ),
       healthPool.query<{
         table_name: string;
         row_count: string;
         total_bytes: string;
       }>(
-        "SELECT relname AS table_name, n_live_tup::text AS row_count, pg_total_relation_size(relid)::text AS total_bytes FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC",
+        "SELECT relname AS table_name, n_live_tup::text AS row_count, pg_total_relation_size(relid)::text AS total_bytes FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC"
       ),
     ]);
 

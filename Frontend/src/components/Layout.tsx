@@ -278,7 +278,7 @@ export default function Layout() {
             ((me?.tenant?.saasBalanceDueInr ?? 0) > 0 ||
               Boolean(
                 me?.tenant?.maxMembers &&
-                (me.tenant.memberCount ?? 0) >= me.tenant.maxMembers,
+                (me.tenant.memberCount ?? 0) >= me.tenant.maxMembers
               )) && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-500">
                 <div className="flex items-center gap-2">

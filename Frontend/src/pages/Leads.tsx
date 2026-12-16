@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react"
-import { createPortal } from "react-dom"
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarClock,
   MoreVertical,
@@ -9,21 +9,21 @@ import {
   UserCheck,
   UserPlus,
   Users,
-} from "lucide-react"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { DataTable, type Column } from "@/components/shared/DataTable"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { StatCard } from "@/components/shared/StatCard"
-import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { useCurrentUser } from "@/features/auth/hooks/useAuth"
-import { ConvertLeadDialog } from "@/features/leads/components/ConvertLeadDialog"
-import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog"
-import { useDeleteLead, useLeads } from "@/features/leads/hooks/useLeads"
-import type { Lead, LeadSource, LeadStatus } from "@/features/leads/types"
-import { useDebounce } from "@/hooks/useDebounce"
+} from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { DataTable, type Column } from "@/components/shared/DataTable";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCurrentUser } from "@/features/auth/hooks/useAuth";
+import { ConvertLeadDialog } from "@/features/leads/components/ConvertLeadDialog";
+import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
+import { useDeleteLead, useLeads } from "@/features/leads/hooks/useLeads";
+import type { Lead, LeadSource, LeadStatus } from "@/features/leads/types";
+import { useDebounce } from "@/hooks/useDebounce";
 
 const SOURCE_LABELS: Record<LeadSource, string> = {
   WALK_IN: "Walk-in",
@@ -33,7 +33,7 @@ const SOURCE_LABELS: Record<LeadSource, string> = {
   REFERRAL: "Referral",
   WEBSITE: "Website",
   OTHER: "Other",
-}
+};
 
 const STATUS_BADGE_CLASS: Record<LeadStatus, string> = {
   NEW: "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400",
@@ -44,13 +44,13 @@ const STATUS_BADGE_CLASS: Record<LeadStatus, string> = {
   CONVERTED:
     "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   LOST: "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400",
-}
+};
 
 function getLeadWhatsAppUrl(lead: Lead, gymName?: string): string {
-  const digits = lead.phone.replace(/\D/g, "")
-  const phone = digits.length === 10 ? `91${digits}` : digits
-  const text = `Hi ${lead.fullName}, thanks for your enquiry at ${gymName || "our gym"}! Would you like to book a free trial session or discuss membership plans?`
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+  const digits = lead.phone.replace(/\D/g, "");
+  const phone = digits.length === 10 ? `91${digits}` : digits;
+  const text = `Hi ${lead.fullName}, thanks for your enquiry at ${gymName || "our gym"}! Would you like to book a free trial session or discuss membership plans?`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
 function LeadRowActions({
@@ -60,55 +60,55 @@ function LeadRowActions({
   isDeleting,
   onDelete,
 }: {
-  lead: Lead
-  gymName?: string
-  canManage: boolean
-  isDeleting: boolean
-  onDelete: (id: string) => Promise<unknown>
+  lead: Lead;
+  gymName?: string;
+  canManage: boolean;
+  isDeleting: boolean;
+  onDelete: (id: string) => Promise<unknown>;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [editOpen, setEditOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({
     top: 0,
     right: 0,
-  })
-  const btnRef = useRef<HTMLButtonElement | null>(null)
-  const menuRef = useRef<HTMLDivElement | null>(null)
+  });
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!menuOpen) return
+    if (!menuOpen) return;
     const handleOutside = (e: MouseEvent) => {
-      const target = e.target as Node
+      const target = e.target as Node;
       if (
         menuRef.current &&
         !menuRef.current.contains(target) &&
         btnRef.current &&
         !btnRef.current.contains(target)
       ) {
-        setMenuOpen(false)
+        setMenuOpen(false);
       }
-    }
-    const handleScroll = () => setMenuOpen(false)
-    document.addEventListener("mousedown", handleOutside)
-    window.addEventListener("scroll", handleScroll, true)
+    };
+    const handleScroll = () => setMenuOpen(false);
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("scroll", handleScroll, true);
     return () => {
-      document.removeEventListener("mousedown", handleOutside)
-      window.removeEventListener("scroll", handleScroll, true)
-    }
-  }, [menuOpen])
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [menuOpen]);
 
   const toggleMenu = () => {
     if (!menuOpen && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect()
-      const openUp = rect.bottom + 150 > window.innerHeight
+      const rect = btnRef.current.getBoundingClientRect();
+      const openUp = rect.bottom + 150 > window.innerHeight;
       setMenuPos({
         top: openUp ? Math.max(8, rect.top - 132) : rect.bottom + 4,
         right: Math.max(8, window.innerWidth - rect.right),
-      })
+      });
     }
-    setMenuOpen((prev) => !prev)
-  }
+    setMenuOpen((prev) => !prev);
+  };
 
   return (
     <div className="flex items-center justify-end gap-1.5">
@@ -149,8 +149,8 @@ function LeadRowActions({
               <button
                 type="button"
                 onClick={() => {
-                  setMenuOpen(false)
-                  setEditOpen(true)
+                  setMenuOpen(false);
+                  setEditOpen(true);
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left hover:bg-muted"
               >
@@ -164,8 +164,8 @@ function LeadRowActions({
                 type="button"
                 disabled={isDeleting}
                 onClick={() => {
-                  setMenuOpen(false)
-                  setDeleteOpen(true)
+                  setMenuOpen(false);
+                  setDeleteOpen(true);
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-destructive hover:bg-destructive/10"
               >
@@ -197,31 +197,30 @@ function LeadRowActions({
         </>
       )}
     </div>
-  )
+  );
 }
 
 export default function Leads() {
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState("")
-  const [status, setStatus] = useState("")
-  const [source, setSource] = useState("")
-  const debouncedSearch = useDebounce(search, 300)
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [source, setSource] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
 
-  const { data: me } = useCurrentUser()
+  const { data: me } = useCurrentUser();
   const { data, isLoading } = useLeads({
     page,
     limit: 10,
     search: debouncedSearch.trim() || undefined,
     status: status || undefined,
     source: source || undefined,
-  })
-  const { trigger: deleteLead, isMutating: isDeleting } = useDeleteLead()
+  });
+  const { trigger: deleteLead, isMutating: isDeleting } = useDeleteLead();
 
-  const canManage =
-    me?.user.role === "OWNER" || me?.user.role === "MANAGER"
-  const leads = data?.items ?? []
-  const meta = data?.meta
-  const stats = data?.stats
+  const canManage = me?.user.role === "OWNER" || me?.user.role === "MANAGER";
+  const leads = data?.items ?? [];
+  const meta = data?.meta;
+  const stats = data?.stats;
 
   const columns: Column<Lead>[] = [
     {
@@ -261,7 +260,7 @@ export default function Leads() {
           l.followUpDate &&
           l.status !== "CONVERTED" &&
           l.status !== "LOST" &&
-          new Date(l.followUpDate) <= new Date()
+          new Date(l.followUpDate) <= new Date();
         return (
           <div className="text-xs">
             <p className="font-medium">
@@ -282,7 +281,7 @@ export default function Leads() {
               <p className="text-muted-foreground">No follow-up date</p>
             )}
           </div>
-        )
+        );
       },
     },
     {
@@ -299,7 +298,7 @@ export default function Leads() {
         />
       ),
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -342,8 +341,8 @@ export default function Leads() {
           <Input
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
+              setSearch(e.target.value);
+              setPage(1);
             }}
             placeholder="Search name or phone..."
             className="pl-8"
@@ -352,8 +351,8 @@ export default function Leads() {
         <select
           value={status}
           onChange={(e) => {
-            setStatus(e.target.value)
-            setPage(1)
+            setStatus(e.target.value);
+            setPage(1);
           }}
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
@@ -367,8 +366,8 @@ export default function Leads() {
         <select
           value={source}
           onChange={(e) => {
-            setSource(e.target.value)
-            setPage(1)
+            setSource(e.target.value);
+            setPage(1);
           }}
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
         >
@@ -405,10 +404,7 @@ export default function Leads() {
                 <p className="truncate font-medium">{l.fullName}</p>
                 <p className="text-xs text-muted-foreground">{l.phone}</p>
               </div>
-              <Badge
-                variant="outline"
-                className={STATUS_BADGE_CLASS[l.status]}
-              >
+              <Badge variant="outline" className={STATUS_BADGE_CLASS[l.status]}>
                 {l.status}
               </Badge>
             </div>
@@ -444,5 +440,5 @@ export default function Leads() {
         )}
       />
     </div>
-  )
+  );
 }

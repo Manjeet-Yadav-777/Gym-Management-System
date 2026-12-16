@@ -1,28 +1,28 @@
-import { useState } from "react"
-import { Dumbbell, FileText, Printer } from "lucide-react"
-import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Dumbbell, FileText, Printer } from "lucide-react";
+import { WhatsAppIcon } from "@/components/shared/WhatsAppIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { printInvoiceReceipt } from "@/lib/printInvoice"
-import { getInvoiceWhatsAppUrl } from "@/lib/whatsapp"
-import type { SaasPaymentRecord } from "../types"
+} from "@/components/ui/dialog";
+import { printInvoiceReceipt } from "@/lib/printInvoice";
+import { getInvoiceWhatsAppUrl } from "@/lib/whatsapp";
+import type { SaasPaymentRecord } from "../types";
 
 export function SaasInvoiceDialog({ payment }: { payment: SaasPaymentRecord }) {
-  const [open, setOpen] = useState(false)
-  const platformName = "DumbleBee"
+  const [open, setOpen] = useState(false);
+  const platformName = "DumbleBee";
 
   const paidDate = new Date(payment.paidAt).toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  })
+  });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -114,7 +114,8 @@ export function SaasInvoiceDialog({ payment }: { payment: SaasPaymentRecord }) {
               </span>
             </div>
             <p className="pt-2 text-left text-[11px] text-muted-foreground">
-              Powered by <span className="font-semibold text-foreground">DumbleBee</span>
+              Powered by{" "}
+              <span className="font-semibold text-foreground">DumbleBee</span>
             </p>
           </div>
         </div>
@@ -168,5 +169,5 @@ export function SaasInvoiceDialog({ payment }: { payment: SaasPaymentRecord }) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

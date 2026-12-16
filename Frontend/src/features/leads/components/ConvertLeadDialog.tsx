@@ -1,11 +1,11 @@
-import { useState, type ReactElement } from "react"
-import { Plus } from "lucide-react"
-import { Form } from "react-final-form"
-import * as yup from "yup"
-import { FormErrorAlert } from "@/components/shared/FormErrorAlert"
-import { FormInput } from "@/components/shared/FormInput"
-import { FormSelect } from "@/components/shared/FormSelect"
-import { Button } from "@/components/ui/button"
+import { useState, type ReactElement } from "react";
+import { Plus } from "lucide-react";
+import { Form } from "react-final-form";
+import * as yup from "yup";
+import { FormErrorAlert } from "@/components/shared/FormErrorAlert";
+import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/FormSelect";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,11 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { usePlans } from "@/features/plans/hooks/usePlans"
-import { yupValidate } from "@/lib/yupAdapter"
-import { useConvertLead } from "../hooks/useLeads"
-import type { ConvertLeadInput, Lead } from "../types"
+} from "@/components/ui/dialog";
+import { usePlans } from "@/features/plans/hooks/usePlans";
+import { yupValidate } from "@/lib/yupAdapter";
+import { useConvertLead } from "../hooks/useLeads";
+import type { ConvertLeadInput, Lead } from "../types";
 
 const convertSchema = yup.object({
   planId: yup.string().required("Membership plan is required"),
@@ -27,31 +27,31 @@ const convertSchema = yup.object({
     .min(0, "Cannot be negative")
     .optional(),
   notes: yup.string().optional(),
-})
+});
 
-const validate = yupValidate<ConvertLeadInput>(convertSchema)
+const validate = yupValidate<ConvertLeadInput>(convertSchema);
 
 export function ConvertLeadDialog({
   lead,
   trigger,
 }: {
-  lead: Lead
-  trigger?: ReactElement
+  lead: Lead;
+  trigger?: ReactElement;
 }) {
-  const [open, setOpen] = useState(false)
-  const { data: plans = [] } = usePlans()
-  const { trigger: convertLead, isMutating, error } = useConvertLead()
+  const [open, setOpen] = useState(false);
+  const { data: plans = [] } = usePlans();
+  const { trigger: convertLead, isMutating, error } = useConvertLead();
 
   const planOptions = plans.map((p) => ({
     value: p.id,
     label: `${p.name} (₹${p.priceInr} / ${p.durationDays}d)`,
-  }))
+  }));
 
   const matchedPlan = lead.interestedPlan
     ? plans.find(
         (p) => p.name.toLowerCase() === lead.interestedPlan!.toLowerCase()
       )
-    : undefined
+    : undefined;
 
   const onSubmit = async (values: ConvertLeadInput) => {
     try {
@@ -60,17 +60,18 @@ export function ConvertLeadDialog({
         payload: {
           planId: values.planId,
           totalFeeInr:
-            values.totalFeeInr !== undefined && String(values.totalFeeInr) !== ""
+            values.totalFeeInr !== undefined &&
+            String(values.totalFeeInr) !== ""
               ? Number(values.totalFeeInr)
               : undefined,
           notes: values.notes,
         },
-      })
-      setOpen(false)
+      });
+      setOpen(false);
     } catch {
-      return
+      return;
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -146,5 +147,5 @@ export function ConvertLeadDialog({
         />
       </DialogContent>
     </Dialog>
-  )
+  );
 }

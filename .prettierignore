@@ -1,0 +1,8 @@
+node_modules
+dist
+Backend/src/prisma/contract.json
+Backend/src/prisma/contract.d.ts
+Backend/migrations
+Frontend/dist
+*.md
+*.pdf
