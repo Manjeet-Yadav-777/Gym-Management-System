@@ -358,7 +358,8 @@ export async function ensureMetaWhatsappTemplate(params: {
         .replace(/[\r\n\t]+/g, " ")
         .replace(/ {4,}/g, "   ")
         .trim()
-        .slice(0, 1000) || "Welcome to our gym! Your membership is active.";
+        .slice(0, 1000) ||
+      "Your membership payment of Rs. 2,500 for Quarterly Pro has been recorded. Receipt INV-1042.";
 
     const createRes = await fetch(baseUrl, {
       method: "POST",
@@ -370,7 +371,7 @@ export async function ensureMetaWhatsappTemplate(params: {
         components: [
           {
             type: "BODY",
-            text: "Hello! Here is an important update from your gym: {{1}} Thank you for staying connected with us.",
+            text: "Account & Membership Notification: {{1}} Please contact your gym front desk for billing or membership records.",
             example: {
               body_text: [[sanitizedSample]],
             },
