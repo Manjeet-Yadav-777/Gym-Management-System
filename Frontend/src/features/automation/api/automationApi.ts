@@ -3,6 +3,7 @@ import type {
   AutomationOverviewResponse,
   AutomationRuleType,
   AutomationRulesConfig,
+  UpsertTemplateResponse,
 } from "../types";
 
 export async function updateAutomationConfigApi(payload: {
@@ -27,8 +28,8 @@ export async function upsertAutomationTemplateApi(
     bodyText: string;
     isActive?: boolean;
   }
-) {
-  const { data } = await apiClient.put(
+): Promise<UpsertTemplateResponse> {
+  const { data } = await apiClient.put<{ data: UpsertTemplateResponse }>(
     `/automation/templates/${ruleType}`,
     payload
   );

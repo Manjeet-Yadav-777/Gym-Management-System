@@ -20,6 +20,8 @@ import {
   type UpsertTemplateInput,
 } from "./automation.schema.js";
 import {
+  ensureMetaWhatsappTemplate,
+  fetchMetaWhatsappTemplates,
   sendMetaWhatsappDocument,
   sendMetaWhatsappImage,
   sendMetaWhatsappMessage,
@@ -156,6 +158,19 @@ export async function getAutomationState(tenantId: string) {
     db.orm.public.AutomationLog.where({ tenantId }).all(),
   ]);
 
+  let metaStatusMap: Record<string, string> = {};
+  if (config?.wabaId?.trim() && config?.encryptedAccessToken) {
+    try {
+      const accessToken = decryptSecret(config.encryptedAccessToken);
+      metaStatusMap = await fetchMetaWhatsappTemplates({
+        wabaId: config.wabaId.trim(),
+        accessToken,
+      });
+    } catch {
+      metaStatusMap = {};
+    }
+  }
+
   const features = resolveTenantFeatures(tenant?.features);
   const templateMap = new Map(customTemplates.map((t) => [t.ruleType, t]));
   const templates = RULE_TYPES.filter((ruleType) => {
@@ -165,13 +180,20 @@ export async function getAutomationState(tenantId: string) {
   }).map((ruleType) => {
     const custom = templateMap.get(ruleType);
     const fallback = DEFAULT_TEMPLATES[ruleType];
+    const metaTemplateName =
+      custom?.metaTemplateName ?? fallback.metaTemplateName;
+    const languageCode = custom?.languageCode ?? fallback.languageCode;
+    const metaStatus = metaTemplateName
+      ? (metaStatusMap[`${metaTemplateName}:${languageCode}`] ?? null)
+      : null;
     return {
       ruleType,
-      metaTemplateName: custom?.metaTemplateName ?? fallback.metaTemplateName,
-      languageCode: custom?.languageCode ?? fallback.languageCode,
+      metaTemplateName,
+      languageCode,
       bodyText: custom?.bodyText ?? fallback.bodyText,
       isActive: custom?.isActive ?? true,
       isCustom: Boolean(custom),
+      metaStatus,
     };
   });
 
@@ -276,26 +298,88 @@ export async function upsertWhatsappTemplate(
 
   const existing = tenantTemplates.find((t) => t.ruleType === ruleType);
 
-  if (!existing) {
-    return db.orm.public.WhatsappTemplate.create({
-      tenantId,
-      ruleType,
-      metaTemplateName: normalizedName,
-      languageCode: input.languageCode || "en",
-      bodyText: input.bodyText.trim(),
-      isActive: input.isActive ?? true,
-    });
+  const saved = !existing
+    ? await db.orm.public.WhatsappTemplate.create({
+        tenantId,
+        ruleType,
+        metaTemplateName: normalizedName,
+        languageCode: input.languageCode || "en",
+        bodyText: input.bodyText.trim(),
+        isActive: input.isActive ?? true,
+      })
+    : await db.orm.public.WhatsappTemplate.where({
+        id: existing.id,
+        tenantId,
+      }).update({
+        metaTemplateName: normalizedName,
+        languageCode: input.languageCode || existing.languageCode,
+        bodyText: input.bodyText.trim(),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      });
+
+  const config = await db.orm.public.WhatsappConfig.where({ tenantId }).first();
+  if (!config?.wabaId?.trim() || !config?.encryptedAccessToken) {
+    return {
+      template: saved,
+      metaSync: {
+        synced: false as const,
+        error:
+          "Add your WABA ID and Access Token in the Configuration tab to auto-create templates on Meta.",
+      },
+    };
   }
 
-  return db.orm.public.WhatsappTemplate.where({
-    id: existing.id,
-    tenantId,
-  }).update({
-    metaTemplateName: normalizedName,
-    languageCode: input.languageCode || existing.languageCode,
-    bodyText: input.bodyText.trim(),
-    ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+  let accessToken: string;
+  try {
+    accessToken = decryptSecret(config.encryptedAccessToken);
+  } catch {
+    return {
+      template: saved,
+      metaSync: {
+        synced: false as const,
+        error: "Failed to decrypt WhatsApp access token for Meta sync.",
+      },
+    };
+  }
+
+  const sampleBodyText = renderTemplate(input.bodyText.trim(), {
+    member_name: "Aarav Sharma",
+    gym_name: "IronCore Fitness",
+    plan_name: "Quarterly Pro",
+    amount_paid: "2,500",
+    amount_due: "500",
+    expiry_date: "31 Dec 2026",
+    invoice_no: "INV-1042",
+    member_id: "MEM-101",
+    status: "ACTIVE",
   });
+
+  const metaResult = await ensureMetaWhatsappTemplate({
+    wabaId: config.wabaId.trim(),
+    accessToken,
+    name: normalizedName,
+    language: input.languageCode || "en",
+    sampleBodyText,
+  });
+
+  if (!metaResult.ok) {
+    return {
+      template: saved,
+      metaSync: {
+        synced: false as const,
+        error: metaResult.error,
+      },
+    };
+  }
+
+  return {
+    template: saved,
+    metaSync: {
+      synced: true as const,
+      action: metaResult.action,
+      status: metaResult.status,
+    },
+  };
 }
 
 async function resolveAndSendForTenant(params: {

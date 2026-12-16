@@ -79,6 +79,41 @@ export async function sendMetaWhatsappMessage(params: {
   }
 }
 
+/**
+ * Fetches Meta templates for a WABA and returns a lookup map keyed by `${name}:${language}` -> status.
+ * Fails softly with an empty map so overview loading is never blocked.
+ */
+export async function fetchMetaWhatsappTemplates(params: {
+  wabaId: string;
+  accessToken: string;
+}): Promise<Record<string, string>> {
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/${params.wabaId}/message_templates?fields=name,language,status&limit=100`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${params.accessToken}`,
+        },
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (!res.ok) return {};
+    const json = (await res.json()) as {
+      data?: { name?: string; language?: string; status?: string }[];
+    };
+    const statusMap: Record<string, string> = {};
+    for (const item of json.data ?? []) {
+      if (item.name && item.language && item.status) {
+        statusMap[`${item.name}:${item.language}`] = item.status;
+      }
+    }
+    return statusMap;
+  } catch {
+    return {};
+  }
+}
+
 async function sendMetaMedia(params: {
   mediaType: "image" | "document";
   mimeType: string;
@@ -258,4 +293,127 @@ export async function sendMetaWhatsappDocument(params: {
     caption: params.caption,
     filename: params.filename,
   });
+}
+
+export type EnsureMetaTemplateResult =
+  | { ok: true; action: "EXISTS" | "CREATED"; status: string }
+  | { ok: false; error: string };
+
+/**
+ * Ensures a single-variable (`{{1}}`) UTILITY template exists in Meta WABA.
+ * Checks by name+language first; creates it on Meta if missing.
+ */
+export async function ensureMetaWhatsappTemplate(params: {
+  wabaId: string;
+  accessToken: string;
+  name: string;
+  language: string;
+  sampleBodyText: string;
+}): Promise<EnsureMetaTemplateResult> {
+  const baseUrl = `https://graph.facebook.com/v21.0/${params.wabaId}/message_templates`;
+  const headers = {
+    Authorization: `Bearer ${params.accessToken}`,
+    "Content-Type": "application/json",
+  };
+
+  try {
+    const checkRes = await fetch(
+      `${baseUrl}?name=${encodeURIComponent(params.name)}`,
+      { method: "GET", headers }
+    );
+    const checkJson = (await checkRes.json()) as {
+      data?: { name?: string; language?: string; status?: string }[];
+      error?: {
+        message?: string;
+        error_user_title?: string;
+        error_user_msg?: string;
+        error_data?: { details?: string };
+      };
+    };
+
+    if (!checkRes.ok) {
+      const detail =
+        checkJson.error?.error_user_msg ||
+        checkJson.error?.error_data?.details ||
+        checkJson.error?.message;
+      return {
+        ok: false,
+        error: detail || `Meta template lookup failed (${checkRes.status})`,
+      };
+    }
+
+    const existing = checkJson.data?.find(
+      (t) => t.name === params.name && t.language === params.language
+    );
+    if (existing) {
+      return {
+        ok: true,
+        action: "EXISTS",
+        status: existing.status || "PENDING",
+      };
+    }
+
+    const sanitizedSample =
+      params.sampleBodyText
+        .replace(/[\r\n\t]+/g, " ")
+        .replace(/ {4,}/g, "   ")
+        .trim()
+        .slice(0, 1000) || "Welcome to our gym! Your membership is active.";
+
+    const createRes = await fetch(baseUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        name: params.name,
+        category: "UTILITY",
+        language: params.language,
+        components: [
+          {
+            type: "BODY",
+            text: "Hello! Here is an important update from your gym: {{1}} Thank you for staying connected with us.",
+            example: {
+              body_text: [[sanitizedSample]],
+            },
+          },
+        ],
+      }),
+    });
+
+    const createJson = (await createRes.json()) as {
+      id?: string;
+      status?: string;
+      error?: {
+        message?: string;
+        error_user_title?: string;
+        error_user_msg?: string;
+        error_data?: { details?: string };
+      };
+    };
+
+    if (!createRes.ok) {
+      const detail = [
+        createJson.error?.message,
+        createJson.error?.error_user_title,
+        createJson.error?.error_user_msg,
+        createJson.error?.error_data?.details,
+      ]
+        .filter(Boolean)
+        .join(" — ");
+      return {
+        ok: false,
+        error: detail || `Meta template creation failed (${createRes.status})`,
+      };
+    }
+
+    return {
+      ok: true,
+      action: "CREATED",
+      status: createJson.status || "PENDING",
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
 }

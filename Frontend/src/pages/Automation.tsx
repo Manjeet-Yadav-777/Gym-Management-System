@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Info,
   Play,
+  RefreshCw,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -131,13 +132,21 @@ export default function Automation() {
   const [testSuccess, setTestSuccess] = useState<string | null>(null);
   const [runSummary, setRunSummary] = useState<string | null>(null);
   const [configSaved, setConfigSaved] = useState(false);
-  const [templateSaved, setTemplateSaved] = useState(false);
+  const [templateSyncInfo, setTemplateSyncInfo] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
   const [templateFieldErrors, setTemplateFieldErrors] = useState<
     Record<string, string>
   >({});
 
   const { data: me } = useCurrentUser();
-  const { data: overview, isLoading } = useAutomationOverview();
+  const {
+    data: overview,
+    isLoading,
+    isValidating: isRefreshingOverview,
+    mutate: refreshOverview,
+  } = useAutomationOverview();
   const { data: logsData, isLoading: logsLoading } = useAutomationLogs(
     logsPage,
     10
@@ -224,7 +233,7 @@ export default function Automation() {
 
   const handleSaveTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTemplateSaved(false);
+    setTemplateSyncInfo(null);
     setTemplateFieldErrors({});
     try {
       await templateValidationSchema.validate(
@@ -245,13 +254,31 @@ export default function Automation() {
     }
 
     try {
-      await saveTemplate({
+      const res = await saveTemplate({
         ruleType: selectedRule,
         metaTemplateName: metaTemplateName.trim(),
         languageCode,
         bodyText: bodyText.trim(),
       });
-      setTemplateSaved(true);
+      const metaSync = res?.metaSync;
+      if (!metaSync) {
+        setTemplateSyncInfo({
+          ok: true,
+          message: "Template saved successfully.",
+        });
+      } else if (metaSync.synced && !("error" in metaSync)) {
+        const msg =
+          metaSync.action === "CREATED"
+            ? `Template saved & submitted to Meta for approval (Status: ${metaSync.status}). Usually approved in 1–2 minutes.`
+            : `Template saved & verified on Meta (Status: ${metaSync.status}).`;
+        setTemplateSyncInfo({ ok: true, message: msg });
+      } else {
+        const errorMsg = "error" in metaSync ? metaSync.error : "Unknown error";
+        setTemplateSyncInfo({
+          ok: false,
+          message: `Template saved locally, but Meta auto-sync failed: ${errorMsg}`,
+        });
+      }
     } catch {
       return;
     }
@@ -565,7 +592,11 @@ export default function Automation() {
             )}
 
             {showIdCards && (
-              <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4 md:col-span-2">
+              <div
+                className={`flex items-start justify-between gap-4 rounded-lg border bg-card p-4 ${
+                  !showLeadsCrm ? "md:col-span-2" : ""
+                }`}
+              >
                 <div>
                   <p className="text-sm font-medium">Digital Member Card</p>
                   <p className="text-xs text-muted-foreground">
@@ -592,17 +623,60 @@ export default function Automation() {
             onSubmit={handleSaveTemplate}
             className="space-y-4 rounded-lg border bg-card p-5"
           >
-            <div>
-              <h2 className="text-sm font-semibold">Custom Message Template</h2>
-              <p className="text-xs text-muted-foreground">
-                Customize messages for each automated trigger.
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold">
+                  Custom Message Template
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Customize messages for each automated trigger.
+                </p>
+              </div>
+              {config?.wabaId && activeTemplate?.metaTemplateName && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {activeTemplate.metaStatus === "APPROVED" ? (
+                    <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/10">
+                      Meta: Approved
+                    </Badge>
+                  ) : activeTemplate.metaStatus === "PENDING" ||
+                    activeTemplate.metaStatus === "IN_APPEAL" ? (
+                    <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/10">
+                      Meta: Pending
+                    </Badge>
+                  ) : activeTemplate.metaStatus ? (
+                    <Badge className="border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-500/10">
+                      Meta: {activeTemplate.metaStatus}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-muted-foreground">
+                      Not on Meta
+                    </Badge>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => refreshOverview()}
+                    disabled={isRefreshingOverview}
+                    title="Refresh Meta approval status"
+                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`size-3.5 ${isRefreshingOverview ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                </div>
+              )}
             </div>
 
             <FormErrorAlert error={templateError} />
-            {templateSaved && (
-              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-500">
-                Template saved successfully.
+            {templateSyncInfo && (
+              <div
+                className={`rounded-md border px-3 py-2 text-xs ${
+                  templateSyncInfo.ok
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+                    : "border-amber-500/30 bg-amber-500/10 text-amber-500"
+                }`}
+              >
+                {templateSyncInfo.message}
               </div>
             )}
 
@@ -613,7 +687,7 @@ export default function Automation() {
               <select
                 value={selectedRule}
                 onChange={(e) => {
-                  setTemplateSaved(false);
+                  setTemplateSyncInfo(null);
                   setSelectedRule(e.target.value as AutomationRuleType);
                 }}
                 className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none dark:bg-input/30"
@@ -771,7 +845,8 @@ export default function Automation() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                WABA ID (optional)
+                WABA ID (WhatsApp Business Account ID — required for
+                auto-creating templates)
               </label>
               <Input
                 value={wabaId}

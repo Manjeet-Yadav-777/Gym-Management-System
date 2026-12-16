@@ -24,6 +24,7 @@ export interface WhatsappTemplateItem {
   bodyText: string;
   isActive: boolean;
   isCustom: boolean;
+  metaStatus?: string | null;
 }
 
 export interface AutomationLogItem {
@@ -51,4 +52,13 @@ export interface AutomationOverviewResponse {
   };
   templates: WhatsappTemplateItem[];
   recentLogs: AutomationLogItem[];
+}
+
+export type MetaTemplateSyncResult =
+  | { synced: true; action: "EXISTS" | "CREATED"; status: string }
+  | { synced: false; error: string };
+
+export interface UpsertTemplateResponse {
+  template: WhatsappTemplateItem;
+  metaSync: MetaTemplateSyncResult;
 }
