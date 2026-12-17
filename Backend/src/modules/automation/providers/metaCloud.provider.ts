@@ -230,13 +230,79 @@ async function sendMetaMedia(params: {
 
     const msgJson = (await msgRes.json()) as {
       messages?: { id: string }[];
-      error?: { message?: string };
+      error?: { code?: number; message?: string };
     };
 
     if (!msgRes.ok) {
+      const errCode = msgJson.error?.code;
+      const errMsg =
+        msgJson.error?.message || `Meta API error (${msgRes.status})`;
+      const isTemplateParamMismatch =
+        Boolean(params.metaTemplateName?.trim()) &&
+        (errCode === 132018 ||
+          errCode === 132012 ||
+          errCode === 132000 ||
+          /parameter|header/i.test(errMsg));
+
+      // Fallback for templates created without a media header (e.g. auto-created BODY-only templates)
+      if (isTemplateParamMismatch) {
+        const bodyOnlyRes = await fetch(
+          `https://graph.facebook.com/v21.0/${params.phoneNumberId}/messages`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${params.accessToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              messaging_product: "whatsapp",
+              to,
+              type: "template",
+              template: {
+                name: params.metaTemplateName!.trim(),
+                language: { code: params.languageCode || "en" },
+                components: [
+                  {
+                    type: "body",
+                    parameters: [{ type: "text", text: sanitizedBodyParam }],
+                  },
+                ],
+              },
+            }),
+          }
+        );
+
+        const bodyOnlyJson = (await bodyOnlyRes.json()) as {
+          messages?: { id: string }[];
+          error?: { message?: string };
+        };
+
+        if (bodyOnlyRes.ok) {
+          // Best-effort QR/document media follow-up (delivers if 24h customer window is open)
+          void fetch(
+            `https://graph.facebook.com/v21.0/${params.phoneNumberId}/messages`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${params.accessToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                messaging_product: "whatsapp",
+                to,
+                type: params.mediaType,
+                [params.mediaType]: mediaObj,
+              }),
+            }
+          ).catch(() => undefined);
+
+          return { ok: true, messageId: bodyOnlyJson.messages?.[0]?.id };
+        }
+      }
+
       return {
         ok: false,
-        error: msgJson.error?.message || `Meta API error (${msgRes.status})`,
+        error: errMsg,
       };
     }
 
